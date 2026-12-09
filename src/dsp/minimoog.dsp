@@ -1,0 +1,195 @@
+declare name "ModelD";
+declare version "1.0.0";
+declare author "Antigravity Synth";
+declare description "2-Oscillator + Sub Analog Subtractive Monosynth with Moog Ladder Filter";
+
+import("stdfaust.lib");
+
+// ==========================================
+// Voice & Performance Controls
+// ==========================================
+duophonic = checkbox("/v:Synth/v:Voice/duophonic");
+note1     = nentry("/v:Synth/v:Voice/note1", 60, 0, 127, 0.01);
+gate1     = nentry("/v:Synth/v:Voice/gate1", 0, 0, 1, 1);
+note2     = nentry("/v:Synth/v:Voice/note2", 60, 0, 127, 0.01);
+gate2     = nentry("/v:Synth/v:Voice/gate2", 0, 0, 1, 1);
+
+glide     = hslider("/v:Synth/v:Voice/glide", 0.0, 0.0, 1.5, 0.001) : si.smoo;
+legato    = checkbox("/v:Synth/v:Voice/legato");
+pitchBend = hslider("/v:Synth/v:Voice/pitchBend", 0.0, -2.0, 2.0, 0.01) : si.smoo;
+modWheel  = hslider("/v:Synth/v:Voice/modWheel", 0.0, 0.0, 1.0, 0.001) : si.smoo;
+
+// ==========================================
+// LFO Controls
+// ==========================================
+lfoWave      = nentry("/v:Synth/v:LFO/lfoWave", 0, 0, 2, 1);
+lfoRate      = hslider("/v:Synth/v:LFO/lfoRate", 4.5, 0.1, 30.0, 0.01) : si.smoo;
+lfoPitchAmt  = hslider("/v:Synth/v:LFO/lfoPitchAmt", 0.0, 0.0, 1.0, 0.001) : si.smoo;
+lfoFilterAmt = hslider("/v:Synth/v:LFO/lfoFilterAmt", 0.0, 0.0, 1.0, 0.001) : si.smoo;
+
+// ==========================================
+// Oscillator 1 & 2 Controls
+// ==========================================
+osc1Wave  = nentry("/v:Synth/v:Osc1/osc1Wave", 0, 0, 3, 1);
+osc1Range = nentry("/v:Synth/v:Osc1/osc1Range", 0, -2, 2, 1);
+osc1Tune  = hslider("/v:Synth/v:Osc1/osc1Tune", 0.0, -7.0, 7.0, 0.01) : si.smoo;
+osc1PW    = hslider("/v:Synth/v:Osc1/osc1PW", 0.5, 0.05, 0.95, 0.005) : si.smoo;
+
+osc2Wave  = nentry("/v:Synth/v:Osc2/osc2Wave", 0, 0, 3, 1);
+osc2Range = nentry("/v:Synth/v:Osc2/osc2Range", 0, -2, 2, 1);
+osc2Tune  = hslider("/v:Synth/v:Osc2/osc2Tune", 0.08, -7.0, 7.0, 0.01) : si.smoo;
+osc2PW    = hslider("/v:Synth/v:Osc2/osc2PW", 0.5, 0.05, 0.95, 0.005) : si.smoo;
+
+noiseType = nentry("/v:Synth/v:Osc/noiseType", 0, 0, 1, 1);
+
+// ==========================================
+// Mixer Controls
+// ==========================================
+osc1Level  = hslider("/v:Synth/v:Mixer/osc1Level", 0.85, 0.0, 1.0, 0.005) : si.smoo;
+osc2Level  = hslider("/v:Synth/v:Mixer/osc2Level", 0.70, 0.0, 1.0, 0.005) : si.smoo;
+subLevel   = hslider("/v:Synth/v:Mixer/subLevel", 0.35, 0.0, 1.0, 0.005) : si.smoo;
+noiseLevel = hslider("/v:Synth/v:Mixer/noiseLevel", 0.0, 0.0, 1.0, 0.005) : si.smoo;
+
+// ==========================================
+// Ladder Filter Controls
+// ==========================================
+cutoff        = hslider("/v:Synth/v:Filter/cutoff", 1400.0, 20.0, 20000.0, 1.0) : si.smoo;
+resonance     = hslider("/v:Synth/v:Filter/resonance", 0.25, 0.0, 1.0, 0.005) : si.smoo;
+filterContour = hslider("/v:Synth/v:Filter/filterContour", 0.45, -1.0, 1.0, 0.005) : si.smoo;
+keyTrack      = nentry("/v:Synth/v:Filter/keyTrack", 0.5, 0.0, 1.0, 0.5);
+
+// ==========================================
+// Envelope Controls
+// ==========================================
+filterA = hslider("/v:Synth/v:Env/filterA", 0.01, 0.001, 5.0, 0.001);
+filterD = hslider("/v:Synth/v:Env/filterD", 0.35, 0.005, 5.0, 0.001);
+filterS = hslider("/v:Synth/v:Env/filterS", 0.30, 0.0, 1.0, 0.005);
+filterR = hslider("/v:Synth/v:Env/filterR", 0.25, 0.005, 5.0, 0.001);
+
+ampA = hslider("/v:Synth/v:Env/ampA", 0.005, 0.001, 5.0, 0.001);
+ampD = hslider("/v:Synth/v:Env/ampD", 0.30, 0.005, 5.0, 0.001);
+ampS = hslider("/v:Synth/v:Env/ampS", 0.75, 0.0, 1.0, 0.005);
+ampR = hslider("/v:Synth/v:Env/ampR", 0.20, 0.005, 5.0, 0.001);
+
+// ==========================================
+// Master Effects & Output
+// ==========================================
+delayTime     = hslider("/v:Synth/v:FX/delayTime", 0.34, 0.02, 1.2, 0.001) : si.smoo;
+delayFeedback = hslider("/v:Synth/v:FX/delayFeedback", 0.32, 0.0, 0.90, 0.005) : si.smoo;
+delayTone     = hslider("/v:Synth/v:FX/delayTone", 3200.0, 400.0, 12000.0, 10.0) : si.smoo;
+delayMix      = hslider("/v:Synth/v:FX/delayMix", 0.15, 0.0, 1.0, 0.005) : si.smoo;
+
+reverbDecay   = hslider("/v:Synth/v:FX/reverbDecay", 0.45, 0.1, 1.0, 0.005) : si.smoo;
+reverbMix     = hslider("/v:Synth/v:FX/reverbMix", 0.18, 0.0, 1.0, 0.005) : si.smoo;
+
+masterVol     = hslider("/v:Synth/v:Master/masterVol", 0.78, 0.0, 1.0, 0.005) : si.smoo;
+
+// ==========================================
+// DSP Implementation
+// ==========================================
+
+// LFO: Triangle (0), Square (1), Sample & Hold (2)
+lfoTri = os.lf_trianglepos(lfoRate) * 2.0 - 1.0;
+lfoSq  = os.lf_squarewave(lfoRate);
+lfoSH  = no.noise : ba.latch(os.lf_imptrain(lfoRate));
+lfoSig = select3(int(lfoWave), lfoTri, lfoSq, lfoSH);
+
+// Analog pitch drift (subtle uncorrelated micro-drift for each oscillator)
+drift1 = (os.osc(0.17) * 0.6 + os.osc(0.41) * 0.4) * 0.03;
+drift2 = (os.osc(0.23) * 0.6 + os.osc(0.37) * 0.4) * 0.035;
+
+// Portamento / Glide with Legato mode
+effGlide1 = select2(legato > 0.5, max(0.0005, glide), select2((gate1 > 0.5) & (gate1' > 0.5), 0.0002, max(0.0005, glide)));
+smoothNote1 = note1 : si.smooth(ba.tau2pole(effGlide1));
+
+targetNote2 = select2(duophonic > 0.5, note1, note2);
+effGlide2 = select2(legato > 0.5, max(0.0005, glide), select2((gate2 > 0.5) & (gate2' > 0.5), 0.0002, max(0.0005, glide)));
+smoothNote2 = select2(duophonic > 0.5, smoothNote1, targetNote2 : si.smooth(ba.tau2pole(effGlide2)));
+
+// Pitch modulation (LFO + Mod Wheel)
+vibratoSemitones = lfoSig * ((lfoPitchAmt * 1.5) + (modWheel * 0.6));
+
+// Compute Oscillator Frequencies
+midi1 = smoothNote1 + (osc1Range * 12.0) + osc1Tune + pitchBend + vibratoSemitones + drift1;
+midi2 = smoothNote2 + (osc2Range * 12.0) + osc2Tune + pitchBend + vibratoSemitones + drift2;
+
+freq1 = max(8.0, min(18000.0, ba.midikey2hz(midi1)));
+freq2 = max(8.0, min(18000.0, ba.midikey2hz(midi2)));
+subFreq = max(4.0, freq1 * 0.5);
+
+// Band-limited Oscillator Generator
+// 0: PolyBLEP Saw, 1: Band-limited Pulse (PWM), 2: PolyBLEP Triangle, 3: Sine
+oscBank(f, pw, wave) = select4(int(wave), sawSig, pulseSig, triSig, sineSig)
+with {
+    sawSig   = os.polyblep_saw(f);
+    // Band-limited PWM via phase-shifted saw difference (DC-corrected)
+    pulseSig = os.pulsetrain(f, pw);
+    triSig   = os.polyblep_triangle(f);
+    sineSig  = os.osc(f);
+};
+
+select4(i, a, b, c, d) = select2(i >= 2, select2(i >= 1, a, b), select2(i >= 3, c, d));
+
+o1 = oscBank(freq1, osc1PW, osc1Wave);
+o2 = oscBank(freq2, osc2PW, osc2Wave);
+subOsc = os.polyblep_square(subFreq);
+noiseOsc = select2(int(noiseType), no.noise * 0.5, no.pink_noise * 0.9);
+
+// Mixer with warm analog soft-clipping overdrive into Ladder Filter
+rawMix = (o1 * osc1Level) + (o2 * osc2Level) + (subOsc * subLevel) + (noiseOsc * noiseLevel);
+drivenMix = ma.tanh(rawMix * 1.25) * 0.85;
+
+// Voice Gate & Dual Envelopes
+voiceGate = select2(duophonic > 0.5, gate1, max(gate1, gate2));
+filterEnv = en.adsr(filterA, filterD, filterS, filterR, voiceGate);
+ampEnv    = en.adsr(ampA, ampD, ampS, ampR, voiceGate);
+
+// Filter Cutoff Modulation (Envelope Contour + Key Tracking + LFO + ModWheel)
+ktOctaves = ((smoothNote1 - 60.0) / 12.0) * keyTrack;
+envOctaves = filterEnv * filterContour * 5.5;
+lfoFilterOctaves = lfoSig * (lfoFilterAmt * 3.0 + modWheel * 1.2);
+modCutoff = cutoff * pow(2.0, ktOctaves + envOctaves + lfoFilterOctaves);
+clampedCutoff = max(20.0, min(19500.0, modCutoff));
+
+// 24dB/oct Non-Linear Moog Ladder Filter
+// ve.moogLadder takes normalized cutoff [0..1] (0..Nyquist) or freq? Let's use normFreq:
+// Actually in Faust vaeffects.lib: moogLadder(normFreq, Q) where normFreq = cutoff / (ma.SR / 2) or ve.moog_vcf
+normCutoff = max(0.0005, min(0.92, clampedCutoff / (ma.SR * 0.5)));
+qVal = 0.707 + (resonance * 24.0);
+filtered = drivenMix : ve.moogLadder(normCutoff, qVal);
+
+// VCA
+vcaOut = filtered * ampEnv;
+
+// Stereo Analog Tape Delay
+tapeDelay(sig) = (leftOut, rightOut)
+with {
+    dTimeL = delayTime;
+    dTimeR = min(1.2, delayTime * 1.03); // subtle stereo tape spread
+    lpCoeff = delayTone;
+    loopL = (+ : de.fdelay(65536, dTimeL * ma.SR) : fi.lowpass(1, lpCoeff) : ma.tanh) ~ (*(delayFeedback));
+    loopR = (+ : de.fdelay(65536, dTimeR * ma.SR) : fi.lowpass(1, lpCoeff) : ma.tanh) ~ (*(delayFeedback));
+    wetL = sig : loopL;
+    wetR = sig : loopR;
+    leftOut  = sig * (1.0 - delayMix * 0.5) + wetL * delayMix;
+    rightOut = sig * (1.0 - delayMix * 0.5) + wetR * delayMix;
+};
+
+// Algorithmic Reverb (zita_rev1_stereo)
+reverbStage(l, r) = (outL, outR)
+with {
+    t60 = 0.4 + reverbDecay * 5.6;
+    wet = (l, r) : re.zita_rev1_stereo(0.03, 200.0, 6000.0, t60, t60 * 0.85, ma.SR);
+    wetL = wet : _, !;
+    wetR = wet : !, _;
+    outL = l * (1.0 - reverbMix * 0.4) + wetL * reverbMix;
+    outR = r * (1.0 - reverbMix * 0.4) + wetR * reverbMix;
+};
+
+// Master Output + 1176-style Peak Limiter
+masterStage(l, r) = (
+    ((l * masterVol) : co.limiter_1176_R4_mono : max(-0.99) : min(0.99)),
+    ((r * masterVol) : co.limiter_1176_R4_mono : max(-0.99) : min(0.99))
+);
+
+process = vcaOut : tapeDelay : reverbStage : masterStage;

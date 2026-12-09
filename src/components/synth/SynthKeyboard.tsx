@@ -1,0 +1,356 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { synthEngine } from '../../audio/FaustSynthEngine';
+import { LEARN_TOOLTIPS } from '../../data/learnTooltips';
+
+interface SynthKeyboardProps {
+  activeNotes: number[];
+  pitchBend: number;
+  modWheel: number;
+  onPitchBendChange: (val: number) => void;
+  onModWheelChange: (val: number) => void;
+  learnMode?: boolean;
+  onLearnHover?: (info: { title: string; description: string } | null) => void;
+}
+
+const KEY_TO_SEMITONE: Record<string, number> = {
+  a: 0, // C
+  w: 1, // C#
+  s: 2, // D
+  e: 3, // D#
+  d: 4, // E
+  f: 5, // F
+  t: 6, // F#
+  g: 7, // G
+  y: 8, // G#
+  h: 9, // A
+  u: 10, // A#
+  j: 11, // B
+  k: 12, // C+1
+  o: 13, // C#+1
+  l: 14, // D+1
+  p: 15, // D#+1
+};
+
+const SEMITONE_TO_KEYCAP: Record<number, string> = Object.fromEntries(
+  Object.entries(KEY_TO_SEMITONE).map(([k, v]) => [v, k.toUpperCase()])
+);
+
+const IS_BLACK = [false, true, false, true, false, false, true, false, true, false, true, false];
+const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
+  activeNotes,
+  pitchBend,
+  modWheel,
+  onPitchBendChange,
+  onModWheelChange,
+  learnMode,
+  onLearnHover,
+}) => {
+  const [octaveShift, setOctaveShift] = useState(0); // 0 => C3 (48)
+  const baseMidi = 48 + octaveShift * 12;
+  const pointerNotesRef = useRef<Map<number, number>>(new Map());
+  const keyboardRef = useRef<HTMLDivElement>(null);
+
+  // Build 2.5 octaves (30 semitones: C to F)
+  const keys = useMemo(() => {
+    const list: { midi: number; isBlack: boolean; label: string; keycap?: string }[] = [];
+    for (let i = 0; i < 30; i++) {
+      const midi = baseMidi + i;
+      const pc = ((midi % 12) + 12) % 12;
+      const oct = Math.floor(midi / 12) - 1;
+      list.push({
+        midi,
+        isBlack: IS_BLACK[pc],
+        label: `${NOTE_NAMES[pc]}${oct}`,
+        keycap: SEMITONE_TO_KEYCAP[i],
+      });
+    }
+    return list;
+  }, [baseMidi]);
+
+  const whiteKeys = useMemo(() => keys.filter((k) => !k.isBlack), [keys]);
+
+  // Computer QWERTY keyboard handling
+  useEffect(() => {
+    const downKeys = new Set<string>();
+
+    const isInputFocused = () => {
+      const tag = document.activeElement?.tagName.toLowerCase();
+      return tag === 'input' || tag === 'textarea' || tag === 'select';
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || isInputFocused()) return;
+      const key = e.key.toLowerCase();
+
+      if (key === 'z') {
+        setOctaveShift((o) => Math.max(-2, o - 1));
+        return;
+      }
+      if (key === 'x') {
+        setOctaveShift((o) => Math.min(2, o + 1));
+        return;
+      }
+      if (key === 'c') {
+        synthEngine.setPitchBend(2);
+        onPitchBendChange(2);
+        return;
+      }
+      if (key === 'v') {
+        synthEngine.setModWheel(1);
+        onModWheelChange(1);
+        return;
+      }
+
+      if (key in KEY_TO_SEMITONE) {
+        downKeys.add(key);
+        const midi = baseMidi + KEY_TO_SEMITONE[key];
+        void synthEngine.noteOn(midi);
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      if (key === 'c') {
+        synthEngine.setPitchBend(0);
+        onPitchBendChange(0);
+        return;
+      }
+      if (key === 'v') {
+        synthEngine.setModWheel(0);
+        onModWheelChange(0);
+        return;
+      }
+      if (key in KEY_TO_SEMITONE && downKeys.has(key)) {
+        downKeys.delete(key);
+        const midi = baseMidi + KEY_TO_SEMITONE[key];
+        synthEngine.noteOff(midi);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  }, [baseMidi, onPitchBendChange, onModWheelChange]);
+
+  const findMidiAtPoint = useCallback((clientX: number, clientY: number): number | null => {
+    const el = document.elementFromPoint(clientX, clientY);
+    const keyEl = el?.closest('[data-midi]') as HTMLElement | null;
+    if (!keyEl) return null;
+    const midi = Number(keyEl.dataset.midi);
+    return Number.isFinite(midi) ? midi : null;
+  }, []);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const midi = findMidiAtPoint(e.clientX, e.clientY);
+    if (midi === null) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    pointerNotesRef.current.set(e.pointerId, midi);
+    void synthEngine.noteOn(midi);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointerNotesRef.current.has(e.pointerId)) return;
+    const nextMidi = findMidiAtPoint(e.clientX, e.clientY);
+    const prevMidi = pointerNotesRef.current.get(e.pointerId);
+    if (nextMidi !== prevMidi) {
+      if (prevMidi !== undefined) {
+        synthEngine.noteOff(prevMidi);
+      }
+      if (nextMidi !== null) {
+        pointerNotesRef.current.set(e.pointerId, nextMidi);
+        void synthEngine.noteOn(nextMidi);
+      } else {
+        pointerNotesRef.current.delete(e.pointerId);
+      }
+    }
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const prevMidi = pointerNotesRef.current.get(e.pointerId);
+    if (prevMidi !== undefined) {
+      synthEngine.noteOff(prevMidi);
+      pointerNotesRef.current.delete(e.pointerId);
+    }
+  };
+
+  // Position black keys relative to white keys
+  const whiteKeyCount = whiteKeys.length; // 18 white keys
+
+  return (
+    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-stretch">
+      {/* Left Performance Wheels: Pitch Bend & Mod Wheel + Octave Shift */}
+      <div className="flex items-center justify-between gap-3 rounded-xl bg-[#191C20] p-2.5 shadow-[inset_0_2px_6px_rgba(0,0,0,0.75)] ring-1 ring-white/8 sm:w-44 sm:flex-col sm:justify-center">
+        <div className="flex items-center gap-3">
+          {/* Pitch Bend Wheel */}
+          <div
+            className="flex flex-col items-center gap-1"
+            onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.pitchBend)}
+            onMouseLeave={() => learnMode && onLearnHover?.(null)}
+          >
+            <div className="relative h-20 w-7 rounded-md bg-[#0E1013] p-1 shadow-inner ring-1 ring-white/10">
+              <input
+                type="range"
+                min={-2}
+                max={2}
+                step={0.05}
+                value={pitchBend}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  synthEngine.setPitchBend(v);
+                  onPitchBendChange(v);
+                }}
+                onPointerUp={() => {
+                  synthEngine.setPitchBend(0);
+                  onPitchBendChange(0);
+                }}
+                aria-label="Pitch Bend"
+                className="absolute inset-0 h-full w-full cursor-ns-resize opacity-0"
+                style={{ writingMode: 'vertical-lr', direction: 'rtl' }}
+              />
+              <div
+                style={{ top: `${((2 - pitchBend) / 4) * 76 + 6}%` }}
+                className="pointer-events-none absolute left-1 right-1 h-2.5 -translate-y-1/2 rounded-sm bg-[#1976D2] shadow-[0_0_6px_rgba(25,118,210,0.7)]"
+              />
+            </div>
+            <span className="font-mono text-[9px] font-semibold uppercase text-[#8E96A3]">
+              PITCH [C]
+            </span>
+          </div>
+
+          {/* Mod Wheel */}
+          <div
+            className="flex flex-col items-center gap-1"
+            onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.modWheel)}
+            onMouseLeave={() => learnMode && onLearnHover?.(null)}
+          >
+            <div className="relative h-20 w-7 rounded-md bg-[#0E1013] p-1 shadow-inner ring-1 ring-white/10">
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                value={modWheel}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  synthEngine.setModWheel(v);
+                  onModWheelChange(v);
+                }}
+                aria-label="Modulation Wheel"
+                className="absolute inset-0 h-full w-full cursor-ns-resize opacity-0"
+                style={{ writingMode: 'vertical-lr', direction: 'rtl' }}
+              />
+              <div
+                style={{ top: `${(1 - modWheel) * 76 + 10}%` }}
+                className="pointer-events-none absolute left-1 right-1 h-2.5 -translate-y-1/2 rounded-sm bg-[#C6831E] shadow-[0_0_6px_rgba(198,131,30,0.7)]"
+              />
+            </div>
+            <span className="font-mono text-[9px] font-semibold uppercase text-[#8E96A3]">
+              MOD [V]
+            </span>
+          </div>
+        </div>
+
+        {/* Octave Shift Z/X */}
+        <div className="flex flex-col items-center gap-1">
+          <div className="flex items-center gap-1 rounded bg-[#111316] p-0.5 ring-1 ring-white/10">
+            <button
+              type="button"
+              onClick={() => setOctaveShift((o) => Math.max(-2, o - 1))}
+              className="rounded px-2 py-0.5 font-mono text-[10px] font-bold text-[#A8B0BC] hover:bg-white/10 hover:text-white cursor-pointer"
+            >
+              Z −
+            </button>
+            <span className="px-1.5 font-mono text-[10px] font-bold text-amber-400">
+              C{3 + octaveShift}
+            </span>
+            <button
+              type="button"
+              onClick={() => setOctaveShift((o) => Math.min(2, o + 1))}
+              className="rounded px-2 py-0.5 font-mono text-[10px] font-bold text-[#A8B0BC] hover:bg-white/10 hover:text-white cursor-pointer"
+            >
+              + X
+            </button>
+          </div>
+          <span className="font-mono text-[8px] uppercase tracking-wider text-[#6E7785]">
+            OCTAVE SHIFT
+          </span>
+        </div>
+      </div>
+
+      {/* 2.5-Octave Interactive Piano Bed */}
+      <div
+        ref={keyboardRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        className="relative flex-1 h-32 sm:h-36 select-none touch-none rounded-xl bg-[#0B0D10] p-1.5 shadow-[inset_0_4px_10px_rgba(0,0,0,0.9)] ring-1 ring-white/10"
+      >
+        <div className="relative flex h-full w-full gap-[2px]">
+          {whiteKeys.map((wk) => {
+            const isActive = activeNotes.includes(wk.midi);
+            return (
+              <div
+                key={wk.midi}
+                data-midi={wk.midi}
+                className={`relative flex flex-1 flex-col items-center justify-end rounded-b-md pb-1.5 transition-all ${
+                  isActive
+                    ? 'bg-gradient-to-b from-[#D7E8F7] to-[#93C5FD] translate-y-[1px] shadow-[inset_0_2px_4px_rgba(25,118,210,0.45)]'
+                    : 'bg-gradient-to-b from-[#F4F1EA] via-[#EAE5DA] to-[#D6CFC2] shadow-[inset_0_-3px_0_rgba(0,0,0,0.22),0_2px_4px_rgba(0,0,0,0.5)] hover:from-[#FFFFFF]'
+                }`}
+              >
+                {wk.keycap && (
+                  <span className="pointer-events-none font-mono text-[9px] font-bold text-[#5E6570]/75">
+                    {wk.keycap}
+                  </span>
+                )}
+                {wk.midi % 12 === 0 && (
+                  <span className="pointer-events-none font-mono text-[8px] font-semibold text-[#8A929E]">
+                    {wk.label}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+
+          {/* Overlay Black Keys */}
+          {keys.map((k) => {
+            if (!k.isBlack) return null;
+            // Count how many white keys precede this black key
+            const precedingWhites = keys.filter((x) => x.midi < k.midi && !x.isBlack).length;
+            const leftPct = (precedingWhites / whiteKeyCount) * 100;
+            const widthPct = (1 / whiteKeyCount) * 64;
+            const isActive = activeNotes.includes(k.midi);
+
+            return (
+              <div
+                key={k.midi}
+                data-midi={k.midi}
+                style={{
+                  left: `calc(${leftPct}% - ${widthPct / 2}%)`,
+                  width: `${widthPct}%`,
+                }}
+                className={`absolute top-0 z-10 flex h-[60%] flex-col items-center justify-end rounded-b-md pb-1.5 transition-all ${
+                  isActive
+                    ? 'bg-gradient-to-b from-[#1976D2] to-[#0D47A1] translate-y-[1px] shadow-[0_0_10px_rgba(25,118,210,0.7)]'
+                    : 'bg-gradient-to-b from-[#2E3238] via-[#1C1F24] to-[#0F1114] shadow-[inset_0_-3px_0_rgba(255,255,255,0.08),0_3px_6px_rgba(0,0,0,0.85)] ring-1 ring-black'
+                }`}
+              >
+                {k.keycap && (
+                  <span className="pointer-events-none font-mono text-[8px] font-semibold text-white/55">
+                    {k.keycap}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};

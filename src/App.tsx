@@ -1,0 +1,1188 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Activity,
+  AudioLines,
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Disc3,
+  Globe,
+  Link2,
+  Play,
+  Power,
+  Radio,
+  Save,
+  Sliders,
+  Sparkles,
+  Square,
+  Upload,
+  Volume2,
+  Waves,
+} from 'lucide-react';
+import { EngineStatus, synthEngine } from './audio/FaustSynthEngine';
+import { CommunityDrawer, SubmitPatchModal } from './components/community/CommunityModals';
+import { ModuleRail } from './components/synth/ModuleRail';
+import { RockerSwitch } from './components/synth/RockerSwitch';
+import { RotaryKnob } from './components/synth/RotaryKnob';
+import { SegmentedSelector } from './components/synth/SegmentedSelector';
+import { SynthKeyboard } from './components/synth/SynthKeyboard';
+import { FilterCurveDisplay, Oscilloscope } from './components/synth/Visualizers';
+import { FACTORY_PRESETS } from './data/factoryPresets';
+import { LEARN_TOOLTIPS, LearnTooltipInfo } from './data/learnTooltips';
+import { useAuditionPlayer } from './hooks/useAuditionPlayer';
+import { useWebMIDI } from './hooks/useWebMIDI';
+import { patchRepository } from './services/PatchRepository';
+import {
+  CommunityPatch,
+  DEFAULT_SYNTH_PARAMS,
+  SynthParamKey,
+  SynthParams,
+  SynthPreset,
+} from './types/synth';
+import { getPatchFromUrl, syncUrlWithParams } from './utils/patchSerialization';
+
+const LOCAL_PRESETS_KEY = 'modeld_user_presets_v1';
+
+const WAVE_OPTIONS = [
+  { value: 0, label: 'SAW', title: 'PolyBLEP Sawtooth' },
+  { value: 1, label: 'PLS', title: 'Band-limited Pulse / Square' },
+  { value: 2, label: 'TRI', title: 'PolyBLEP Triangle' },
+  { value: 3, label: 'SIN', title: 'Pure Sine' },
+];
+
+const RANGE_OPTIONS = [
+  { value: -2, label: "32'" },
+  { value: -1, label: "16'" },
+  { value: 0, label: "8'" },
+  { value: 1, label: "4'" },
+  { value: 2, label: "2'" },
+];
+
+const LFO_WAVE_OPTIONS = [
+  { value: 0, label: 'TRI' },
+  { value: 1, label: 'SQR' },
+  { value: 2, label: 'S&H' },
+];
+
+const KEYTRACK_OPTIONS = [
+  { value: 0, label: 'OFF' },
+  { value: 0.5, label: '50%' },
+  { value: 1, label: '100%' },
+];
+
+function loadLocalPresets(): SynthPreset[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_PRESETS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as SynthPreset[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function App() {
+  const [userPresets, setUserPresets] = useState<SynthPreset[]>(() => loadLocalPresets());
+  const allPresets = useMemo(() => [...FACTORY_PRESETS, ...userPresets], [userPresets]);
+
+  const initialUrlPatch = useMemo(() => getPatchFromUrl(), []);
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(FACTORY_PRESETS[0].id);
+  const [params, setParams] = useState<SynthParams>(
+    () => initialUrlPatch ?? { ...FACTORY_PRESETS[0].params }
+  );
+  const [baselineParams, setBaselineParams] = useState<SynthParams>(
+    () => initialUrlPatch ?? { ...FACTORY_PRESETS[0].params }
+  );
+
+  const [engineStatus, setEngineStatus] = useState<EngineStatus>(synthEngine.getStatus());
+  const [engineError, setEngineError] = useState<string | null>(null);
+  const [activeNotes, setActiveNotes] = useState<number[]>([]);
+  const [pitchBend, setPitchBend] = useState(0);
+  const [modWheel, setModWheel] = useState(0);
+
+  const [learnMode, setLearnMode] = useState(false);
+  const [learnHover, setLearnHover] = useState<LearnTooltipInfo | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const [communityPatches, setCommunityPatches] = useState<CommunityPatch[]>([]);
+  const [isSubmitOpen, setIsSubmitOpen] = useState(false);
+  const [isCommunityOpen, setIsCommunityOpen] = useState(false);
+
+  const audition = useAuditionPlayer();
+
+  const currentPreset = useMemo(
+    () => allPresets.find((p) => p.id === selectedPresetId) || FACTORY_PRESETS[0],
+    [allPresets, selectedPresetId]
+  );
+
+  // Subscribe to engine status & active notes
+  useEffect(() => {
+    const unsubStatus = synthEngine.onStatusChange((status, err) => {
+      setEngineStatus(status);
+      setEngineError(err ?? null);
+    });
+    const unsubNotes = synthEngine.onActiveNotesChange((notes) => {
+      setActiveNotes(notes);
+    });
+    return () => {
+      unsubStatus();
+      unsubNotes();
+    };
+  }, []);
+
+  // Load community patches
+  useEffect(() => {
+    void patchRepository.getPatches().then(setCommunityPatches);
+  }, []);
+
+  // Sync URL query params debounced
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      syncUrlWithParams(params);
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [params]);
+
+  const updateParam = useCallback(<K extends SynthParamKey>(key: K, value: number) => {
+    setParams((prev) => {
+      if (prev[key] === value) return prev;
+      return { ...prev, [key]: value };
+    });
+    synthEngine.setParam(key, value);
+  }, []);
+
+  const loadPreset = useCallback(
+    (preset: SynthPreset) => {
+      audition.stop();
+      setSelectedPresetId(preset.id);
+      setParams({ ...preset.params });
+      setBaselineParams({ ...preset.params });
+      synthEngine.applyParams(preset.params, true);
+    },
+    [audition]
+  );
+
+  const stepPreset = useCallback(
+    (dir: -1 | 1) => {
+      const idx = allPresets.findIndex((p) => p.id === selectedPresetId);
+      const nextIdx = (idx + dir + allPresets.length) % allPresets.length;
+      loadPreset(allPresets[nextIdx]);
+    },
+    [allPresets, selectedPresetId, loadPreset]
+  );
+
+  const midiStatus = useWebMIDI({
+    onCutoffChange: useCallback((hz: number) => updateParam('cutoff', hz), [updateParam]),
+    onPitchBendChange: setPitchBend,
+    onModWheelChange: setModWheel,
+  });
+
+  const handleCopyShareLink = async () => {
+    syncUrlWithParams(params);
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const handleSaveLocalPreset = () => {
+    const name = window.prompt('Save preset to browser storage as:', `${currentPreset.name} Mod`);
+    if (!name || !name.trim()) return;
+    const newPreset: SynthPreset = {
+      id: `user-${Date.now()}`,
+      name: name.trim(),
+      category: currentPreset.category,
+      description: 'Saved user preset',
+      params: { ...params },
+      auditionPattern: currentPreset.auditionPattern,
+    };
+    const next = [...userPresets, newPreset];
+    setUserPresets(next);
+    try {
+      localStorage.setItem(LOCAL_PRESETS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+    setSelectedPresetId(newPreset.id);
+    setBaselineParams({ ...params });
+  };
+
+  const handleVotePatch = async (patchId: string) => {
+    try {
+      await patchRepository.votePatch(patchId);
+      const refreshed = await patchRepository.getPatches();
+      setCommunityPatches(refreshed);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleLoadCommunityPatch = (patch: CommunityPatch) => {
+    audition.stop();
+    setParams({ ...patch.params });
+    setBaselineParams({ ...patch.params });
+    synthEngine.applyParams(patch.params, true);
+  };
+
+  const isMidiActiveRecently = Date.now() - midiStatus.lastActivityAt < 350;
+
+  return (
+    <div className="min-h-screen w-full bg-[#111316] px-2 py-3 sm:px-4 sm:py-5 flex flex-col items-center justify-center">
+      {/* Hardware Synth Enclosure with Dark Walnut Side Cheeks */}
+      <div className="relative flex w-full max-w-[1440px] items-stretch rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.85)]">
+        {/* Left Walnut Wood Cheek */}
+        <div className="hidden md:block w-5 lg:w-7 shrink-0 rounded-l-2xl walnut-cheek border-r border-black/80" />
+
+        {/* Main Matte Charcoal Anodized Aluminum Chassis */}
+        <main className="chassis-grain flex-1 rounded-2xl md:rounded-none px-3 py-3 sm:px-5 sm:py-4 ring-1 ring-white/10">
+          {/* TOP HARDWARE HEADER BAR */}
+          <header className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 pb-3">
+            {/* Brand + Power / Engine Status */}
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1976D2]/20 ring-1 ring-[#1976D2]/60">
+                  <Waves className="h-4 w-4 text-[#60A5FA]" />
+                </div>
+                <div>
+                  <h1 className="text-sm font-bold tracking-[0.16em] text-white uppercase">
+                    MODEL-D <span className="text-[#60A5FA]">WASM</span>
+                  </h1>
+                  <p className="font-mono text-[9px] uppercase tracking-widest text-[#7E8794]">
+                    Faust 24dB Ladder Monosynth
+                  </p>
+                </div>
+              </div>
+
+              {/* Audio Engine Power Pill */}
+              <button
+                type="button"
+                onClick={() => void synthEngine.ensureResumed()}
+                className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+                  engineStatus === 'ready'
+                    ? 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/40'
+                    : engineStatus === 'error'
+                    ? 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/50'
+                    : 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/40 hover:bg-amber-500/25'
+                }`}
+              >
+                <Power className="h-3 w-3" />
+                {engineStatus === 'ready'
+                  ? 'DSP ONLINE'
+                  : engineStatus === 'initializing'
+                  ? 'COMPILING...'
+                  : engineStatus === 'error'
+                  ? 'DSP ERROR'
+                  : 'POWER ON'}
+              </button>
+
+              {/* Subtle WebMIDI Indicator */}
+              {midiStatus.supported && (
+                <div
+                  title={
+                    midiStatus.connectedDevices.length > 0
+                      ? `MIDI: ${midiStatus.connectedDevices.join(', ')}`
+                      : 'WebMIDI Ready (Connect USB MIDI controller)'
+                  }
+                  className="hidden sm:flex items-center gap-1.5 rounded-full bg-[#14171A] px-2.5 py-1 font-mono text-[10px] text-[#8E96A3] ring-1 ring-white/10"
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      isMidiActiveRecently
+                        ? 'bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.9)]'
+                        : midiStatus.connectedDevices.length > 0
+                        ? 'bg-emerald-400'
+                        : 'bg-[#464C56]'
+                    }`}
+                  />
+                  <span>
+                    {midiStatus.connectedDevices.length > 0
+                      ? midiStatus.connectedDevices[0].slice(0, 16)
+                      : 'MIDI'}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* PRESET BAR + AUDITION RIFF */}
+            <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-[#14171A] p-1 shadow-inner ring-1 ring-white/10">
+              <button
+                type="button"
+                aria-label="Previous Preset"
+                onClick={() => stepPreset(-1)}
+                className="rounded-lg p-1.5 text-[#9AA2AE] hover:bg-white/10 hover:text-white cursor-pointer"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+
+              <select
+                value={selectedPresetId}
+                onChange={(e) => {
+                  const found = allPresets.find((p) => p.id === e.target.value);
+                  if (found) loadPreset(found);
+                }}
+                aria-label="Select Factory Preset"
+                className="bg-transparent px-1.5 py-1 font-mono text-xs font-semibold text-[#F3E9D2] focus:outline-none cursor-pointer"
+              >
+                <optgroup label="Factory Classics" className="bg-[#1B1F24] text-white">
+                  {FACTORY_PRESETS.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      [{p.category}] {p.name}
+                    </option>
+                  ))}
+                </optgroup>
+                {userPresets.length > 0 && (
+                  <optgroup label="Saved User Presets" className="bg-[#1B1F24] text-white">
+                    {userPresets.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        ★ {p.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+              </select>
+
+              <button
+                type="button"
+                aria-label="Next Preset"
+                onClick={() => stepPreset(1)}
+                className="rounded-lg p-1.5 text-[#9AA2AE] hover:bg-white/10 hover:text-white cursor-pointer"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+
+              <div className="h-4 w-px bg-white/10 mx-0.5" />
+
+              {/* Play Riff / Stop Audition Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  if (audition.isPlaying) {
+                    audition.stop();
+                  } else {
+                    void audition.play(currentPreset.auditionPattern);
+                  }
+                }}
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  audition.isPlaying
+                    ? 'bg-rose-600 text-white shadow-[0_0_12px_rgba(225,29,72,0.5)]'
+                    : 'bg-[#C6831E] text-white hover:bg-[#D99124] shadow'
+                }`}
+              >
+                {audition.isPlaying ? (
+                  <>
+                    <Square className="h-3 w-3 fill-current" /> Stop
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-3 w-3 fill-current" /> Play Riff
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* RIGHT ACTION CONTROLS: Share, Save, Submit, Community, Learn Mode */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleCopyShareLink}
+                title="Copy shareable patch URL"
+                className="flex items-center gap-1 rounded-lg bg-[#252A30] px-2.5 py-1.5 text-xs font-semibold text-[#C5CCD6] ring-1 ring-white/10 hover:bg-white/10 hover:text-white cursor-pointer"
+              >
+                <Link2 className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{copiedLink ? 'Copied!' : 'Share'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSaveLocalPreset}
+                title="Save preset to browser"
+                className="flex items-center gap-1 rounded-lg bg-[#252A30] px-2.5 py-1.5 text-xs font-semibold text-[#C5CCD6] ring-1 ring-white/10 hover:bg-white/10 hover:text-white cursor-pointer"
+              >
+                <Save className="h-3.5 w-3.5" />
+                <span className="hidden xl:inline">Save</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsSubmitOpen(true)}
+                className="flex items-center gap-1 rounded-lg bg-[#252A30] px-2.5 py-1.5 text-xs font-semibold text-amber-300 ring-1 ring-amber-500/30 hover:bg-amber-500/15 cursor-pointer"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                <span>Submit Your Sound</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsCommunityOpen(true)}
+                className="flex items-center gap-1 rounded-lg bg-[#1976D2] px-2.5 py-1.5 text-xs font-bold text-white shadow hover:bg-[#1E88E5] cursor-pointer"
+              >
+                <Globe className="h-3.5 w-3.5" />
+                <span>Community Patches</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setLearnMode((m) => !m)}
+                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  learnMode
+                    ? 'bg-amber-400 text-[#111316] shadow-[0_0_12px_rgba(251,191,36,0.45)]'
+                    : 'bg-[#252A30] text-[#9AA2AE] ring-1 ring-white/10 hover:text-white'
+                }`}
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                <span>Learn Mode</span>
+              </button>
+            </div>
+          </header>
+
+          {/* Engine Error Banner if any */}
+          {engineError && (
+            <div className="mb-3 rounded-lg bg-rose-500/15 px-3 py-2 text-xs text-rose-300 ring-1 ring-rose-500/40">
+              DSP Compilation Error: {engineError}
+            </div>
+          )}
+
+          {/* BEGINNER LEARN MODE BANNER */}
+          {learnMode && (
+            <div className="mb-3 flex items-center gap-3 rounded-xl bg-amber-500/12 px-3.5 py-2 ring-1 ring-amber-400/40">
+              <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
+              <div className="text-xs">
+                {learnHover ? (
+                  <>
+                    <strong className="text-amber-300">{learnHover.title}: </strong>
+                    <span className="text-[#E6E8EB]">{learnHover.description}</span>
+                  </>
+                ) : (
+                  <span className="text-amber-200/90">
+                    <strong>Learn Mode Active:</strong> Hover or touch any knob, switch, or visualizer to see what it does acoustically.
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* LEFT-TO-RIGHT SIGNAL FLOW RAILS */}
+          {/* [ Controllers / LFO ] -> [ Oscillators ] -> [ Mixer ] -> [ Ladder Filter ] -> [ Envelopes ] -> [ Effects & Master ] */}
+          <div className="relative grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12">
+            {/* 1. CONTROLLERS / LFO (Blue #1976D2) */}
+            <ModuleRail
+              title="Controllers / LFO"
+              accent="blue"
+              icon={<Radio className="h-3.5 w-3.5" />}
+              badge={params.duophonic > 0.5 ? 'DUO' : 'MONO'}
+              className="xl:col-span-2"
+            >
+              <div className="flex items-center justify-around gap-2">
+                <RockerSwitch
+                  label="Voice Mode"
+                  offLabel="MONO"
+                  onLabel="DUO"
+                  checked={params.duophonic > 0.5}
+                  accent="blue"
+                  onChange={(v) => updateParam('duophonic', v ? 1 : 0)}
+                  learnInfo={LEARN_TOOLTIPS.duophonic}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+                <RockerSwitch
+                  label="Legato"
+                  checked={params.legato > 0.5}
+                  accent="blue"
+                  onChange={(v) => updateParam('legato', v ? 1 : 0)}
+                  learnInfo={LEARN_TOOLTIPS.legato}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+              </div>
+
+              <div className="flex items-center justify-around gap-2">
+                <RotaryKnob
+                  label="Glide"
+                  value={params.glide}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.glide}
+                  min={0}
+                  max={1.0}
+                  step={0.005}
+                  accent="blue"
+                  size="sm"
+                  formatValue={(v) => `${Math.round(v * 1000)}ms`}
+                  onChange={(v) => updateParam('glide', v)}
+                  learnInfo={LEARN_TOOLTIPS.glide}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+                <RotaryKnob
+                  label="LFO Rate"
+                  value={params.lfoRate}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.lfoRate}
+                  min={0.1}
+                  max={30}
+                  scale="log"
+                  accent="blue"
+                  size="sm"
+                  formatValue={(v) => `${v.toFixed(1)}Hz`}
+                  onChange={(v) => updateParam('lfoRate', v)}
+                  learnInfo={LEARN_TOOLTIPS.lfoRate}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+              </div>
+
+              <SegmentedSelector
+                label="LFO Shape"
+                value={Math.round(params.lfoWave)}
+                options={LFO_WAVE_OPTIONS}
+                accent="blue"
+                onChange={(v) => updateParam('lfoWave', v)}
+                learnInfo={LEARN_TOOLTIPS.lfoWave}
+                learnMode={learnMode}
+                onLearnHover={setLearnHover}
+              />
+
+              <div className="flex items-center justify-around gap-2">
+                <RotaryKnob
+                  label="LFO → Pitch"
+                  value={params.lfoPitchAmt}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.lfoPitchAmt}
+                  min={0}
+                  max={1}
+                  accent="blue"
+                  size="sm"
+                  formatValue={(v) => `${Math.round(v * 100)}%`}
+                  onChange={(v) => updateParam('lfoPitchAmt', v)}
+                  learnInfo={LEARN_TOOLTIPS.lfoPitchAmt}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+                <RotaryKnob
+                  label="LFO → Filter"
+                  value={params.lfoFilterAmt}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.lfoFilterAmt}
+                  min={0}
+                  max={1}
+                  accent="blue"
+                  size="sm"
+                  formatValue={(v) => `${Math.round(v * 100)}%`}
+                  onChange={(v) => updateParam('lfoFilterAmt', v)}
+                  learnInfo={LEARN_TOOLTIPS.lfoFilterAmt}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+              </div>
+            </ModuleRail>
+
+            {/* 2. OSCILLATORS 1 & 2 (Teal #15607A) */}
+            <ModuleRail
+              title="Oscillators"
+              accent="teal"
+              icon={<AudioLines className="h-3.5 w-3.5" />}
+              badge="POLYBLEP"
+              className="xl:col-span-3"
+            >
+              {/* OSC 1 */}
+              <div className="rounded-lg bg-[#191D22] p-2 ring-1 ring-white/5 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] font-bold tracking-widest text-sky-400">
+                    OSC 1
+                  </span>
+                  <div className="w-40">
+                    <SegmentedSelector
+                      label=""
+                      value={Math.round(params.osc1Wave)}
+                      options={WAVE_OPTIONS}
+                      accent="teal"
+                      onChange={(v) => updateParam('osc1Wave', v)}
+                      learnInfo={LEARN_TOOLTIPS.osc1Wave}
+                      learnMode={learnMode}
+                      onLearnHover={setLearnHover}
+                    />
+                  </div>
+                </div>
+                <SegmentedSelector
+                  label="Range"
+                  value={Math.round(params.osc1Range)}
+                  options={RANGE_OPTIONS}
+                  accent="teal"
+                  onChange={(v) => updateParam('osc1Range', v)}
+                  learnInfo={LEARN_TOOLTIPS.osc1Range}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+                <div className="flex items-center justify-around">
+                  <RotaryKnob
+                    label="Tune"
+                    value={params.osc1Tune}
+                    defaultValue={DEFAULT_SYNTH_PARAMS.osc1Tune}
+                    min={-7}
+                    max={7}
+                    step={0.01}
+                    bipolar
+                    accent="teal"
+                    size="sm"
+                    formatValue={(v) => `${v >= 0 ? '+' : ''}${v.toFixed(2)}st`}
+                    onChange={(v) => updateParam('osc1Tune', v)}
+                    learnInfo={LEARN_TOOLTIPS.osc1Tune}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                  <RotaryKnob
+                    label="Pulse Width"
+                    value={params.osc1PW}
+                    defaultValue={DEFAULT_SYNTH_PARAMS.osc1PW}
+                    min={0.05}
+                    max={0.95}
+                    accent="teal"
+                    size="sm"
+                    formatValue={(v) => `${Math.round(v * 100)}%`}
+                    onChange={(v) => updateParam('osc1PW', v)}
+                    learnInfo={LEARN_TOOLTIPS.osc1PW}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                </div>
+              </div>
+
+              {/* OSC 2 */}
+              <div className="rounded-lg bg-[#191D22] p-2 ring-1 ring-white/5 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] font-bold tracking-widest text-sky-400">
+                    OSC 2
+                  </span>
+                  <div className="w-40">
+                    <SegmentedSelector
+                      label=""
+                      value={Math.round(params.osc2Wave)}
+                      options={WAVE_OPTIONS}
+                      accent="teal"
+                      onChange={(v) => updateParam('osc2Wave', v)}
+                      learnInfo={LEARN_TOOLTIPS.osc2Wave}
+                      learnMode={learnMode}
+                      onLearnHover={setLearnHover}
+                    />
+                  </div>
+                </div>
+                <SegmentedSelector
+                  label="Range"
+                  value={Math.round(params.osc2Range)}
+                  options={RANGE_OPTIONS}
+                  accent="teal"
+                  onChange={(v) => updateParam('osc2Range', v)}
+                  learnInfo={LEARN_TOOLTIPS.osc2Range}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+                <div className="flex items-center justify-around">
+                  <RotaryKnob
+                    label="Fine Tune"
+                    value={params.osc2Tune}
+                    defaultValue={DEFAULT_SYNTH_PARAMS.osc2Tune}
+                    min={-7}
+                    max={7}
+                    step={0.01}
+                    bipolar
+                    accent="teal"
+                    size="sm"
+                    formatValue={(v) => `${v >= 0 ? '+' : ''}${v.toFixed(2)}st`}
+                    onChange={(v) => updateParam('osc2Tune', v)}
+                    learnInfo={LEARN_TOOLTIPS.osc2Tune}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                  <RotaryKnob
+                    label="Pulse Width"
+                    value={params.osc2PW}
+                    defaultValue={DEFAULT_SYNTH_PARAMS.osc2PW}
+                    min={0.05}
+                    max={0.95}
+                    accent="teal"
+                    size="sm"
+                    formatValue={(v) => `${Math.round(v * 100)}%`}
+                    onChange={(v) => updateParam('osc2PW', v)}
+                    learnInfo={LEARN_TOOLTIPS.osc2PW}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                </div>
+              </div>
+            </ModuleRail>
+
+            {/* 3. MIXER (Olive #4E7A27) */}
+            <ModuleRail
+              title="Mixer"
+              accent="olive"
+              icon={<Sliders className="h-3.5 w-3.5" />}
+              badge="DRIVE"
+              className="xl:col-span-1"
+            >
+              <div className="grid grid-cols-2 xl:grid-cols-1 gap-2 place-items-center">
+                <RotaryKnob
+                  label="Osc 1"
+                  value={params.osc1Level}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.osc1Level}
+                  min={0}
+                  max={1}
+                  accent="olive"
+                  size="sm"
+                  formatValue={(v) => `${Math.round(v * 100)}%`}
+                  onChange={(v) => updateParam('osc1Level', v)}
+                  learnInfo={LEARN_TOOLTIPS.osc1Level}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+                <RotaryKnob
+                  label="Osc 2"
+                  value={params.osc2Level}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.osc2Level}
+                  min={0}
+                  max={1}
+                  accent="olive"
+                  size="sm"
+                  formatValue={(v) => `${Math.round(v * 100)}%`}
+                  onChange={(v) => updateParam('osc2Level', v)}
+                  learnInfo={LEARN_TOOLTIPS.osc2Level}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+                <RotaryKnob
+                  label="Sub (-1 Oct)"
+                  value={params.subLevel}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.subLevel}
+                  min={0}
+                  max={1}
+                  accent="olive"
+                  size="sm"
+                  formatValue={(v) => `${Math.round(v * 100)}%`}
+                  onChange={(v) => updateParam('subLevel', v)}
+                  learnInfo={LEARN_TOOLTIPS.subLevel}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+                <RotaryKnob
+                  label="Noise"
+                  value={params.noiseLevel}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.noiseLevel}
+                  min={0}
+                  max={1}
+                  accent="olive"
+                  size="sm"
+                  formatValue={(v) => `${Math.round(v * 100)}%`}
+                  onChange={(v) => updateParam('noiseLevel', v)}
+                  learnInfo={LEARN_TOOLTIPS.noiseLevel}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+              </div>
+              <RockerSwitch
+                label="Noise Color"
+                offLabel="WHT"
+                onLabel="PNK"
+                checked={params.noiseType > 0.5}
+                accent="olive"
+                onChange={(v) => updateParam('noiseType', v ? 1 : 0)}
+                learnInfo={LEARN_TOOLTIPS.noiseType}
+                learnMode={learnMode}
+                onLearnHover={setLearnHover}
+              />
+            </ModuleRail>
+
+            {/* 4. LADDER FILTER (Crimson #9E2A55) */}
+            <ModuleRail
+              title="Ladder Filter"
+              accent="crimson"
+              icon={<Activity className="h-3.5 w-3.5" />}
+              badge="24dB/OCT"
+              className="xl:col-span-2"
+            >
+              <FilterCurveDisplay
+                cutoff={params.cutoff}
+                resonance={params.resonance}
+                contour={params.filterContour}
+                learnMode={learnMode}
+                onLearnHover={setLearnHover}
+              />
+
+              <div className="flex items-center justify-around gap-2">
+                <RotaryKnob
+                  label="Cutoff"
+                  value={params.cutoff}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.cutoff}
+                  min={20}
+                  max={20000}
+                  scale="log"
+                  accent="crimson"
+                  size="lg"
+                  formatValue={(v) => (v >= 1000 ? `${(v / 1000).toFixed(2)}kHz` : `${Math.round(v)}Hz`)}
+                  onChange={(v) => updateParam('cutoff', v)}
+                  learnInfo={LEARN_TOOLTIPS.cutoff}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+                <RotaryKnob
+                  label="Resonance"
+                  value={params.resonance}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.resonance}
+                  min={0}
+                  max={1}
+                  accent="crimson"
+                  size="md"
+                  formatValue={(v) => `${Math.round(v * 100)}%`}
+                  onChange={(v) => updateParam('resonance', v)}
+                  learnInfo={LEARN_TOOLTIPS.resonance}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+              </div>
+
+              <div className="flex items-center justify-around gap-2">
+                <RotaryKnob
+                  label="Contour Amt"
+                  value={params.filterContour}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.filterContour}
+                  min={-1}
+                  max={1}
+                  bipolar
+                  accent="crimson"
+                  size="sm"
+                  formatValue={(v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`}
+                  onChange={(v) => updateParam('filterContour', v)}
+                  learnInfo={LEARN_TOOLTIPS.filterContour}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+                <div className="w-28">
+                  <SegmentedSelector
+                    label="Key Track"
+                    value={params.keyTrack}
+                    options={KEYTRACK_OPTIONS}
+                    accent="crimson"
+                    onChange={(v) => updateParam('keyTrack', v)}
+                    learnInfo={LEARN_TOOLTIPS.keyTrack}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                </div>
+              </div>
+            </ModuleRail>
+
+            {/* 5. ENVELOPES (Amber #C6831E) */}
+            <ModuleRail
+              title="Envelopes"
+              accent="amber"
+              icon={<Disc3 className="h-3.5 w-3.5" />}
+              badge="DUAL ADSR"
+              className="xl:col-span-2"
+            >
+              {/* Filter Contour ADSR */}
+              <div className="rounded-lg bg-[#191D22] p-2 ring-1 ring-white/5">
+                <div className="mb-1.5 font-mono text-[9px] font-bold uppercase tracking-widest text-amber-400">
+                  Filter Contour
+                </div>
+                <div className="grid grid-cols-2 gap-y-2 place-items-center">
+                  <RotaryKnob
+                    label="Attack"
+                    value={params.filterA}
+                    defaultValue={DEFAULT_SYNTH_PARAMS.filterA}
+                    min={0.001}
+                    max={4.0}
+                    scale="log"
+                    accent="amber"
+                    size="sm"
+                    formatValue={(v) => (v < 0.1 ? `${Math.round(v * 1000)}ms` : `${v.toFixed(2)}s`)}
+                    onChange={(v) => updateParam('filterA', v)}
+                    learnInfo={LEARN_TOOLTIPS.filterA}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                  <RotaryKnob
+                    label="Decay"
+                    value={params.filterD}
+                    defaultValue={DEFAULT_SYNTH_PARAMS.filterD}
+                    min={0.005}
+                    max={4.0}
+                    scale="log"
+                    accent="amber"
+                    size="sm"
+                    formatValue={(v) => (v < 0.1 ? `${Math.round(v * 1000)}ms` : `${v.toFixed(2)}s`)}
+                    onChange={(v) => updateParam('filterD', v)}
+                    learnInfo={LEARN_TOOLTIPS.filterD}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                  <RotaryKnob
+                    label="Sustain"
+                    value={params.filterS}
+                    defaultValue={DEFAULT_SYNTH_PARAMS.filterS}
+                    min={0}
+                    max={1}
+                    accent="amber"
+                    size="sm"
+                    formatValue={(v) => `${Math.round(v * 100)}%`}
+                    onChange={(v) => updateParam('filterS', v)}
+                    learnInfo={LEARN_TOOLTIPS.filterS}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                  <RotaryKnob
+                    label="Release"
+                    value={params.filterR}
+                    defaultValue={DEFAULT_SYNTH_PARAMS.filterR}
+                    min={0.005}
+                    max={4.0}
+                    scale="log"
+                    accent="amber"
+                    size="sm"
+                    formatValue={(v) => (v < 0.1 ? `${Math.round(v * 1000)}ms` : `${v.toFixed(2)}s`)}
+                    onChange={(v) => updateParam('filterR', v)}
+                    learnInfo={LEARN_TOOLTIPS.filterR}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                </div>
+              </div>
+
+              {/* Loudness (Amp) ADSR */}
+              <div className="rounded-lg bg-[#191D22] p-2 ring-1 ring-white/5">
+                <div className="mb-1.5 font-mono text-[9px] font-bold uppercase tracking-widest text-amber-400">
+                  Loudness (Amp)
+                </div>
+                <div className="grid grid-cols-2 gap-y-2 place-items-center">
+                  <RotaryKnob
+                    label="Attack"
+                    value={params.ampA}
+                    defaultValue={DEFAULT_SYNTH_PARAMS.ampA}
+                    min={0.001}
+                    max={4.0}
+                    scale="log"
+                    accent="amber"
+                    size="sm"
+                    formatValue={(v) => (v < 0.1 ? `${Math.round(v * 1000)}ms` : `${v.toFixed(2)}s`)}
+                    onChange={(v) => updateParam('ampA', v)}
+                    learnInfo={LEARN_TOOLTIPS.ampA}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                  <RotaryKnob
+                    label="Decay"
+                    value={params.ampD}
+                    defaultValue={DEFAULT_SYNTH_PARAMS.ampD}
+                    min={0.005}
+                    max={4.0}
+                    scale="log"
+                    accent="amber"
+                    size="sm"
+                    formatValue={(v) => (v < 0.1 ? `${Math.round(v * 1000)}ms` : `${v.toFixed(2)}s`)}
+                    onChange={(v) => updateParam('ampD', v)}
+                    learnInfo={LEARN_TOOLTIPS.ampD}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                  <RotaryKnob
+                    label="Sustain"
+                    value={params.ampS}
+                    defaultValue={DEFAULT_SYNTH_PARAMS.ampS}
+                    min={0}
+                    max={1}
+                    accent="amber"
+                    size="sm"
+                    formatValue={(v) => `${Math.round(v * 100)}%`}
+                    onChange={(v) => updateParam('ampS', v)}
+                    learnInfo={LEARN_TOOLTIPS.ampS}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                  <RotaryKnob
+                    label="Release"
+                    value={params.ampR}
+                    defaultValue={DEFAULT_SYNTH_PARAMS.ampR}
+                    min={0.005}
+                    max={4.0}
+                    scale="log"
+                    accent="amber"
+                    size="sm"
+                    formatValue={(v) => (v < 0.1 ? `${Math.round(v * 1000)}ms` : `${v.toFixed(2)}s`)}
+                    onChange={(v) => updateParam('ampR', v)}
+                    learnInfo={LEARN_TOOLTIPS.ampR}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                </div>
+              </div>
+            </ModuleRail>
+
+            {/* 6. EFFECTS & MASTER (Blue #1976D2) */}
+            <ModuleRail
+              title="FX & Master"
+              accent="blue"
+              icon={<Volume2 className="h-3.5 w-3.5" />}
+              badge="1176 LIMIT"
+              className="xl:col-span-2"
+            >
+              <Oscilloscope learnMode={learnMode} onLearnHover={setLearnHover} />
+
+              <div className="grid grid-cols-2 gap-y-2 place-items-center">
+                <RotaryKnob
+                  label="Delay Time"
+                  value={params.delayTime}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.delayTime}
+                  min={0.02}
+                  max={1.2}
+                  accent="blue"
+                  size="sm"
+                  formatValue={(v) => `${Math.round(v * 1000)}ms`}
+                  onChange={(v) => updateParam('delayTime', v)}
+                  learnInfo={LEARN_TOOLTIPS.delayTime}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+                <RotaryKnob
+                  label="Feedback"
+                  value={params.delayFeedback}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.delayFeedback}
+                  min={0}
+                  max={0.9}
+                  accent="blue"
+                  size="sm"
+                  formatValue={(v) => `${Math.round(v * 100)}%`}
+                  onChange={(v) => updateParam('delayFeedback', v)}
+                  learnInfo={LEARN_TOOLTIPS.delayFeedback}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+                <RotaryKnob
+                  label="Tape Tone"
+                  value={params.delayTone}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.delayTone}
+                  min={400}
+                  max={12000}
+                  scale="log"
+                  accent="blue"
+                  size="sm"
+                  formatValue={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : `${Math.round(v)}`)}
+                  onChange={(v) => updateParam('delayTone', v)}
+                  learnInfo={LEARN_TOOLTIPS.delayTone}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+                <RotaryKnob
+                  label="Delay Mix"
+                  value={params.delayMix}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.delayMix}
+                  min={0}
+                  max={1}
+                  accent="blue"
+                  size="sm"
+                  formatValue={(v) => `${Math.round(v * 100)}%`}
+                  onChange={(v) => updateParam('delayMix', v)}
+                  learnInfo={LEARN_TOOLTIPS.delayMix}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+              </div>
+
+              <div className="flex items-center justify-around gap-1 pt-1 border-t border-white/8">
+                <RotaryKnob
+                  label="Rev Decay"
+                  value={params.reverbDecay}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.reverbDecay}
+                  min={0.1}
+                  max={1.0}
+                  accent="blue"
+                  size="sm"
+                  formatValue={(v) => `${Math.round(v * 100)}%`}
+                  onChange={(v) => updateParam('reverbDecay', v)}
+                  learnInfo={LEARN_TOOLTIPS.reverbDecay}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+                <RotaryKnob
+                  label="Rev Mix"
+                  value={params.reverbMix}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.reverbMix}
+                  min={0}
+                  max={1}
+                  accent="blue"
+                  size="sm"
+                  formatValue={(v) => `${Math.round(v * 100)}%`}
+                  onChange={(v) => updateParam('reverbMix', v)}
+                  learnInfo={LEARN_TOOLTIPS.reverbMix}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+                <RotaryKnob
+                  label="Master"
+                  value={params.masterVol}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.masterVol}
+                  min={0}
+                  max={1}
+                  accent="blue"
+                  size="md"
+                  formatValue={(v) => `${Math.round(v * 100)}%`}
+                  onChange={(v) => updateParam('masterVol', v)}
+                  learnInfo={LEARN_TOOLTIPS.masterVol}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+              </div>
+            </ModuleRail>
+          </div>
+
+          {/* ETCHED SIGNAL FLOW BAR */}
+          <div className="my-3 flex items-center justify-between gap-2 rounded-lg bg-[#16191D] px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-[#6E7785] ring-1 ring-white/5 overflow-x-auto">
+            <span>LFO / GLIDE</span>
+            <span className="text-[#464C56]">───▶</span>
+            <span>OSC 1 + OSC 2 + SUB</span>
+            <span className="text-[#464C56]">───▶</span>
+            <span>TANH MIXER</span>
+            <span className="text-[#464C56]">───▶</span>
+            <span>24dB LADDER FILTER</span>
+            <span className="text-[#464C56]">───▶</span>
+            <span>DUAL ADSR</span>
+            <span className="text-[#464C56]">───▶</span>
+            <span>TAPE DELAY + REVERB + 1176</span>
+          </div>
+
+          {/* INTERACTIVE 2.5-OCTAVE KEYBOARD */}
+          <SynthKeyboard
+            activeNotes={activeNotes}
+            pitchBend={pitchBend}
+            modWheel={modWheel}
+            onPitchBendChange={setPitchBend}
+            onModWheelChange={setModWheel}
+            learnMode={learnMode}
+            onLearnHover={setLearnHover}
+          />
+        </main>
+
+        {/* Right Walnut Wood Cheek */}
+        <div className="hidden md:block w-5 lg:w-7 shrink-0 rounded-r-2xl walnut-cheek border-l border-black/80" />
+      </div>
+
+      {/* Modals / Drawers */}
+      <SubmitPatchModal
+        isOpen={isSubmitOpen}
+        onClose={() => setIsSubmitOpen(false)}
+        currentParams={params}
+        loadedBaselineParams={baselineParams}
+        loadedPresetName={currentPreset.name}
+        onSubmitted={(created) => {
+          setCommunityPatches((prev) => [created, ...prev]);
+          setBaselineParams({ ...params });
+          setIsCommunityOpen(true);
+        }}
+      />
+
+      <CommunityDrawer
+        isOpen={isCommunityOpen}
+        onClose={() => setIsCommunityOpen(false)}
+        patches={communityPatches}
+        onVote={handleVotePatch}
+        onLoadPatch={handleLoadCommunityPatch}
+      />
+    </div>
+  );
+}
+
+export default App;
