@@ -103,6 +103,7 @@ export function App() {
   const [learnMode, setLearnMode] = useState(false);
   const [learnHover, setLearnHover] = useState<LearnTooltipInfo | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [mobileModule, setMobileModule] = useState<'filter' | 'osc' | 'lfo' | 'mix' | 'env' | 'fx' | 'all'>('filter');
 
   const [communityPatches, setCommunityPatches] = useState<CommunityPatch[]>([]);
   const [isSubmitOpen, setIsSubmitOpen] = useState(false);
@@ -232,12 +233,12 @@ export function App() {
   return (
     <div className="min-h-screen w-full bg-[#111316] px-2 py-3 sm:px-4 sm:py-5 flex flex-col items-center justify-center">
       {/* Hardware Synth Enclosure with Dark Walnut Side Cheeks */}
-      <div className="relative flex w-full max-w-[1440px] items-stretch rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.85)]">
+      <div className="relative flex w-full max-w-[1440px] min-w-0 items-stretch rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.85)]">
         {/* Left Walnut Wood Cheek */}
         <div className="hidden md:block w-5 lg:w-7 shrink-0 rounded-l-2xl walnut-cheek border-r border-black/80" />
 
         {/* Main Matte Charcoal Anodized Aluminum Chassis */}
-        <main className="chassis-grain flex-1 rounded-2xl md:rounded-none px-3 py-3 sm:px-5 sm:py-4 ring-1 ring-white/10">
+        <main className="chassis-grain min-w-0 w-full flex-1 overflow-hidden rounded-2xl md:rounded-none px-2.5 py-3 sm:px-5 sm:py-4 ring-1 ring-white/10">
           {/* TOP HARDWARE HEADER BAR */}
           <header className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 pb-3">
             {/* Brand + Power / Engine Status */}
@@ -307,53 +308,55 @@ export function App() {
             </div>
 
             {/* PRESET BAR + AUDITION RIFF */}
-            <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-[#14171A] p-1 shadow-inner ring-1 ring-white/10">
-              <button
-                type="button"
-                aria-label="Previous Preset"
-                onClick={() => stepPreset(-1)}
-                className="rounded-lg p-1.5 text-[#9AA2AE] hover:bg-white/10 hover:text-white cursor-pointer"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
+            <div className="flex w-full sm:w-auto flex-wrap items-center justify-between gap-1.5 rounded-xl bg-[#14171A] p-1 shadow-inner ring-1 ring-white/10">
+              <div className="flex min-w-0 flex-1 sm:flex-initial items-center gap-1">
+                <button
+                  type="button"
+                  aria-label="Previous Preset"
+                  onClick={() => stepPreset(-1)}
+                  className="rounded-lg p-1.5 text-[#9AA2AE] hover:bg-white/10 hover:text-white cursor-pointer"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
 
-              <select
-                value={selectedPresetId}
-                onChange={(e) => {
-                  const found = allPresets.find((p) => p.id === e.target.value);
-                  if (found) loadPreset(found);
-                }}
-                aria-label="Select Factory Preset"
-                className="bg-transparent px-1.5 py-1 font-mono text-xs font-semibold text-[#F3E9D2] focus:outline-none cursor-pointer"
-              >
-                <optgroup label="Factory Classics" className="bg-[#1B1F24] text-white">
-                  {FACTORY_PRESETS.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      [{p.category}] {p.name}
-                    </option>
-                  ))}
-                </optgroup>
-                {userPresets.length > 0 && (
-                  <optgroup label="Saved User Presets" className="bg-[#1B1F24] text-white">
-                    {userPresets.map((p) => (
+                <select
+                  value={selectedPresetId}
+                  onChange={(e) => {
+                    const found = allPresets.find((p) => p.id === e.target.value);
+                    if (found) loadPreset(found);
+                  }}
+                  aria-label="Select Factory Preset"
+                  className="min-w-0 max-w-[175px] sm:max-w-none truncate bg-transparent px-1 py-1 font-mono text-xs font-semibold text-[#F3E9D2] focus:outline-none cursor-pointer"
+                >
+                  <optgroup label="Factory Classics" className="bg-[#1B1F24] text-white">
+                    {FACTORY_PRESETS.map((p) => (
                       <option key={p.id} value={p.id}>
-                        ★ {p.name}
+                        [{p.category}] {p.name}
                       </option>
                     ))}
                   </optgroup>
-                )}
-              </select>
+                  {userPresets.length > 0 && (
+                    <optgroup label="Saved User Presets" className="bg-[#1B1F24] text-white">
+                      {userPresets.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          ★ {p.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                </select>
 
-              <button
-                type="button"
-                aria-label="Next Preset"
-                onClick={() => stepPreset(1)}
-                className="rounded-lg p-1.5 text-[#9AA2AE] hover:bg-white/10 hover:text-white cursor-pointer"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
+                <button
+                  type="button"
+                  aria-label="Next Preset"
+                  onClick={() => stepPreset(1)}
+                  className="rounded-lg p-1.5 text-[#9AA2AE] hover:bg-white/10 hover:text-white cursor-pointer"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
 
-              <div className="h-4 w-px bg-white/10 mx-0.5" />
+              <div className="hidden sm:block h-4 w-px bg-white/10 mx-0.5" />
 
               {/* Play Riff / Stop Audition Button */}
               <button
@@ -464,6 +467,34 @@ export function App() {
             </div>
           )}
 
+          {/* MOBILE-ONLY MODULE TAB BAR (< 768px) for instant zero-scroll playability */}
+          <div className="mb-3 grid grid-cols-7 md:hidden gap-1 rounded-xl bg-[#14171A] p-1 ring-1 ring-white/10">
+            {[
+              { id: 'filter', label: 'Filter', color: '#9E2A55' },
+              { id: 'osc', label: 'Osc', color: '#15607A' },
+              { id: 'env', label: 'Env', color: '#C6831E' },
+              { id: 'lfo', label: 'LFO', color: '#1976D2' },
+              { id: 'mix', label: 'Mix', color: '#4E7A27' },
+              { id: 'fx', label: 'FX', color: '#1976D2' },
+              { id: 'all', label: 'All', color: '#464C56' },
+            ].map((tab) => {
+              const active = mobileModule === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setMobileModule(tab.id as typeof mobileModule)}
+                  style={active ? { backgroundColor: tab.color } : undefined}
+                  className={`rounded-lg px-1 py-1.5 font-mono text-[10px] font-bold uppercase tracking-tight transition-all cursor-pointer ${
+                    active ? 'text-white shadow' : 'text-[#8E96A3] hover:text-white'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
           {/* LEFT-TO-RIGHT SIGNAL FLOW RAILS */}
           {/* [ Controllers / LFO ] -> [ Oscillators ] -> [ Mixer ] -> [ Ladder Filter ] -> [ Envelopes ] -> [ Effects & Master ] */}
           <div className="relative grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12">
@@ -473,7 +504,7 @@ export function App() {
               accent="blue"
               icon={<Radio className="h-3.5 w-3.5" />}
               badge={params.duophonic > 0.5 ? 'DUO' : 'MONO'}
-              className="xl:col-span-2"
+              className={`xl:col-span-2 ${mobileModule === 'lfo' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
             >
               <div className="flex items-center justify-around gap-2">
                 <RockerSwitch
@@ -580,7 +611,7 @@ export function App() {
               accent="teal"
               icon={<AudioLines className="h-3.5 w-3.5" />}
               badge="POLYBLEP"
-              className="xl:col-span-3"
+              className={`xl:col-span-3 ${mobileModule === 'osc' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
             >
               {/* OSC 1 */}
               <div className="rounded-lg bg-[#191D22] p-2 ring-1 ring-white/5 space-y-2">
@@ -714,8 +745,7 @@ export function App() {
               title="Mixer"
               accent="olive"
               icon={<Sliders className="h-3.5 w-3.5" />}
-              badge="DRIVE"
-              className="xl:col-span-1"
+              className={`xl:col-span-1 ${mobileModule === 'mix' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
             >
               <div className="grid grid-cols-2 xl:grid-cols-1 gap-2 place-items-center">
                 <RotaryKnob
@@ -794,7 +824,7 @@ export function App() {
               accent="crimson"
               icon={<Activity className="h-3.5 w-3.5" />}
               badge="24dB/OCT"
-              className="xl:col-span-2"
+              className={`xl:col-span-2 ${mobileModule === 'filter' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
             >
               <FilterCurveDisplay
                 cutoff={params.cutoff}
@@ -873,7 +903,7 @@ export function App() {
               accent="amber"
               icon={<Disc3 className="h-3.5 w-3.5" />}
               badge="DUAL ADSR"
-              className="xl:col-span-2"
+              className={`xl:col-span-2 ${mobileModule === 'env' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
             >
               {/* Filter Contour ADSR */}
               <div className="rounded-lg bg-[#191D22] p-2 ring-1 ring-white/5">
@@ -1018,7 +1048,7 @@ export function App() {
               accent="blue"
               icon={<Volume2 className="h-3.5 w-3.5" />}
               badge="1176 LIMIT"
-              className="xl:col-span-2"
+              className={`xl:col-span-2 ${mobileModule === 'fx' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
             >
               <Oscilloscope learnMode={learnMode} onLearnHover={setLearnHover} />
 

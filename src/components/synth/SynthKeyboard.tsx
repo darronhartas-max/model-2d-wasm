@@ -182,9 +182,9 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
   const whiteKeyCount = whiteKeys.length; // 18 white keys
 
   return (
-    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-stretch">
-      {/* Left Performance Wheels: Pitch Bend & Mod Wheel + Octave Shift */}
-      <div className="flex items-center justify-between gap-3 rounded-xl bg-[#191C20] p-2.5 shadow-[inset_0_2px_6px_rgba(0,0,0,0.75)] ring-1 ring-white/8 sm:w-44 sm:flex-col sm:justify-center">
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+      {/* Left Performance Wheels: Compact horizontal bar on mobile, vertical cheek on desktop */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#191C20] px-2.5 py-2 shadow-[inset_0_2px_6px_rgba(0,0,0,0.75)] ring-1 ring-white/8 sm:w-44 sm:flex-col sm:justify-center sm:p-2.5">
         <div className="flex items-center gap-3">
           {/* Pitch Bend Wheel */}
           <div
@@ -192,7 +192,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
             onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.pitchBend)}
             onMouseLeave={() => learnMode && onLearnHover?.(null)}
           >
-            <div className="relative h-20 w-7 rounded-md bg-[#0E1013] p-1 shadow-inner ring-1 ring-white/10">
+            <div className="relative h-12 sm:h-20 w-7 rounded-md bg-[#0E1013] p-1 shadow-inner ring-1 ring-white/10">
               <input
                 type="range"
                 min={-2}
@@ -228,7 +228,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
             onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.modWheel)}
             onMouseLeave={() => learnMode && onLearnHover?.(null)}
           >
-            <div className="relative h-20 w-7 rounded-md bg-[#0E1013] p-1 shadow-inner ring-1 ring-white/10">
+            <div className="relative h-12 sm:h-20 w-7 rounded-md bg-[#0E1013] p-1 shadow-inner ring-1 ring-white/10">
               <input
                 type="range"
                 min={0}
