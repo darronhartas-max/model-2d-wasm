@@ -15,7 +15,7 @@ export const EDM_DRUM_PATTERNS: DrumPattern[] = [
   {
     id: 'techno-909',
     name: '909 Warehouse Techno',
-    defaultBpm: 136,
+    defaultBpm: 128,
     kick: [2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0],
     clap: [0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0],
     ch:   [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 2],
@@ -61,7 +61,7 @@ export const EDM_DRUM_PATTERNS: DrumPattern[] = [
 
 class DrumMachineEngine {
   private isRunning = false;
-  private bpm = 136;
+  private bpm = 128;
   private volume = 0.72;
   private pattern: DrumPattern = EDM_DRUM_PATTERNS[0];
   private currentStep = 0;

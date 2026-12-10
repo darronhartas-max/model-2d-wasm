@@ -113,7 +113,7 @@ export function App() {
   const [learnHover, setLearnHover] = useState<LearnTooltipInfo | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [mobileModule, setMobileModule] = useState<'filter' | 'osc' | 'lfo' | 'mix' | 'env' | 'fx' | 'all'>('filter');
-  const [bpm, setBpm] = useState(136);
+  const [bpm, setBpm] = useState(128);
   const [syncRiffToClock, setSyncRiffToClock] = useState(true);
 
   const [communityPatches, setCommunityPatches] = useState<CommunityPatch[]>([]);
