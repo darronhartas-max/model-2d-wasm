@@ -100,7 +100,7 @@ export function App() {
 
   const initialUrlPatch = useMemo(() => getPatchFromUrl(), []);
   const defaultS2Preset = useMemo(
-    () => FACTORY_PRESETS.find((p) => p.id === 'lucky-prog-lead') || FACTORY_PRESETS[0],
+    () => FACTORY_PRESETS.find((p) => p.id === 'studio-cut-lead') || FACTORY_PRESETS[0],
     []
   );
   const [activeSynthId, setActiveSynthId] = useState<SynthId>(1);
