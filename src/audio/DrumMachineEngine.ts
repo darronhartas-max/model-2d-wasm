@@ -97,7 +97,7 @@ class DrumMachineEngine {
     this.volume = Math.max(0, Math.min(1, vol));
     const ctx = synthEngine.getAudioContext();
     if (this.masterGain && ctx) {
-      this.masterGain.gain.setTargetAtTime(this.volume * 0.85, ctx.currentTime, 0.015);
+      this.masterGain.gain.setTargetAtTime(this.volume * 1.45, ctx.currentTime, 0.015);
     }
   }
 
@@ -111,13 +111,22 @@ class DrumMachineEngine {
 
     if (!this.masterGain) {
       this.masterGain = ctx.createGain();
-      this.masterGain.gain.value = this.volume * 0.85;
-      // Route drums into the analyser + destination so Scope reflects the mix too
+      this.masterGain.gain.value = this.volume * 1.45;
+
+      // Club bus limiter so punchy drums never clip the browser output
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -4;
+      limiter.knee.value = 3;
+      limiter.ratio.value = 12;
+      limiter.attack.value = 0.002;
+      limiter.release.value = 0.08;
+
+      this.masterGain.connect(limiter);
       const analyser = synthEngine.getAnalyser();
       if (analyser) {
-        this.masterGain.connect(analyser);
+        limiter.connect(analyser);
       } else {
-        this.masterGain.connect(ctx.destination);
+        limiter.connect(ctx.destination);
       }
     }
 
@@ -210,12 +219,12 @@ class DrumMachineEngine {
     shaper.curve = curve;
 
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(165, time);
-    osc.frequency.exponentialRampToValueAtTime(52, time + 0.042);
+    osc.frequency.setValueAtTime(220, time);
+    osc.frequency.exponentialRampToValueAtTime(55, time + 0.032);
     osc.frequency.exponentialRampToValueAtTime(38, time + 0.24);
 
     gain.gain.setValueAtTime(0.001, time);
-    gain.gain.linearRampToValueAtTime(level * 0.95, time + 0.003);
+    gain.gain.linearRampToValueAtTime(level * 1.15, time + 0.002);
     gain.gain.exponentialRampToValueAtTime(0.001, time + 0.28);
 
     osc.connect(shaper);
@@ -241,8 +250,8 @@ class DrumMachineEngine {
 
       const gain = ctx.createGain();
       const t = time + offset;
-      const decay = idx === 2 ? 0.16 : 0.02;
-      gain.gain.setValueAtTime(level * 0.55, t);
+      const decay = idx === 2 ? 0.17 : 0.022;
+      gain.gain.setValueAtTime(level * 1.15, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + decay);
 
       src.connect(bp);
@@ -265,7 +274,7 @@ class DrumMachineEngine {
 
     const gain = ctx.createGain();
     const dur = open ? 0.22 : 0.048;
-    gain.gain.setValueAtTime(level * 0.45, time);
+    gain.gain.setValueAtTime(level * 0.85, time);
     gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
 
     src.connect(hp);
