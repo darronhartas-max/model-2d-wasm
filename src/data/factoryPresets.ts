@@ -732,28 +732,28 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       masterVol: 0.82,
     },
     auditionPattern: [
-      // Exact 16-step Confusion / Blade 303 pattern @ 135 BPM (111ms / 16th) - Bar 1
-      { note: 55, durationMs: 235, delayMs: 0 }, // Steps 1-2: G3 (overlaps into step 3 slide)
-      { note: 43, durationMs: 95, delayMs: 222, glide: true }, // Step 3: G2
-      { note: 55, durationMs: 85, delayMs: 333 }, // Step 4: G3
-      { note: 43, durationMs: 85, delayMs: 555 }, // Step 6: G2
-      { note: 55, durationMs: 85, delayMs: 666 }, // Step 7: G3
-      { note: 46, durationMs: 85, delayMs: 888 }, // Step 9: A#2
-      { note: 46, durationMs: 195, delayMs: 1110 }, // Steps 11-12: A#2 hold
-      { note: 46, durationMs: 85, delayMs: 1332 }, // Step 13: A#2
-      { note: 58, durationMs: 85, delayMs: 1443 }, // Step 14: A#3
-      { note: 58, durationMs: 85, delayMs: 1665 }, // Step 16: A#3
+      // Exact 16-step Confusion / Blade 303 pattern in C# minor @ 136 BPM (110ms / 16th) - Bar 1
+      { note: 49, durationMs: 235, delayMs: 0 }, // Steps 1-2: C#3 (overlaps into step 3 slide)
+      { note: 37, durationMs: 95, delayMs: 220, glide: true }, // Step 3: C#2
+      { note: 49, durationMs: 85, delayMs: 330 }, // Step 4: C#3
+      { note: 37, durationMs: 85, delayMs: 550 }, // Step 6: C#2
+      { note: 49, durationMs: 85, delayMs: 660 }, // Step 7: C#3
+      { note: 40, durationMs: 85, delayMs: 880 }, // Step 9: E2
+      { note: 40, durationMs: 195, delayMs: 1100 }, // Steps 11-12: E2 hold
+      { note: 40, durationMs: 85, delayMs: 1320 }, // Step 13: E2
+      { note: 52, durationMs: 85, delayMs: 1430 }, // Step 14: E3
+      { note: 52, durationMs: 85, delayMs: 1650 }, // Step 16: E3
       // Bar 2
-      { note: 55, durationMs: 235, delayMs: 1776 },
-      { note: 43, durationMs: 95, delayMs: 1998, glide: true },
-      { note: 55, durationMs: 85, delayMs: 2109 },
-      { note: 43, durationMs: 85, delayMs: 2331 },
-      { note: 55, durationMs: 85, delayMs: 2442 },
-      { note: 46, durationMs: 85, delayMs: 2664 },
-      { note: 46, durationMs: 195, delayMs: 2886 },
-      { note: 46, durationMs: 85, delayMs: 3108 },
-      { note: 58, durationMs: 85, delayMs: 3219 },
-      { note: 58, durationMs: 110, delayMs: 3441 },
+      { note: 49, durationMs: 235, delayMs: 1760 },
+      { note: 37, durationMs: 95, delayMs: 1980, glide: true },
+      { note: 49, durationMs: 85, delayMs: 2090 },
+      { note: 37, durationMs: 85, delayMs: 2310 },
+      { note: 49, durationMs: 85, delayMs: 2420 },
+      { note: 40, durationMs: 85, delayMs: 2640 },
+      { note: 40, durationMs: 195, delayMs: 2860 },
+      { note: 40, durationMs: 85, delayMs: 3080 },
+      { note: 52, durationMs: 85, delayMs: 3190 },
+      { note: 52, durationMs: 110, delayMs: 3410 },
     ],
   },
 ];
