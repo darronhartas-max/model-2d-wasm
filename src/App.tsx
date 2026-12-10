@@ -543,8 +543,8 @@ export function App() {
                   value={params.glide}
                   defaultValue={DEFAULT_SYNTH_PARAMS.glide}
                   min={0}
-                  max={1.0}
-                  step={0.005}
+                  max={0.35}
+                  step={0.002}
                   accent="blue"
                   size="sm"
                   formatValue={(v) => `${Math.round(v * 1000)}ms`}
