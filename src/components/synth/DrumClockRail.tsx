@@ -1,21 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Drum, Play, Square, Zap } from 'lucide-react';
+import { Drum, Play, Square } from 'lucide-react';
 import { DrumPattern, EDM_DRUM_PATTERNS, drumMachine } from '../../audio/DrumMachineEngine';
 
 interface DrumClockRailProps {
   bpm: number;
   onBpmChange: (bpm: number) => void;
-  syncRiffToClock: boolean;
-  onToggleSyncRiff: (sync: boolean) => void;
-  onDrumsStarted?: () => void;
 }
 
 export const DrumClockRail: React.FC<DrumClockRailProps> = ({
   bpm,
   onBpmChange,
-  syncRiffToClock,
-  onToggleSyncRiff,
-  onDrumsStarted,
 }) => {
   const [isRunning, setIsRunning] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
@@ -36,7 +30,6 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
     } else {
       drumMachine.setBpm(bpm);
       await drumMachine.start();
-      onDrumsStarted?.();
     }
   };
 
@@ -155,7 +148,7 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
         </div>
       </div>
 
-      {/* Right Controls: Drum Level + Sync Riff to Clock */}
+      {/* Right Controls: Drum Level */}
       <div className="flex items-center gap-2.5">
         <div className="flex items-center gap-1.5 rounded-lg bg-[#15181D] px-2.5 py-1 ring-1 ring-white/15">
           <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-white/75">
@@ -176,21 +169,6 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
             className="w-16 accent-purple-400 cursor-pointer"
           />
         </div>
-
-        <button
-          type="button"
-          title="Lock Play Riff tempo to Master BPM clock"
-          aria-pressed={syncRiffToClock}
-          onClick={() => onToggleSyncRiff(!syncRiffToClock)}
-          className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
-            syncRiffToClock
-              ? 'bg-amber-400 text-[#111316] shadow-[0_0_10px_rgba(251,191,36,0.45)]'
-              : 'bg-[#15181D] text-[#8E96A3] ring-1 ring-white/15 hover:text-white'
-          }`}
-        >
-          <Zap className="h-3 w-3" />
-          <span>Sync Riff</span>
-        </button>
       </div>
     </section>
   );
