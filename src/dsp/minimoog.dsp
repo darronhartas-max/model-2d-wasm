@@ -160,9 +160,10 @@ normCutoff = max(0.0, min(1.0, log10(clampedCutoff / 20.0) / 3.0));
 qVal = 0.707 + (resonance * 24.0);
 filtered = drivenMix : ve.moogLadder(normCutoff, qVal);
 
-// Post-Filter Big-Muff-style Fuzz/Drive (turns high-Q peaks into nasal vowel formants)
-driveGain = 1.0 + postDrive * 18.0;
-fuzzWet = (ma.tanh(filtered * driveGain + 0.28 * postDrive) - ma.tanh(0.28 * postDrive)) * 0.72;
+// Post-Filter Big-Muff-style Fuzz/Drive (HPF before asymmetric tanh keeps resonant chirp razor-sharp)
+fuzzPre = filtered : fi.highpass(1, 160.0 + postDrive * 140.0);
+driveGain = 1.0 + postDrive * 24.0;
+fuzzWet = (ma.tanh(fuzzPre * driveGain + 0.32 * postDrive) - ma.tanh(0.32 * postDrive)) * 0.78;
 postFilterSig = filtered * (1.0 - postDrive) + fuzzWet * postDrive;
 
 // VCA

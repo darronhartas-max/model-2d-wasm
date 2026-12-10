@@ -695,7 +695,11 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       duophonic: 0,
       glide: 0.028,
       legato: 1,
-      osc1Wave: 1, // Square wave (hollow nasal 303 vowel!)
+      lfoWave: 0, // Slow Triangle LFO for automated filter sweep
+      lfoRate: 0.42,
+      lfoPitchAmt: 0.0,
+      lfoFilterAmt: 0.35,
+      osc1Wave: 0, // Classic 303 Sawtooth
       osc1Range: 0, // 8'
       osc1Tune: 0,
       osc1PW: 0.5,
@@ -706,14 +710,14 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       osc2Level: 0.0,
       subLevel: 0.0,
       noiseLevel: 0.0,
-      cutoff: 680,
-      resonance: 0.80,
-      filterContour: 0.55,
+      cutoff: 420,
+      resonance: 0.84,
+      filterContour: 0.68,
       keyTrack: 0.5,
-      postDrive: 0.78, // DS-1 / Big Muff post-filter fuzz
+      postDrive: 0.88, // HPF + Big Muff post-filter fuzz
       filterA: 0.002,
-      filterD: 0.20,
-      filterS: 0.14,
+      filterD: 0.22,
+      filterS: 0.12,
       filterR: 0.10,
       ampA: 0.002,
       ampD: 0.22,
