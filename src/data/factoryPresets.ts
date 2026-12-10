@@ -747,30 +747,31 @@ export const FACTORY_PRESETS: SynthPreset[] = [
     params: {
       ...DEFAULT_SYNTH_PARAMS,
       duophonic: 0,
-      glide: 0.0,
-      legato: 0,
-      osc1Wave: 0, // Classic 303 Saw
+      glide: 0.028,
+      legato: 1,
+      osc1Wave: 1, // Square wave (hollow nasal 303 vowel!)
       osc1Range: 0, // 8'
       osc1Tune: 0,
-      osc2Wave: 0, // Saw
-      osc2Range: 0, // 8'
+      osc1PW: 0.5,
+      osc2Wave: 0,
+      osc2Range: 0,
       osc2Tune: 0.0,
       osc1Level: 1.0,
-      osc2Level: 0.0, // Single-oscillator 303 focus (not fat 2-osc)
+      osc2Level: 0.0,
       subLevel: 0.0,
       noiseLevel: 0.0,
-      cutoff: 340,
-      resonance: 0.90,
-      filterContour: 0.65,
+      cutoff: 680,
+      resonance: 0.80,
+      filterContour: 0.55,
       keyTrack: 0.5,
-      postDrive: 0.85, // Big-Muff post-filter fuzz!
+      postDrive: 0.78, // DS-1 / Big Muff post-filter fuzz
       filterA: 0.002,
-      filterD: 0.22,
-      filterS: 0.12,
-      filterR: 0.12,
+      filterD: 0.20,
+      filterS: 0.14,
+      filterR: 0.10,
       ampA: 0.002,
-      ampD: 0.24,
-      ampS: 0.50,
+      ampD: 0.22,
+      ampS: 0.55,
       ampR: 0.08,
       delayTime: 0.22,
       delayFeedback: 0.20,
@@ -781,28 +782,28 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       masterVol: 0.82,
     },
     auditionPattern: [
-      // Exact 16-step Confusion / Blade 303 pattern @ ~137 BPM (109ms / 16th) - Bar 1
-      { note: 55, durationMs: 195, delayMs: 0 },
-      { note: 43, durationMs: 85, delayMs: 218 },
-      { note: 55, durationMs: 85, delayMs: 327 },
-      { note: 46, durationMs: 85, delayMs: 545 },
-      { note: 46, durationMs: 85, delayMs: 654 },
-      { note: 46, durationMs: 85, delayMs: 872 },
-      { note: 58, durationMs: 195, delayMs: 1090 },
-      { note: 58, durationMs: 85, delayMs: 1308 },
-      { note: 58, durationMs: 85, delayMs: 1417 },
-      { note: 58, durationMs: 85, delayMs: 1635 },
+      // Exact 16-step Confusion / Blade 303 pattern @ 135 BPM (111ms / 16th) - Bar 1
+      { note: 55, durationMs: 235, delayMs: 0 }, // Steps 1-2: G3 (overlaps into step 3 slide)
+      { note: 43, durationMs: 95, delayMs: 222, glide: true }, // Step 3: G2
+      { note: 55, durationMs: 85, delayMs: 333 }, // Step 4: G3
+      { note: 43, durationMs: 85, delayMs: 555 }, // Step 6: G2
+      { note: 55, durationMs: 85, delayMs: 666 }, // Step 7: G3
+      { note: 46, durationMs: 85, delayMs: 888 }, // Step 9: A#2
+      { note: 46, durationMs: 195, delayMs: 1110 }, // Steps 11-12: A#2 hold
+      { note: 46, durationMs: 85, delayMs: 1332 }, // Step 13: A#2
+      { note: 58, durationMs: 85, delayMs: 1443 }, // Step 14: A#3
+      { note: 58, durationMs: 85, delayMs: 1665 }, // Step 16: A#3
       // Bar 2
-      { note: 55, durationMs: 195, delayMs: 1744 },
-      { note: 43, durationMs: 85, delayMs: 1962 },
-      { note: 55, durationMs: 85, delayMs: 2071 },
-      { note: 46, durationMs: 85, delayMs: 2289 },
-      { note: 46, durationMs: 85, delayMs: 2398 },
-      { note: 46, durationMs: 85, delayMs: 2616 },
-      { note: 58, durationMs: 195, delayMs: 2834 },
-      { note: 58, durationMs: 85, delayMs: 3052 },
-      { note: 58, durationMs: 85, delayMs: 3161 },
-      { note: 58, durationMs: 110, delayMs: 3379 },
+      { note: 55, durationMs: 235, delayMs: 1776 },
+      { note: 43, durationMs: 95, delayMs: 1998, glide: true },
+      { note: 55, durationMs: 85, delayMs: 2109 },
+      { note: 43, durationMs: 85, delayMs: 2331 },
+      { note: 55, durationMs: 85, delayMs: 2442 },
+      { note: 46, durationMs: 85, delayMs: 2664 },
+      { note: 46, durationMs: 195, delayMs: 2886 },
+      { note: 46, durationMs: 85, delayMs: 3108 },
+      { note: 58, durationMs: 85, delayMs: 3219 },
+      { note: 58, durationMs: 110, delayMs: 3441 },
     ],
   },
 ];
