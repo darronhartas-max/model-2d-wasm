@@ -144,6 +144,7 @@ export class FaustSynthEngine {
       const now = this.ctx.currentTime;
       if (immediate) {
         param.setValueAtTime(value, now);
+        this.workletNode.setParamValue(path, value);
       } else {
         param.setTargetAtTime(value, now, timeConstant);
       }
