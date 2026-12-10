@@ -39,9 +39,23 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
     loadUserSequences()
   );
   const [selectedSeqId, setSelectedSeqId] = useState<string>(FACTORY_SEQUENCES[0].id);
+  const [harmonicShift, setHarmonicShift] = useState<number>(0);
+
+  const handleHarmonicShift = (targetShift: number) => {
+    const delta = targetShift - harmonicShift;
+    if (delta === 0) return;
+    setHarmonicShift(targetShift);
+    onChangeSteps(
+      steps.map((s) => ({
+        ...s,
+        note: Math.max(24, Math.min(84, s.note + delta)),
+      }))
+    );
+  };
 
   const handleSelectSequence = (id: string) => {
     setSelectedSeqId(id);
+    setHarmonicShift(0);
     const all = [...FACTORY_SEQUENCES, ...userSequences];
     const found = all.find((item) => item.id === id);
     if (found) {
@@ -171,6 +185,33 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
           >
             <ArrowUp className="h-3 w-3" /> Oct
           </button>
+
+          {/* Live EDM Key/Interval Shift: Root (I), 4th (IV), 5th (V), Minor 6th (VI) */}
+          <div className="flex items-center rounded-lg bg-[#0E1115] p-0.5 ring-1 ring-white/15">
+            {[
+              { shift: 0, label: 'I', title: 'Root Key (0 st)' },
+              { shift: 5, label: 'IV', title: '4th (+5 st)' },
+              { shift: 7, label: 'V', title: '5th (+7 st)' },
+              { shift: 8, label: 'VI', title: 'Minor 6th (+8 st — EDM turnaround)' },
+            ].map((item) => {
+              const active = harmonicShift === item.shift;
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  title={item.title}
+                  onClick={() => handleHarmonicShift(item.shift)}
+                  className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold transition-all cursor-pointer ${
+                    active
+                      ? 'bg-[#2596BE] text-white shadow'
+                      : 'text-[#8E96A3] hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
           <button
             type="button"
             onClick={handleRandomize}
