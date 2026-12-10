@@ -1167,21 +1167,6 @@ export function App() {
             </ModuleRail>
           </div>
 
-          {/* ETCHED SIGNAL FLOW BAR */}
-          <div className="my-3 flex items-center justify-between gap-2 rounded-lg bg-[#16191D] px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-[#6E7785] ring-1 ring-white/5 overflow-x-auto">
-            <span>LFO / GLIDE</span>
-            <span className="text-[#464C56]">───▶</span>
-            <span>OSC 1 + OSC 2 + SUB</span>
-            <span className="text-[#464C56]">───▶</span>
-            <span>TANH MIXER</span>
-            <span className="text-[#464C56]">───▶</span>
-            <span>24dB LADDER FILTER</span>
-            <span className="text-[#464C56]">───▶</span>
-            <span>DUAL ADSR</span>
-            <span className="text-[#464C56]">───▶</span>
-            <span>TAPE DELAY + REVERB + 1176</span>
-          </div>
-
           {/* INTERACTIVE 2.5-OCTAVE KEYBOARD */}
           <SynthKeyboard
             activeNotes={activeNotes}
