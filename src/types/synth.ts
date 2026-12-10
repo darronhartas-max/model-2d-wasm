@@ -187,6 +187,7 @@ export interface SynthPreset {
   description: string;
   params: SynthParams;
   auditionPattern?: AuditionNote[];
+  auditionLengthMs?: number;
 }
 
 export interface CommunityPatch {

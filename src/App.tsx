@@ -376,7 +376,7 @@ export function App() {
                   if (audition.isPlaying) {
                     audition.stop();
                   } else {
-                    void audition.play(currentPreset.auditionPattern);
+                    void audition.play(currentPreset.auditionPattern, currentPreset.auditionLengthMs);
                   }
                 }}
                 className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${

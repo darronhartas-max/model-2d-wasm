@@ -39,6 +39,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       reverbMix: 0.08,
       masterVol: 0.82,
     },
+    auditionLengthMs: 3520,
     auditionPattern: [
       { note: 48, durationMs: 180, delayMs: 0 },
       { note: 60, durationMs: 140, delayMs: 220 },
@@ -95,6 +96,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       reverbMix: 0.16,
       masterVol: 0.78,
     },
+    auditionLengthMs: 3520,
     auditionPattern: [
       { note: 60, durationMs: 420, delayMs: 0 },
       { note: 72, durationMs: 480, delayMs: 380, glide: true },
@@ -144,6 +146,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       reverbMix: 0.26,
       masterVol: 0.78,
     },
+    auditionLengthMs: 3520,
     auditionPattern: [
       { note: 48, durationMs: 950, delayMs: 0 },
       { note: 55, durationMs: 950, delayMs: 1050 },
@@ -191,6 +194,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       reverbMix: 0.06,
       masterVol: 0.80,
     },
+    auditionLengthMs: 3520,
     auditionPattern: [
       { note: 36, durationMs: 110, delayMs: 0 },
       { note: 36, durationMs: 110, delayMs: 140 },
@@ -247,6 +251,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       reverbMix: 0.12,
       masterVol: 0.80,
     },
+    auditionLengthMs: 3520,
     auditionPattern: [
       { note: 48, durationMs: 120, delayMs: 0 },
       { note: 55, durationMs: 120, delayMs: 185 },
@@ -308,6 +313,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       reverbMix: 0.30,
       masterVol: 0.78,
     },
+    auditionLengthMs: 3520,
     auditionPattern: [
       { note: 36, durationMs: 1800, delayMs: 0 },
       { note: 43, durationMs: 1600, delayMs: 1750, glide: true },
@@ -357,6 +363,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       reverbMix: 0.14,
       masterVol: 0.78,
     },
+    auditionLengthMs: 3520,
     auditionPattern: [
       { note: 57, durationMs: 260, delayMs: 0 },
       { note: 60, durationMs: 200, delayMs: 240, glide: true },
@@ -408,6 +415,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       reverbMix: 0.06,
       masterVol: 0.82,
     },
+    auditionLengthMs: 3520,
     auditionPattern: [
       { note: 45, durationMs: 110, delayMs: 0 },
       { note: 57, durationMs: 110, delayMs: 135 },
@@ -463,6 +471,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       reverbMix: 0.18,
       masterVol: 0.78,
     },
+    auditionLengthMs: 3520,
     auditionPattern: [
       { note: 60, durationMs: 220, delayMs: 0 },
       { note: 60, durationMs: 160, delayMs: 280 },
@@ -516,6 +525,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       reverbMix: 0.15,
       masterVol: 0.76,
     },
+    auditionLengthMs: 3520,
     auditionPattern: [
       { note: 55, durationMs: 280, delayMs: 0 },
       { note: 58, durationMs: 280, delayMs: 300 },
@@ -566,6 +576,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       reverbMix: 0.10,
       masterVol: 0.80,
     },
+    auditionLengthMs: 3520,
     auditionPattern: [
       { note: 60, durationMs: 140, delayMs: 0 },
       { note: 63, durationMs: 140, delayMs: 200 },
@@ -622,6 +633,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       reverbMix: 0.18,
       masterVol: 0.78,
     },
+    auditionLengthMs: 3520,
     auditionPattern: [
       { note: 64, durationMs: 150, delayMs: 0 },
       { note: 67, durationMs: 150, delayMs: 140, glide: true },
@@ -679,6 +691,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       reverbMix: 0.26,
       masterVol: 0.78,
     },
+    auditionLengthMs: 3520,
     auditionPattern: [
       { note: 48, durationMs: 420, delayMs: 0 },
       { note: 55, durationMs: 420, delayMs: 1350 },
@@ -731,6 +744,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       reverbMix: 0.08,
       masterVol: 0.82,
     },
+    auditionLengthMs: 3520,
     auditionPattern: [
       // Exact 16-step G2/G1 -> A#1/A#2 pattern @ 136 BPM (110ms / 16th) - Bar 1
       { note: 43, durationMs: 235, delayMs: 0 }, // Steps 1-2: G2 Note On + Tie/Hold (overlaps into Step 3 slide)

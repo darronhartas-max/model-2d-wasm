@@ -12,6 +12,7 @@ export function useAuditionPlayer() {
   const loopRef = useRef(loop);
   const speedRef = useRef(speed);
   const patternRef = useRef<AuditionNote[] | undefined>(undefined);
+  const lengthMsRef = useRef<number | undefined>(undefined);
   const isPlayingRef = useRef(false);
 
   useEffect(() => {
@@ -38,20 +39,23 @@ export function useAuditionPlayer() {
   }, [clearTimers]);
 
   const scheduleCycle = useCallback(
-    (pattern: AuditionNote[]) => {
+    (pattern: AuditionNote[], targetStartTime: number) => {
       if (!isPlayingRef.current || pattern.length === 0) return;
       const spd = Math.max(0.4, Math.min(2.0, speedRef.current));
+      const now = performance.now();
       let maxEndMs = 0;
 
       pattern.forEach((step) => {
-        const scaledDelay = Math.round(step.delayMs / spd);
-        const scaledDur = Math.max(30, Math.round(step.durationMs / spd));
+        const scaledDelay = step.delayMs / spd;
+        const scaledDur = Math.max(25, step.durationMs / spd);
+        const startAt = Math.max(0, targetStartTime + scaledDelay - now);
+        const endAt = Math.max(10, targetStartTime + scaledDelay + scaledDur - now);
 
         const startTimer = window.setTimeout(() => {
           if (!isPlayingRef.current) return;
           activeNotesRef.current.add(step.note);
           void synthEngine.noteOn(step.note);
-        }, scaledDelay);
+        }, startAt);
 
         const endMs = scaledDelay + scaledDur;
         if (endMs > maxEndMs) maxEndMs = endMs;
@@ -59,20 +63,26 @@ export function useAuditionPlayer() {
         const stopTimer = window.setTimeout(() => {
           synthEngine.noteOff(step.note);
           activeNotesRef.current.delete(step.note);
-        }, endMs);
+        }, endAt);
 
         timersRef.current.push(startTimer, stopTimer);
       });
 
+      const cycleDurationMs = lengthMsRef.current
+        ? lengthMsRef.current / spd
+        : maxEndMs + 30;
+      const nextCycleTarget = targetStartTime + cycleDurationMs;
+      const waitMs = Math.max(10, nextCycleTarget - performance.now());
+
       const finishTimer = window.setTimeout(() => {
         timersRef.current = [];
         if (isPlayingRef.current && loopRef.current && patternRef.current) {
-          scheduleCycle(patternRef.current);
+          scheduleCycle(patternRef.current, nextCycleTarget);
         } else {
           isPlayingRef.current = false;
           setIsPlaying(false);
         }
-      }, maxEndMs + 40);
+      }, waitMs);
 
       timersRef.current.push(finishTimer);
     },
@@ -80,7 +90,7 @@ export function useAuditionPlayer() {
   );
 
   const play = useCallback(
-    async (pattern?: AuditionNote[]) => {
+    async (pattern?: AuditionNote[], loopLengthMs?: number) => {
       clearTimers();
       if (!pattern || pattern.length === 0) {
         isPlayingRef.current = false;
@@ -89,10 +99,11 @@ export function useAuditionPlayer() {
       }
 
       patternRef.current = pattern;
+      lengthMsRef.current = loopLengthMs;
       await synthEngine.ensureResumed();
       isPlayingRef.current = true;
       setIsPlaying(true);
-      scheduleCycle(pattern);
+      scheduleCycle(pattern, performance.now());
     },
     [clearTimers, scheduleCycle]
   );
