@@ -12,11 +12,13 @@ import {
   Sparkles,
   Square,
   Upload,
+  Video,
   Waves,
 } from 'lucide-react';
 import { DEFAULT_SEQ_STEPS, SeqStep, drumMachine } from './audio/DrumMachineEngine';
-import { EngineStatus, synthEngine } from './audio/FaustSynthEngine';
+import { EngineStatus, SynthId, synthEngine } from './audio/FaustSynthEngine';
 import { CommunityDrawer, SubmitPatchModal } from './components/community/CommunityModals';
+import { SocialRecordModal } from './components/social/SocialRecordModal';
 import {
   DirtGlyph,
   EnvelopeGlyph,
@@ -97,13 +99,30 @@ export function App() {
   const allPresets = useMemo(() => [...FACTORY_PRESETS, ...userPresets], [userPresets]);
 
   const initialUrlPatch = useMemo(() => getPatchFromUrl(), []);
-  const [selectedPresetId, setSelectedPresetId] = useState<string>(FACTORY_PRESETS[0].id);
-  const [params, setParams] = useState<SynthParams>(
-    () => initialUrlPatch ?? { ...FACTORY_PRESETS[0].params }
+  const defaultS2Preset = useMemo(
+    () => FACTORY_PRESETS.find((p) => p.id === 'lucky-prog-lead') || FACTORY_PRESETS[0],
+    []
   );
-  const [baselineParams, setBaselineParams] = useState<SynthParams>(
-    () => initialUrlPatch ?? { ...FACTORY_PRESETS[0].params }
-  );
+  const [activeSynthId, setActiveSynthId] = useState<SynthId>(1);
+  const [synthSlots, setSynthSlots] = useState<
+    Record<SynthId, { presetId: string; params: SynthParams; baseline: SynthParams }>
+  >(() => ({
+    1: {
+      presetId: FACTORY_PRESETS[0].id,
+      params: initialUrlPatch ?? { ...FACTORY_PRESETS[0].params },
+      baseline: initialUrlPatch ?? { ...FACTORY_PRESETS[0].params },
+    },
+    2: {
+      presetId: defaultS2Preset.id,
+      params: { ...defaultS2Preset.params },
+      baseline: { ...defaultS2Preset.params },
+    },
+  }));
+
+  const activeSlot = synthSlots[activeSynthId];
+  const selectedPresetId = activeSlot.presetId;
+  const params = activeSlot.params;
+  const baselineParams = activeSlot.baseline;
 
   const [engineStatus, setEngineStatus] = useState<EngineStatus>(synthEngine.getStatus());
   const [engineError, setEngineError] = useState<string | null>(null);
@@ -127,6 +146,7 @@ export function App() {
   const [communityPatches, setCommunityPatches] = useState<CommunityPatch[]>([]);
   const [isSubmitOpen, setIsSubmitOpen] = useState(false);
   const [isCommunityOpen, setIsCommunityOpen] = useState(false);
+  const [isRecordOpen, setIsRecordOpen] = useState(false);
 
   const audition = useAuditionPlayer();
 
@@ -183,23 +203,52 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [params]);
 
-  const updateParam = useCallback(<K extends SynthParamKey>(key: K, value: number) => {
-    setParams((prev) => {
-      if (prev[key] === value) return prev;
-      return { ...prev, [key]: value };
-    });
-    synthEngine.setParam(key, value);
+  // Sync initial Synth 2 preset into Faust engine when DSP reaches ready
+  useEffect(() => {
+    if (engineStatus === 'ready') {
+      synthEngine.applyParams(synthSlots[1].params, true, 1);
+      synthEngine.applyParams(synthSlots[2].params, true, 2);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engineStatus]);
+
+  const handleSwitchSynth = useCallback((nextId: SynthId) => {
+    setActiveSynthId(nextId);
+    synthEngine.setActiveSynthId(nextId);
   }, []);
+
+  const updateParam = useCallback(
+    <K extends SynthParamKey>(key: K, value: number) => {
+      setSynthSlots((prev) => {
+        const slot = prev[activeSynthId];
+        if (slot.params[key] === value) return prev;
+        return {
+          ...prev,
+          [activeSynthId]: {
+            ...slot,
+            params: { ...slot.params, [key]: value },
+          },
+        };
+      });
+      synthEngine.setParam(key, value, false, activeSynthId);
+    },
+    [activeSynthId]
+  );
 
   const loadPreset = useCallback(
     (preset: SynthPreset) => {
       audition.stop();
-      setSelectedPresetId(preset.id);
-      setParams({ ...preset.params });
-      setBaselineParams({ ...preset.params });
-      synthEngine.applyParams(preset.params, true);
+      setSynthSlots((prev) => ({
+        ...prev,
+        [activeSynthId]: {
+          presetId: preset.id,
+          params: { ...preset.params },
+          baseline: { ...preset.params },
+        },
+      }));
+      synthEngine.applyParams(preset.params, true, activeSynthId);
     },
-    [audition]
+    [audition, activeSynthId]
   );
 
   const stepPreset = useCallback(
@@ -246,8 +295,14 @@ export function App() {
     } catch {
       // ignore
     }
-    setSelectedPresetId(newPreset.id);
-    setBaselineParams({ ...params });
+    setSynthSlots((prev) => ({
+      ...prev,
+      [activeSynthId]: {
+        ...prev[activeSynthId],
+        presetId: newPreset.id,
+        baseline: { ...params },
+      },
+    }));
   };
 
   const handleVotePatch = async (patchId: string) => {
@@ -262,9 +317,15 @@ export function App() {
 
   const handleLoadCommunityPatch = (patch: CommunityPatch) => {
     audition.stop();
-    setParams({ ...patch.params });
-    setBaselineParams({ ...patch.params });
-    synthEngine.applyParams(patch.params, true);
+    setSynthSlots((prev) => ({
+      ...prev,
+      [activeSynthId]: {
+        ...prev[activeSynthId],
+        params: { ...patch.params },
+        baseline: { ...patch.params },
+      },
+    }));
+    synthEngine.applyParams(patch.params, true, activeSynthId);
   };
 
   const isMidiActiveRecently = Date.now() - midiStatus.lastActivityAt < 350;
@@ -487,6 +548,16 @@ export function App() {
               >
                 <Save className="h-3.5 w-3.5" />
                 <span className="hidden xl:inline">Save</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsRecordOpen(true)}
+                title="Record 9:16 Short or 16:9 Social Video"
+                className="flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider text-white shadow hover:bg-rose-500 cursor-pointer"
+              >
+                <Video className="h-3.5 w-3.5" />
+                <span>Rec</span>
               </button>
 
               <button
@@ -1142,9 +1213,35 @@ export function App() {
               title="FX & Master"
               accent="blue"
               icon={<SpeakerGlyph className="h-4 w-6" />}
-              badge="1176 LIMIT"
+              badge={activeSynthId === 1 ? 'SYNTH 1' : 'SYNTH 2'}
               className={`xl:col-span-2 ${mobileModule === 'fx' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
             >
+              {/* Dual-Synth Selector Toggle (S1 = Sequencer/Bass, S2 = Live Lead) */}
+              <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#0F1216] p-0.5 ring-1 ring-white/15">
+                <button
+                  type="button"
+                  onClick={() => handleSwitchSynth(1)}
+                  className={`rounded-md py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                    activeSynthId === 1
+                      ? 'bg-[#C6831E] text-white shadow'
+                      : 'text-white/55 hover:text-white'
+                  }`}
+                >
+                  Synth 1 (Seq)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSwitchSynth(2)}
+                  className={`rounded-md py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                    activeSynthId === 2
+                      ? 'bg-[#1976D2] text-white shadow'
+                      : 'text-white/55 hover:text-white'
+                  }`}
+                >
+                  Synth 2 (Lead)
+                </button>
+              </div>
+
               <Oscilloscope learnMode={learnMode} onLearnHover={setLearnHover} />
 
               <div className="grid grid-cols-2 gap-y-2 place-items-center">
@@ -1304,9 +1401,29 @@ export function App() {
         loadedPresetName={currentPreset.name}
         onSubmitted={(created) => {
           setCommunityPatches((prev) => [created, ...prev]);
-          setBaselineParams({ ...params });
+          setSynthSlots((prev) => ({
+            ...prev,
+            [activeSynthId]: {
+              ...prev[activeSynthId],
+              baseline: { ...params },
+            },
+          }));
           setIsCommunityOpen(true);
         }}
+      />
+
+      <SocialRecordModal
+        isOpen={isRecordOpen}
+        onClose={() => setIsRecordOpen(false)}
+        s1PresetName={
+          allPresets.find((p) => p.id === synthSlots[1].presetId)?.name || 'Synth 1'
+        }
+        s2PresetName={
+          allPresets.find((p) => p.id === synthSlots[2].presetId)?.name || 'Synth 2'
+        }
+        bpm={bpm}
+        activeNotes={activeNotes}
+        onCopyShareLink={handleCopyShareLink}
       />
 
       <CommunityDrawer

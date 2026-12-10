@@ -168,9 +168,9 @@ class DrumMachineEngine {
       safetyLimiter.release.value = 0.05;
 
       this.masterGain.connect(safetyLimiter);
-      const analyser = synthEngine.getAnalyser();
-      if (analyser) {
-        safetyLimiter.connect(analyser);
+      const mixBus = synthEngine.getMixBus();
+      if (mixBus) {
+        safetyLimiter.connect(mixBus);
       } else {
         safetyLimiter.connect(ctx.destination);
       }
@@ -197,7 +197,7 @@ class DrumMachineEngine {
   public async setSeqEnabled(enabled: boolean): Promise<void> {
     this.seqEnabled = enabled;
     if (!enabled && this.activeSeqNote !== null) {
-      synthEngine.noteOff(this.activeSeqNote);
+      synthEngine.noteOff(this.activeSeqNote, 1);
       this.activeSeqNote = null;
     }
     await this.syncClockState();
@@ -222,7 +222,7 @@ class DrumMachineEngine {
         this.timerId = null;
       }
       if (this.activeSeqNote !== null) {
-        synthEngine.noteOff(this.activeSeqNote);
+        synthEngine.noteOff(this.activeSeqNote, 1);
         this.activeSeqNote = null;
       }
       this.currentStep = 0;
@@ -284,7 +284,7 @@ class DrumMachineEngine {
 
     if (!step || !step.active) {
       if (prevHeld !== null) {
-        synthEngine.noteOff(prevHeld);
+        synthEngine.noteOff(prevHeld, 1);
         this.activeSeqNote = null;
       }
       return;
@@ -293,15 +293,15 @@ class DrumMachineEngine {
     const accentAmt = step.accent ? 1.0 : 0.0;
     if (step.slide && prevHeld !== null) {
       // Legato overlap: trigger new note first, then release previous note
-      void synthEngine.noteOn(step.note, accentAmt);
+      void synthEngine.noteOn(step.note, accentAmt, 1);
       if (prevHeld !== step.note) {
-        window.setTimeout(() => synthEngine.noteOff(prevHeld), 15);
+        window.setTimeout(() => synthEngine.noteOff(prevHeld, 1), 15);
       }
     } else {
       if (prevHeld !== null) {
-        synthEngine.noteOff(prevHeld);
+        synthEngine.noteOff(prevHeld, 1);
       }
-      void synthEngine.noteOn(step.note, accentAmt);
+      void synthEngine.noteOn(step.note, accentAmt, 1);
     }
 
     this.activeSeqNote = step.note;
@@ -312,7 +312,7 @@ class DrumMachineEngine {
       const noteToRelease = step.note;
       window.setTimeout(() => {
         if (this.activeSeqNote === noteToRelease) {
-          synthEngine.noteOff(noteToRelease);
+          synthEngine.noteOff(noteToRelease, 1);
           this.activeSeqNote = null;
         }
       }, gateMs);

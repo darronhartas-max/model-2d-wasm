@@ -15,15 +15,28 @@ import {
 } from '../types/synth';
 
 export type EngineStatus = 'idle' | 'initializing' | 'ready' | 'error';
+export type SynthId = 1 | 2;
+
+interface VoiceSlot {
+  node: FaustMonoAudioWorkletNode | null;
+  heldNotes: number[];
+  params: SynthParams;
+}
 
 export class FaustSynthEngine {
   private ctx: AudioContext | null = null;
-  private workletNode: FaustMonoAudioWorkletNode | null = null;
   private analyser: AnalyserNode | null = null;
+  private mixBus: GainNode | null = null;
+  private mediaDest: MediaStreamAudioDestinationNode | null = null;
   private status: EngineStatus = 'idle';
   private initPromise: Promise<void> | null = null;
-  private heldNotes: number[] = [];
-  private currentParams: SynthParams = { ...DEFAULT_SYNTH_PARAMS };
+  private activeSynthId: SynthId = 1;
+
+  private slots: Record<SynthId, VoiceSlot> = {
+    1: { node: null, heldNotes: [], params: { ...DEFAULT_SYNTH_PARAMS } },
+    2: { node: null, heldNotes: [], params: { ...DEFAULT_SYNTH_PARAMS } },
+  };
+
   private statusListeners = new Set<(status: EngineStatus, error?: string) => void>();
   private activeNoteListeners = new Set<(notes: number[]) => void>();
 
@@ -31,16 +44,38 @@ export class FaustSynthEngine {
     return this.status;
   }
 
+  public getActiveSynthId(): SynthId {
+    return this.activeSynthId;
+  }
+
+  public setActiveSynthId(id: SynthId) {
+    this.activeSynthId = id;
+    this.emitActiveNotes();
+  }
+
   public getAnalyser(): AnalyserNode | null {
     return this.analyser;
+  }
+
+  public getMixBus(): AudioNode | null {
+    return this.mixBus ?? this.analyser;
+  }
+
+  public getRecordingStream(): MediaStream | null {
+    if (!this.ctx || !this.mixBus) return null;
+    if (!this.mediaDest) {
+      this.mediaDest = this.ctx.createMediaStreamDestination();
+      this.mixBus.connect(this.mediaDest);
+    }
+    return this.mediaDest.stream;
   }
 
   public getAudioContext(): AudioContext | null {
     return this.ctx;
   }
 
-  public getHeldNotes(): number[] {
-    return [...this.heldNotes];
+  public getHeldNotes(id: SynthId = this.activeSynthId): number[] {
+    return [...this.slots[id].heldNotes];
   }
 
   public onStatusChange(cb: (status: EngineStatus, error?: string) => void): () => void {
@@ -59,8 +94,10 @@ export class FaustSynthEngine {
   }
 
   private emitActiveNotes() {
-    const snapshot = [...this.heldNotes];
-    this.activeNoteListeners.forEach((cb) => cb(snapshot));
+    const combined = Array.from(
+      new Set([...this.slots[1].heldNotes, ...this.slots[2].heldNotes])
+    );
+    this.activeNoteListeners.forEach((cb) => cb(combined));
   }
 
   public async init(): Promise<void> {
@@ -77,7 +114,9 @@ export class FaustSynthEngine {
     this.initPromise = (async () => {
       try {
         this.emitStatus('initializing');
-        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         this.ctx = new AudioCtx({ latencyHint: 'interactive' });
         if (this.ctx.state === 'suspended') {
           await this.ctx.resume();
@@ -97,21 +136,31 @@ export class FaustSynthEngine {
           throw new Error('Failed to compile Faust DSP engine.');
         }
 
-        const node = await generator.createNode(this.ctx, 'ModelD');
-        if (!node) {
-          throw new Error('Failed to create Faust AudioWorkletNode.');
+        // Instantiate two independent Faust AudioWorkletNodes (Synth 1 + Synth 2)
+        const node1 = await generator.createNode(this.ctx, 'ModelD_S1');
+        const node2 = await generator.createNode(this.ctx, 'ModelD_S2');
+        if (!node1 || !node2) {
+          throw new Error('Failed to create Faust AudioWorkletNodes.');
         }
+
+        this.mixBus = this.ctx.createGain();
+        this.mixBus.gain.value = 1.0;
 
         this.analyser = this.ctx.createAnalyser();
         this.analyser.fftSize = 2048;
         this.analyser.smoothingTimeConstant = 0.78;
 
-        node.connect(this.analyser);
+        node1.connect(this.mixBus);
+        node2.connect(this.mixBus);
+        this.mixBus.connect(this.analyser);
         this.analyser.connect(this.ctx.destination);
-        this.workletNode = node;
 
-        // Apply initial parameters immediately
-        this.applyParams(this.currentParams, true);
+        this.slots[1].node = node1;
+        this.slots[2].node = node2;
+
+        // Apply initial parameters for both synths
+        this.applyParams(this.slots[1].params, true, 1);
+        this.applyParams(this.slots[2].params, true, 2);
         this.emitStatus('ready');
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
@@ -132,31 +181,38 @@ export class FaustSynthEngine {
     }
   }
 
-  /**
-   * Smoothly updates a Faust AudioWorklet parameter using AudioParam.setTargetAtTime
-   * so UI dragging never causes zipper noise or clicks.
-   */
-  private setFaustPathValue(path: string, value: number, immediate = false, timeConstant = 0.015) {
-    if (!this.workletNode || !this.ctx) return;
+  private setFaustPathValue(
+    slotId: SynthId,
+    path: string,
+    value: number,
+    immediate = false,
+    timeConstant = 0.015
+  ) {
+    const node = this.slots[slotId].node;
+    if (!node || !this.ctx) return;
 
-    const param = this.workletNode.parameters?.get(path);
+    const param = node.parameters?.get(path);
     if (param) {
       const now = this.ctx.currentTime;
       if (immediate) {
         param.setValueAtTime(value, now);
-        this.workletNode.setParamValue(path, value);
+        node.setParamValue(path, value);
       } else {
         param.setTargetAtTime(value, now, timeConstant);
       }
     } else {
-      this.workletNode.setParamValue(path, value);
+      node.setParamValue(path, value);
     }
   }
 
-  public setParam<K extends SynthParamKey>(key: K, value: number, immediate = false) {
-    this.currentParams[key] = value;
+  public setParam<K extends SynthParamKey>(
+    key: K,
+    value: number,
+    immediate = false,
+    slotId: SynthId = this.activeSynthId
+  ) {
+    this.slots[slotId].params[key] = value;
     const path = FAUST_PARAM_PATHS[key];
-    // Stepped / switch parameters should snap immediately
     const isStepped =
       key === 'duophonic' ||
       key === 'legato' ||
@@ -168,82 +224,100 @@ export class FaustSynthEngine {
       key === 'noiseType' ||
       key === 'keyTrack' ||
       key === 'filterMode';
-    this.setFaustPathValue(path, value, immediate || isStepped, 0.012);
+    this.setFaustPathValue(slotId, path, value, immediate || isStepped, 0.012);
   }
 
-  public applyParams(params: SynthParams, immediate = false) {
-    this.currentParams = { ...params };
+  public applyParams(
+    params: SynthParams,
+    immediate = false,
+    slotId: SynthId = this.activeSynthId
+  ) {
+    this.slots[slotId].params = { ...params };
     (Object.keys(params) as SynthParamKey[]).forEach((key) => {
-      this.setParam(key, params[key], immediate);
+      this.setParam(key, params[key], immediate, slotId);
     });
   }
 
-  public async noteOn(midi: number, accentAmount = 0) {
-    // Update heldNotes synchronously so a quick release during async WASM init cancels cleanly
-    this.heldNotes = this.heldNotes.filter((n) => n !== midi);
-    this.heldNotes.push(midi);
+  public async noteOn(
+    midi: number,
+    accentAmount = 0,
+    slotId: SynthId = this.activeSynthId
+  ) {
+    const slot = this.slots[slotId];
+    slot.heldNotes = slot.heldNotes.filter((n) => n !== midi);
+    slot.heldNotes.push(midi);
     this.emitActiveNotes();
     await this.ensureResumed();
-    this.setFaustPathValue(FAUST_RUNTIME_PATHS.accent, Math.max(0, Math.min(1, accentAmount)), true);
-    this.updateVoiceAllocation();
+    this.setFaustPathValue(
+      slotId,
+      FAUST_RUNTIME_PATHS.accent,
+      Math.max(0, Math.min(1, accentAmount)),
+      true
+    );
+    this.updateVoiceAllocation(slotId);
   }
 
-  public noteOff(midi: number) {
-    const before = this.heldNotes.length;
-    this.heldNotes = this.heldNotes.filter((n) => n !== midi);
-    if (this.heldNotes.length !== before) {
-      this.updateVoiceAllocation();
+  public noteOff(midi: number, slotId: SynthId = this.activeSynthId) {
+    const slot = this.slots[slotId];
+    const before = slot.heldNotes.length;
+    slot.heldNotes = slot.heldNotes.filter((n) => n !== midi);
+    if (slot.heldNotes.length !== before) {
+      this.updateVoiceAllocation(slotId);
       this.emitActiveNotes();
     }
   }
 
-  public panic() {
-    this.heldNotes = [];
-    this.setFaustPathValue(FAUST_RUNTIME_PATHS.gate1, 0, true);
-    this.setFaustPathValue(FAUST_RUNTIME_PATHS.gate2, 0, true);
+  public panic(slotId?: SynthId) {
+    const ids: SynthId[] = slotId ? [slotId] : [1, 2];
+    ids.forEach((id) => {
+      this.slots[id].heldNotes = [];
+      this.setFaustPathValue(id, FAUST_RUNTIME_PATHS.gate1, 0, true);
+      this.setFaustPathValue(id, FAUST_RUNTIME_PATHS.gate2, 0, true);
+    });
     this.emitActiveNotes();
   }
 
-  private updateVoiceAllocation() {
-    if (!this.workletNode) return;
-    const isDuo = this.currentParams.duophonic > 0.5;
-    const count = this.heldNotes.length;
+  private updateVoiceAllocation(slotId: SynthId) {
+    const slot = this.slots[slotId];
+    if (!slot.node) return;
+    const isDuo = slot.params.duophonic > 0.5;
+    const count = slot.heldNotes.length;
 
     if (count === 0) {
-      this.setFaustPathValue(FAUST_RUNTIME_PATHS.gate1, 0, true);
-      this.setFaustPathValue(FAUST_RUNTIME_PATHS.gate2, 0, true);
+      this.setFaustPathValue(slotId, FAUST_RUNTIME_PATHS.gate1, 0, true);
+      this.setFaustPathValue(slotId, FAUST_RUNTIME_PATHS.gate2, 0, true);
       return;
     }
 
     if (!isDuo) {
-      const lastNote = this.heldNotes[count - 1];
-      this.setFaustPathValue(FAUST_RUNTIME_PATHS.note1, lastNote, true);
-      this.setFaustPathValue(FAUST_RUNTIME_PATHS.gate1, 1, true);
-      this.setFaustPathValue(FAUST_RUNTIME_PATHS.gate2, 0, true);
+      const lastNote = slot.heldNotes[count - 1];
+      this.setFaustPathValue(slotId, FAUST_RUNTIME_PATHS.note1, lastNote, true);
+      this.setFaustPathValue(slotId, FAUST_RUNTIME_PATHS.gate1, 1, true);
+      this.setFaustPathValue(slotId, FAUST_RUNTIME_PATHS.gate2, 0, true);
     } else {
       if (count === 1) {
-        const note = this.heldNotes[0];
-        this.setFaustPathValue(FAUST_RUNTIME_PATHS.note1, note, true);
-        this.setFaustPathValue(FAUST_RUNTIME_PATHS.note2, note, true);
-        this.setFaustPathValue(FAUST_RUNTIME_PATHS.gate1, 1, true);
-        this.setFaustPathValue(FAUST_RUNTIME_PATHS.gate2, 0, true);
+        const note = slot.heldNotes[0];
+        this.setFaustPathValue(slotId, FAUST_RUNTIME_PATHS.note1, note, true);
+        this.setFaustPathValue(slotId, FAUST_RUNTIME_PATHS.note2, note, true);
+        this.setFaustPathValue(slotId, FAUST_RUNTIME_PATHS.gate1, 1, true);
+        this.setFaustPathValue(slotId, FAUST_RUNTIME_PATHS.gate2, 0, true);
       } else {
-        const firstNote = this.heldNotes[0];
-        const lastNote = this.heldNotes[count - 1];
-        this.setFaustPathValue(FAUST_RUNTIME_PATHS.note1, firstNote, true);
-        this.setFaustPathValue(FAUST_RUNTIME_PATHS.note2, lastNote, true);
-        this.setFaustPathValue(FAUST_RUNTIME_PATHS.gate1, 1, true);
-        this.setFaustPathValue(FAUST_RUNTIME_PATHS.gate2, 1, true);
+        const firstNote = slot.heldNotes[0];
+        const lastNote = slot.heldNotes[count - 1];
+        this.setFaustPathValue(slotId, FAUST_RUNTIME_PATHS.note1, firstNote, true);
+        this.setFaustPathValue(slotId, FAUST_RUNTIME_PATHS.note2, lastNote, true);
+        this.setFaustPathValue(slotId, FAUST_RUNTIME_PATHS.gate1, 1, true);
+        this.setFaustPathValue(slotId, FAUST_RUNTIME_PATHS.gate2, 1, true);
       }
     }
   }
 
-  public setPitchBend(semitones: number) {
-    this.setFaustPathValue(FAUST_RUNTIME_PATHS.pitchBend, semitones, false, 0.008);
+  public setPitchBend(semitones: number, slotId: SynthId = this.activeSynthId) {
+    this.setFaustPathValue(slotId, FAUST_RUNTIME_PATHS.pitchBend, semitones, false, 0.008);
   }
 
-  public setModWheel(amount: number) {
-    this.setFaustPathValue(FAUST_RUNTIME_PATHS.modWheel, amount, false, 0.01);
+  public setModWheel(amount: number, slotId: SynthId = this.activeSynthId) {
+    this.setFaustPathValue(slotId, FAUST_RUNTIME_PATHS.modWheel, amount, false, 0.01);
   }
 }
 
