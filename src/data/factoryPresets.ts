@@ -512,27 +512,27 @@ export const FACTORY_PRESETS: SynthPreset[] = [
     description: 'Clean, focused Synth 2 lead pairing 8\' Saw + 4\' Pulse—sits cleanly above bass and cuts hard when sweeping Filter Cutoff & Resonance.',
     params: {
       ...DEFAULT_SYNTH_PARAMS,
-      duophonic: 0,
+      duophonic: 1,
       glide: 0.022,
       legato: 1,
       lfoWave: 0,
-      lfoRate: 5.4,
-      lfoPitchAmt: 0.04,
+      lfoRate: 9.5715,
+      lfoPitchAmt: 0.0,
       lfoFilterAmt: 0.0,
       osc1Wave: 0, // Sawtooth
       osc1Range: 0, // 8'
       osc1Tune: 0,
-      osc1PW: 0.5,
-      osc2Wave: 1, // Pulse
-      osc2Range: 1, // 4' (+1 octave presence)
+      osc1PW: 0.95,
+      osc2Wave: 0, // Sawtooth
+      osc2Range: -1, // 16'
       osc2Tune: 0.06,
       osc2PW: 0.35,
-      osc1Level: 0.88,
-      osc2Level: 0.72,
+      osc1Level: 0.7728,
+      osc2Level: 0.333,
       subLevel: 0.0,
       noiseLevel: 0.0,
-      cutoff: 1350,
-      resonance: 0.28,
+      cutoff: 408.4655,
+      resonance: 0.1354,
       filterContour: 0.52,
       keyTrack: 1.0,
       filterMode: 0,
