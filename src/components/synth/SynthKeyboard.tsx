@@ -321,23 +321,13 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
               <div
                 key={wk.midi}
                 data-midi={wk.midi}
+                aria-label={wk.label}
                 className={`relative flex flex-1 flex-col items-center justify-end rounded-b-md pb-2 transition-all ${
                   isActive
                     ? 'bg-gradient-to-b from-[#D7E8F7] to-[#93C5FD] translate-y-[2px] shadow-[inset_0_3px_6px_rgba(25,118,210,0.5)]'
                     : 'bg-gradient-to-b from-[#FAF7F0] via-[#EDE8DC] to-[#D4CCC0] shadow-[inset_0_1px_0_#FFFFFF,inset_0_-6px_0_#BEB5A6,0_4px_8px_rgba(0,0,0,0.65)] hover:from-[#FFFFFF]'
                 }`}
-              >
-                {wk.keycap && (
-                  <span className="pointer-events-none font-mono text-[9px] font-bold text-[#5E6570]/75">
-                    {wk.keycap}
-                  </span>
-                )}
-                {wk.midi % 12 === 0 && (
-                  <span className="pointer-events-none font-mono text-[8px] font-semibold text-[#8A929E]">
-                    {wk.label}
-                  </span>
-                )}
-              </div>
+              />
             );
           })}
 
@@ -354,6 +344,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
               <div
                 key={k.midi}
                 data-midi={k.midi}
+                aria-label={k.label}
                 style={{
                   left: `calc(${leftPct}% - ${widthPct / 2}%)`,
                   width: `${widthPct}%`,
@@ -363,13 +354,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
                     ? 'bg-gradient-to-b from-[#1976D2] to-[#0D47A1] translate-y-[2px] shadow-[0_0_12px_rgba(25,118,210,0.8)]'
                     : 'bg-gradient-to-b from-[#3A3F47] via-[#20242A] to-[#0E1013] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-7px_0_rgba(0,0,0,0.75),3px_5px_9px_rgba(0,0,0,0.85)] ring-1 ring-black'
                 }`}
-              >
-                {k.keycap && (
-                  <span className="pointer-events-none font-mono text-[8px] font-semibold text-white/55">
-                    {k.keycap}
-                  </span>
-                )}
-              </div>
+              />
             );
           })}
         </div>
