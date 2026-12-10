@@ -139,7 +139,7 @@ class DrumMachineEngine {
     this.volume = Math.max(0, Math.min(1, vol));
     const ctx = synthEngine.getAudioContext();
     if (this.masterGain && ctx) {
-      this.masterGain.gain.setTargetAtTime(this.volume * 0.95, ctx.currentTime, 0.015);
+      this.masterGain.gain.setTargetAtTime(this.volume * 2.4, ctx.currentTime, 0.015);
     }
   }
 
@@ -157,12 +157,12 @@ class DrumMachineEngine {
 
     if (!this.masterGain) {
       this.masterGain = ctx.createGain();
-      this.masterGain.gain.value = this.volume * 0.95;
+      this.masterGain.gain.value = this.volume * 2.4;
 
-      // Headphone-safe brickwall peak limiter (-1.5 dBFS ceiling, zero clipping)
+      // Headphone-safe brickwall peak limiter (-1.0 dBFS ceiling, zero clipping)
       const safetyLimiter = ctx.createDynamicsCompressor();
-      safetyLimiter.threshold.value = -1.5;
-      safetyLimiter.knee.value = 0;
+      safetyLimiter.threshold.value = -1.0;
+      safetyLimiter.knee.value = 2;
       safetyLimiter.ratio.value = 20;
       safetyLimiter.attack.value = 0.001;
       safetyLimiter.release.value = 0.05;
@@ -390,8 +390,8 @@ class DrumMachineEngine {
 
       const gain = ctx.createGain();
       const t = time + offset;
-      const decay = idx === 2 ? 0.16 : 0.022;
-      gain.gain.setValueAtTime(level * 0.85, t);
+      const decay = idx === 2 ? 0.17 : 0.022;
+      gain.gain.setValueAtTime(level * 1.45, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + decay);
 
       src.connect(bp);
@@ -413,8 +413,8 @@ class DrumMachineEngine {
     hp.frequency.value = open ? 6800 : 8200;
 
     const gain = ctx.createGain();
-    const dur = open ? 0.20 : 0.048;
-    gain.gain.setValueAtTime(level * 0.72, time);
+    const dur = open ? 0.21 : 0.05;
+    gain.gain.setValueAtTime(level * 1.25, time);
     gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
 
     src.connect(hp);

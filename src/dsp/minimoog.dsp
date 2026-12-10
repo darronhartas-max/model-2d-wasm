@@ -202,10 +202,10 @@ with {
     outR = r * (1.0 - reverbMix * 0.4) + wetR * reverbMix;
 };
 
-// Master Output + 1176-style Peak Limiter + Makeup Gain
+// Master Output + 1176-style Peak Limiter + Calibrated Headroom
 masterStage(l, r) = (
-    (((l * 1.4) : co.limiter_1176_R4_mono) * (masterVol * 3.0) : ma.tanh : max(-0.96) : min(0.96)),
-    (((r * 1.4) : co.limiter_1176_R4_mono) * (masterVol * 3.0) : ma.tanh : max(-0.96) : min(0.96))
+    (((l * 1.2) : co.limiter_1176_R4_mono) * (masterVol * 2.1) : ma.tanh : max(-0.92) : min(0.92)),
+    (((r * 1.2) : co.limiter_1176_R4_mono) * (masterVol * 2.1) : ma.tanh : max(-0.92) : min(0.92))
 );
 
 process = vcaOut : tapeDelay : reverbStage : masterStage;

@@ -1,6 +1,12 @@
-import React from 'react';
-import { ArrowDown, ArrowUp, Dices, ListMusic, Trash2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowDown, ArrowUp, Dices, ListMusic, Save, Trash2 } from 'lucide-react';
 import { SeqStep } from '../../audio/DrumMachineEngine';
+import {
+  FACTORY_SEQUENCES,
+  SequencerPreset,
+  loadUserSequences,
+  saveUserSequence,
+} from '../../data/sequencerPresets';
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
@@ -29,6 +35,31 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
   onSelectStep,
   onChangeSteps,
 }) => {
+  const [userSequences, setUserSequences] = useState<SequencerPreset[]>(() =>
+    loadUserSequences()
+  );
+  const [selectedSeqId, setSelectedSeqId] = useState<string>(FACTORY_SEQUENCES[0].id);
+
+  const handleSelectSequence = (id: string) => {
+    setSelectedSeqId(id);
+    const all = [...FACTORY_SEQUENCES, ...userSequences];
+    const found = all.find((item) => item.id === id);
+    if (found) {
+      onChangeSteps(found.steps.map((step) => ({ ...step })));
+    }
+  };
+
+  const handleSaveSequence = () => {
+    const name = window.prompt('Save 16-step sequence as:', 'My EDM Riff');
+    if (!name || !name.trim()) return;
+    const updated = saveUserSequence(name, steps);
+    setUserSequences(updated);
+    const created = updated[updated.length - 1];
+    if (created) {
+      setSelectedSeqId(created.id);
+    }
+  };
+
   const updateStep = (idx: number, patch: Partial<SeqStep>) => {
     const next = steps.map((s, i) => (i === idx ? { ...s, ...patch } : s));
     onChangeSteps(next);
@@ -87,6 +118,43 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
+          {/* Preset & Saved Sequences Dropdown */}
+          <select
+            value={selectedSeqId}
+            onChange={(e) => {
+              handleSelectSequence(e.target.value);
+              e.currentTarget.blur();
+            }}
+            aria-label="Select 16-Step Sequence"
+            className="rounded-lg bg-[#0E1115] px-2 py-1 font-mono text-[10px] font-semibold text-[#F3E9D2] ring-1 ring-white/15 focus:outline-none cursor-pointer"
+          >
+            <optgroup label="Factory Grooves" className="bg-[#1B1F24] text-amber-300">
+              {FACTORY_SEQUENCES.map((seq) => (
+                <option key={seq.id} value={seq.id} className="bg-[#1B1F24] text-white">
+                  {seq.name}
+                </option>
+              ))}
+            </optgroup>
+            {userSequences.length > 0 && (
+              <optgroup label="Saved Sequences" className="bg-[#1B1F24] text-sky-300">
+                {userSequences.map((seq) => (
+                  <option key={seq.id} value={seq.id} className="bg-[#1B1F24] text-white">
+                    ★ {seq.name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+          </select>
+
+          <button
+            type="button"
+            onClick={handleSaveSequence}
+            title="Save current 16-step sequence"
+            className="flex items-center gap-1 rounded-lg bg-[#121519] px-2 py-1 font-mono text-[10px] font-bold uppercase text-sky-300 ring-1 ring-white/15 hover:bg-sky-500/20 cursor-pointer"
+          >
+            <Save className="h-3 w-3" /> Save
+          </button>
+
           <button
             type="button"
             onClick={() => handleTranspose(-12)}
