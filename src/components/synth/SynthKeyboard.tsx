@@ -289,7 +289,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="relative flex-1 h-44 sm:h-52 select-none touch-none rounded-xl bg-[#0B0D10] p-1.5 shadow-[inset_0_4px_10px_rgba(0,0,0,0.9)] ring-1 ring-white/10"
+        className="relative flex-1 h-52 sm:h-64 select-none touch-none rounded-xl bg-[#0B0D10] p-1.5 shadow-[inset_0_4px_10px_rgba(0,0,0,0.9)] ring-1 ring-white/10"
       >
         <div className="relative flex h-full w-full gap-[2px]">
           {whiteKeys.map((wk) => {
