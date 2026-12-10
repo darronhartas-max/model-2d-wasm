@@ -54,7 +54,7 @@ export function useAuditionPlayer() {
         const startTimer = window.setTimeout(() => {
           if (!isPlayingRef.current) return;
           activeNotesRef.current.add(step.note);
-          void synthEngine.noteOn(step.note);
+          void synthEngine.noteOn(step.note, step.accent ? 1.0 : 0.0);
         }, startAt);
 
         const endMs = scaledDelay + scaledDur;

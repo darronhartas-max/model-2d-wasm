@@ -165,7 +165,8 @@ export class FaustSynthEngine {
       key === 'osc2Wave' ||
       key === 'osc2Range' ||
       key === 'noiseType' ||
-      key === 'keyTrack';
+      key === 'keyTrack' ||
+      key === 'filterMode';
     this.setFaustPathValue(path, value, immediate || isStepped, 0.012);
   }
 
@@ -176,12 +177,13 @@ export class FaustSynthEngine {
     });
   }
 
-  public async noteOn(midi: number) {
+  public async noteOn(midi: number, accentAmount = 0) {
     // Update heldNotes synchronously so a quick release during async WASM init cancels cleanly
     this.heldNotes = this.heldNotes.filter((n) => n !== midi);
     this.heldNotes.push(midi);
     this.emitActiveNotes();
     await this.ensureResumed();
+    this.setFaustPathValue(FAUST_RUNTIME_PATHS.accent, Math.max(0, Math.min(1, accentAmount)), true);
     this.updateVoiceAllocation();
   }
 

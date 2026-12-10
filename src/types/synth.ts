@@ -38,6 +38,7 @@ export interface SynthParams {
   resonance: number; // 0..1
   filterContour: number; // -1..1
   keyTrack: number; // 0 | 0.5 | 1
+  filterMode: number; // 0=24dB Moog, 1=18dB 303 Diode
   postDrive: number; // 0..1 (Post-Filter Fuzz/Drive)
 
   // Envelopes
@@ -93,6 +94,7 @@ export const FAUST_PARAM_PATHS: Record<SynthParamKey, string> = {
   resonance: '/Synth/Filter/resonance',
   filterContour: '/Synth/Filter/filterContour',
   keyTrack: '/Synth/Filter/keyTrack',
+  filterMode: '/Synth/Filter/filterMode',
   postDrive: '/Synth/Filter/postDrive',
 
   filterA: '/Synth/Env/filterA',
@@ -120,6 +122,7 @@ export const FAUST_RUNTIME_PATHS = {
   gate2: '/Synth/Voice/gate2',
   pitchBend: '/Synth/Voice/pitchBend',
   modWheel: '/Synth/Voice/modWheel',
+  accent: '/Synth/Voice/accent',
 } as const;
 
 export const DEFAULT_SYNTH_PARAMS: SynthParams = {
@@ -153,6 +156,7 @@ export const DEFAULT_SYNTH_PARAMS: SynthParams = {
   resonance: 0.25,
   filterContour: 0.45,
   keyTrack: 0.5,
+  filterMode: 0,
   postDrive: 0.0,
 
   filterA: 0.01,
@@ -178,6 +182,7 @@ export interface AuditionNote {
   durationMs: number;
   delayMs: number;
   glide?: boolean;
+  accent?: boolean;
 }
 
 export interface SynthPreset {

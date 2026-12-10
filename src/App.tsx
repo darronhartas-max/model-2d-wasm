@@ -871,7 +871,7 @@ export function App() {
               title="Ladder Filter"
               accent="crimson"
               icon={<FilterSlopeGlyph className="h-4 w-6" />}
-              badge="24dB/OCT"
+              badge={params.filterMode > 0.5 ? '303 DIODE' : '24dB MOOG'}
               className={`xl:col-span-2 ${mobileModule === 'filter' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
             >
               <FilterCurveDisplay
@@ -915,9 +915,9 @@ export function App() {
                 />
               </div>
 
-              <div className="flex items-center justify-around gap-2">
+              <div className="flex items-center justify-around gap-1.5">
                 <RotaryKnob
-                  label="Contour Amt"
+                  label="Contour"
                   value={params.filterContour}
                   defaultValue={DEFAULT_SYNTH_PARAMS.filterContour}
                   min={-1}
@@ -931,17 +931,30 @@ export function App() {
                   learnMode={learnMode}
                   onLearnHover={setLearnHover}
                 />
-                <div className="w-28">
-                  <SegmentedSelector
-                    label="Key Track"
-                    value={params.keyTrack}
-                    options={KEYTRACK_OPTIONS}
+                <div className="flex flex-col items-center gap-2">
+                  <RockerSwitch
+                    label="Filter Type"
+                    offLabel="24dB"
+                    onLabel="303"
+                    checked={params.filterMode > 0.5}
                     accent="crimson"
-                    onChange={(v) => updateParam('keyTrack', v)}
-                    learnInfo={LEARN_TOOLTIPS.keyTrack}
+                    onChange={(v) => updateParam('filterMode', v ? 1 : 0)}
+                    learnInfo={LEARN_TOOLTIPS.filterMode}
                     learnMode={learnMode}
                     onLearnHover={setLearnHover}
                   />
+                  <div className="w-24">
+                    <SegmentedSelector
+                      label="Key Track"
+                      value={params.keyTrack}
+                      options={KEYTRACK_OPTIONS}
+                      accent="crimson"
+                      onChange={(v) => updateParam('keyTrack', v)}
+                      learnInfo={LEARN_TOOLTIPS.keyTrack}
+                      learnMode={learnMode}
+                      onLearnHover={setLearnHover}
+                    />
+                  </div>
                 </div>
               </div>
             </ModuleRail>

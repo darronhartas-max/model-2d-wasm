@@ -40,7 +40,9 @@ export function useWebMIDI({
       setLastActivityAt(Date.now());
 
       if (status === 0x90 && d2 > 0) {
-        void synthEngine.noteOn(d1);
+        // High velocity (>= 100) triggers 303-style Accent boost
+        const accent = d2 >= 100 ? (d2 - 96) / 31 : 0;
+        void synthEngine.noteOn(d1, accent);
       } else if (status === 0x80 || (status === 0x90 && d2 === 0)) {
         synthEngine.noteOff(d1);
       } else if (status === 0xe0) {

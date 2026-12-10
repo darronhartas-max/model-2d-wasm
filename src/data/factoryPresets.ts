@@ -175,6 +175,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       resonance: 0.78,
       filterContour: 0.90,
       keyTrack: 0.5,
+      filterMode: 1, // 303 Diode!
       filterA: 0.001,
       filterD: 0.21,
       filterS: 0.0,
@@ -714,7 +715,8 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       resonance: 0.84,
       filterContour: 0.68,
       keyTrack: 0.5,
-      postDrive: 0.88, // HPF + Big Muff post-filter fuzz
+      filterMode: 1, // 303 Diode!
+      postDrive: 0.88, // HPF + Boss DS-1 / Big Muff post-filter fuzz
       filterA: 0.002,
       filterD: 0.22,
       filterS: 0.12,
@@ -734,28 +736,28 @@ export const FACTORY_PRESETS: SynthPreset[] = [
     auditionLengthMs: 3520,
     auditionPattern: [
       // Exact 16-step G2/G1 -> A#1/A#2 pattern @ 136 BPM (110ms / 16th) - Bar 1
-      { note: 43, durationMs: 235, delayMs: 0 }, // Steps 1-2: G2 Note On + Tie/Hold (overlaps into Step 3 slide)
+      { note: 43, durationMs: 235, delayMs: 0, accent: true }, // Steps 1-2: G2 Note On + Accent
       { note: 31, durationMs: 105, delayMs: 220, glide: true }, // Step 3: G1 Tie/Hold (glide down -1 oct)
       { note: 43, durationMs: 80, delayMs: 330 }, // Step 4: G2 Note On
       // Step 5: Rest
       { note: 34, durationMs: 80, delayMs: 550 }, // Step 6: A#1 Note On
-      { note: 34, durationMs: 80, delayMs: 660 }, // Step 7: A#1 Note On
+      { note: 34, durationMs: 80, delayMs: 660, accent: true }, // Step 7: A#1 Accent
       // Step 8: Rest
       { note: 34, durationMs: 80, delayMs: 880 }, // Step 9: A#1 Note On
       // Step 10: Rest
-      { note: 46, durationMs: 205, delayMs: 1100 }, // Steps 11-12: A#2 Note On + Tie/Hold
+      { note: 46, durationMs: 205, delayMs: 1100, accent: true }, // Steps 11-12: A#2 Accent + Hold
       { note: 46, durationMs: 80, delayMs: 1320 }, // Step 13: A#2 Note On
       { note: 46, durationMs: 80, delayMs: 1430 }, // Step 14: A#2 Note On
       // Step 15: Rest
       { note: 46, durationMs: 80, delayMs: 1650 }, // Step 16: A#2 Note On
       // Bar 2
-      { note: 43, durationMs: 235, delayMs: 1760 },
+      { note: 43, durationMs: 235, delayMs: 1760, accent: true },
       { note: 31, durationMs: 105, delayMs: 1980, glide: true },
       { note: 43, durationMs: 80, delayMs: 2090 },
       { note: 34, durationMs: 80, delayMs: 2310 },
-      { note: 34, durationMs: 80, delayMs: 2420 },
+      { note: 34, durationMs: 80, delayMs: 2420, accent: true },
       { note: 34, durationMs: 80, delayMs: 2640 },
-      { note: 46, durationMs: 205, delayMs: 2860 },
+      { note: 46, durationMs: 205, delayMs: 2860, accent: true },
       { note: 46, durationMs: 80, delayMs: 3080 },
       { note: 46, durationMs: 80, delayMs: 3190 },
       { note: 46, durationMs: 80, delayMs: 3410 },

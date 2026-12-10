@@ -18,6 +18,7 @@ glide     = hslider("/v:Synth/v:Voice/glide", 0.0, 0.0, 1.5, 0.001) : si.smoo;
 legato    = checkbox("/v:Synth/v:Voice/legato");
 pitchBend = hslider("/v:Synth/v:Voice/pitchBend", 0.0, -2.0, 2.0, 0.01) : si.smoo;
 modWheel  = hslider("/v:Synth/v:Voice/modWheel", 0.0, 0.0, 1.0, 0.001) : si.smoo;
+accent    = hslider("/v:Synth/v:Voice/accent", 0.0, 0.0, 1.0, 0.01) : si.smoo;
 
 // ==========================================
 // LFO Controls
@@ -57,6 +58,7 @@ cutoff        = hslider("/v:Synth/v:Filter/cutoff", 1400.0, 20.0, 20000.0, 1.0) 
 resonance     = hslider("/v:Synth/v:Filter/resonance", 0.25, 0.0, 1.0, 0.005) : si.smoo;
 filterContour = hslider("/v:Synth/v:Filter/filterContour", 0.45, -1.0, 1.0, 0.005) : si.smoo;
 keyTrack      = nentry("/v:Synth/v:Filter/keyTrack", 0.5, 0.0, 1.0, 0.5);
+filterMode    = checkbox("/v:Synth/v:Filter/filterMode");
 postDrive     = hslider("/v:Synth/v:Filter/postDrive", 0.0, 0.0, 1.0, 0.005) : si.smoo;
 
 // ==========================================
@@ -147,27 +149,33 @@ voiceGate = select2(duophonic > 0.5, gate1, max(gate1, gate2));
 filterEnv = en.adsr(filterA, filterD, filterS, filterR, voiceGate);
 ampEnv    = en.adsr(ampA, ampD, ampS, ampR, voiceGate);
 
-// Filter Cutoff Modulation (Envelope Contour + Key Tracking + LFO + ModWheel)
+// Filter Cutoff Modulation (Envelope Contour + 303 Accent + Key Tracking + LFO + ModWheel)
 ktOctaves = ((smoothNote1 - 60.0) / 12.0) * keyTrack;
-envOctaves = filterEnv * filterContour * 5.5;
+envOctaves = filterEnv * (filterContour * 5.5 + accent * 2.4);
 lfoFilterOctaves = lfoSig * (lfoFilterAmt * 3.0 + modWheel * 1.2);
 modCutoff = cutoff * pow(2.0, ktOctaves + envOctaves + lfoFilterOctaves);
 clampedCutoff = max(20.0, min(19500.0, modCutoff));
 
-// 24dB/oct Non-Linear Moog Ladder Filter
-// ve.moogLadder expects normFreq in [0..1] mapped logarithmically as cf = 2 * 10^(3*normFreq + 1) (20Hz..20kHz)
+// Switchable 24dB/oct Moog Ladder (0) vs 18dB-style 303 Diode Ladder (1)
 normCutoff = max(0.0, min(1.0, log10(clampedCutoff / 20.0) / 3.0));
-qVal = 0.707 + (resonance * 24.0);
-filtered = drivenMix : ve.moogLadder(normCutoff, qVal);
+effRes = min(1.0, resonance + accent * 0.14);
+qMoog = 0.707 + (effRes * 24.0);
+qDiode = 0.707 + (effRes * 18.5);
+moogFiltered  = drivenMix : ve.moogLadder(normCutoff, qMoog);
+diodeFiltered = drivenMix : ve.diodeLadder(normCutoff, qDiode);
+filtered = select2(filterMode > 0.5, moogFiltered, diodeFiltered);
 
-// Post-Filter Big-Muff-style Fuzz/Drive (HPF before asymmetric tanh keeps resonant chirp razor-sharp)
-fuzzPre = filtered : fi.highpass(1, 160.0 + postDrive * 140.0);
-driveGain = 1.0 + postDrive * 24.0;
-fuzzWet = (ma.tanh(fuzzPre * driveGain + 0.32 * postDrive) - ma.tanh(0.32 * postDrive)) * 0.78;
+// Post-Filter Fuzz/Drive: blends warm tanh fuzz into Boss DS-1 hard diode clipping
+fuzzPre = filtered * (1.0 + accent * 0.45) : fi.highpass(1, 160.0 + postDrive * 160.0);
+driveGain = 1.0 + postDrive * 26.0;
+softClip = (ma.tanh(fuzzPre * driveGain + 0.30 * postDrive) - ma.tanh(0.30 * postDrive)) * 0.78;
+hardClip = max(-0.78, min(0.78, fuzzPre * (1.5 + postDrive * 18.0))) * 0.92;
+ds1Blend = max(0.0, min(1.0, (postDrive - 0.35) / 0.65));
+fuzzWet = softClip * (1.0 - ds1Blend * 0.65) + hardClip * (ds1Blend * 0.65);
 postFilterSig = filtered * (1.0 - postDrive) + fuzzWet * postDrive;
 
-// VCA
-vcaOut = postFilterSig * ampEnv;
+// VCA with 303 Accent punch
+vcaOut = postFilterSig * ampEnv * (1.0 + accent * 0.45);
 
 // Stereo Analog Tape Delay
 tapeDelay(sig) = (leftOut, rightOut)

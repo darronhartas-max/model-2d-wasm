@@ -102,6 +102,10 @@ export const LEARN_TOOLTIPS: Record<SynthParamKey | 'pitchBend' | 'modWheel' | '
     title: 'Keyboard Tracking',
     description: 'Makes the filter open higher as you play higher notes on the keyboard, keeping upper octaves bright and consistent.',
   },
+  filterMode: {
+    title: 'Filter Model (24dB Moog / 303 Diode)',
+    description: '24dB is the warm, round Minimoog transistor ladder. 303 switches to a brighter, squelchier 18dB-style diode ladder filter with Accent response.',
+  },
   postDrive: {
     title: 'Post-Filter Fuzz Drive',
     description: 'Applies Big-Muff-style asymmetric distortion AFTER the ladder filter. Combine with high Resonance for screaming nasal 303 acid and vowel formants.',
