@@ -717,14 +717,14 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       keyTrack: 0.5,
       filterMode: 1, // 303 Diode!
       postDrive: 0.88, // HPF + Boss DS-1 / Big Muff post-filter fuzz
-      filterA: 0.002,
-      filterD: 0.22,
-      filterS: 0.12,
-      filterR: 0.10,
-      ampA: 0.002,
-      ampD: 0.22,
-      ampS: 0.55,
-      ampR: 0.08,
+      filterA: 0.001,
+      filterD: 0.17,
+      filterS: 0.0, // True 303: filter decays all the way down (no drone)
+      filterR: 0.08,
+      ampA: 0.001,
+      ampD: 0.19,
+      ampS: 0.0, // True 303: punchy decay to silence
+      ampR: 0.06,
       delayTime: 0.22,
       delayFeedback: 0.20,
       delayTone: 4200,
@@ -735,32 +735,32 @@ export const FACTORY_PRESETS: SynthPreset[] = [
     },
     auditionLengthMs: 3520,
     auditionPattern: [
-      // Hypnotic constant-register Blade 303 pattern (G2 / A#2) @ 136 BPM (110ms / 16th) - Bar 1
-      { note: 43, durationMs: 235, delayMs: 0, accent: true }, // Steps 1-2: G2 Accent + Hold
-      { note: 43, durationMs: 95, delayMs: 220, glide: true }, // Step 3: G2 Tie
-      { note: 43, durationMs: 80, delayMs: 330 }, // Step 4: G2
+      // Punchy, non-overlapping constant-register Blade 303 pattern (G2 / A#2) @ 136 BPM - Bar 1
+      { note: 43, durationMs: 185, delayMs: 0, accent: true }, // Steps 1-2: G2 Accent Hold
+      { note: 43, durationMs: 75, delayMs: 220 }, // Step 3: G2
+      { note: 43, durationMs: 70, delayMs: 330 }, // Step 4: G2
       // Step 5: Rest
-      { note: 46, durationMs: 80, delayMs: 550 }, // Step 6: A#2
-      { note: 46, durationMs: 80, delayMs: 660, accent: true }, // Step 7: A#2 Accent
+      { note: 46, durationMs: 70, delayMs: 550 }, // Step 6: A#2
+      { note: 46, durationMs: 75, delayMs: 660, accent: true }, // Step 7: A#2 Accent
       // Step 8: Rest
-      { note: 46, durationMs: 80, delayMs: 880 }, // Step 9: A#2
+      { note: 46, durationMs: 70, delayMs: 880 }, // Step 9: A#2
       // Step 10: Rest
-      { note: 46, durationMs: 205, delayMs: 1100, accent: true }, // Steps 11-12: A#2 Accent + Hold
-      { note: 46, durationMs: 80, delayMs: 1320 }, // Step 13: A#2
-      { note: 46, durationMs: 80, delayMs: 1430 }, // Step 14: A#2
+      { note: 46, durationMs: 185, delayMs: 1100, accent: true }, // Steps 11-12: A#2 Accent Hold
+      { note: 46, durationMs: 70, delayMs: 1320 }, // Step 13: A#2
+      { note: 46, durationMs: 70, delayMs: 1430 }, // Step 14: A#2
       // Step 15: Rest
-      { note: 46, durationMs: 80, delayMs: 1650 }, // Step 16: A#2
+      { note: 46, durationMs: 70, delayMs: 1650 }, // Step 16: A#2
       // Bar 2
-      { note: 43, durationMs: 235, delayMs: 1760, accent: true },
-      { note: 43, durationMs: 95, delayMs: 1980, glide: true },
-      { note: 43, durationMs: 80, delayMs: 2090 },
-      { note: 46, durationMs: 80, delayMs: 2310 },
-      { note: 46, durationMs: 80, delayMs: 2420, accent: true },
-      { note: 46, durationMs: 80, delayMs: 2640 },
-      { note: 46, durationMs: 205, delayMs: 2860, accent: true },
-      { note: 46, durationMs: 80, delayMs: 3080 },
-      { note: 46, durationMs: 80, delayMs: 3190 },
-      { note: 46, durationMs: 80, delayMs: 3410 },
+      { note: 43, durationMs: 185, delayMs: 1760, accent: true },
+      { note: 43, durationMs: 75, delayMs: 1980 },
+      { note: 43, durationMs: 70, delayMs: 2090 },
+      { note: 46, durationMs: 70, delayMs: 2310 },
+      { note: 46, durationMs: 75, delayMs: 2420, accent: true },
+      { note: 46, durationMs: 70, delayMs: 2640 },
+      { note: 46, durationMs: 185, delayMs: 2860, accent: true },
+      { note: 46, durationMs: 70, delayMs: 3080 },
+      { note: 46, durationMs: 70, delayMs: 3190 },
+      { note: 46, durationMs: 70, delayMs: 3410 },
     ],
   },
 ];
