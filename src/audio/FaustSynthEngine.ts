@@ -319,6 +319,46 @@ export class FaustSynthEngine {
   public setModWheel(amount: number, slotId: SynthId = this.activeSynthId) {
     this.setFaustPathValue(slotId, FAUST_RUNTIME_PATHS.modWheel, amount, false, 0.01);
   }
+
+  /**
+   * Sample-accurate AudioParam scheduling for the 16-Step Sequencer on Synth 1,
+   * locking Synth 1 to the exact same AudioContext.currentTime clock as the Drums
+   * so MediaRecorder / Canvas rendering never causes timing drift.
+   */
+  public scheduleSeqStep(
+    note: number,
+    accentAmount: number,
+    startTime: number,
+    endTime: number | null,
+    slotId: SynthId = 1
+  ) {
+    const node = this.slots[slotId].node;
+    if (!node) return;
+
+    const pNote = node.parameters?.get(FAUST_RUNTIME_PATHS.note1);
+    const pGate = node.parameters?.get(FAUST_RUNTIME_PATHS.gate1);
+    const pGate2 = node.parameters?.get(FAUST_RUNTIME_PATHS.gate2);
+    const pAccent = node.parameters?.get(FAUST_RUNTIME_PATHS.accent);
+
+    if (pNote && pGate) {
+      pNote.setValueAtTime(note, startTime);
+      pAccent?.setValueAtTime(Math.max(0, Math.min(1, accentAmount)), startTime);
+      pGate.setValueAtTime(1, startTime);
+      pGate2?.setValueAtTime(0, startTime);
+      if (endTime !== null) {
+        pGate.setValueAtTime(0, endTime);
+      }
+    }
+  }
+
+  public scheduleSeqRest(atTime: number, slotId: SynthId = 1) {
+    const node = this.slots[slotId].node;
+    if (!node) return;
+    const pGate = node.parameters?.get(FAUST_RUNTIME_PATHS.gate1);
+    const pGate2 = node.parameters?.get(FAUST_RUNTIME_PATHS.gate2);
+    pGate?.setValueAtTime(0, atTime);
+    pGate2?.setValueAtTime(0, atTime);
+  }
 }
 
 export const synthEngine = new FaustSynthEngine();

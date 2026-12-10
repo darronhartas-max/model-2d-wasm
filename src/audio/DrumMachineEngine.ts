@@ -259,14 +259,14 @@ class DrumMachineEngine {
         if (this.drumsEnabled) {
           this.scheduleDrumStep(audioCtx, stepIdx, stepTime);
         }
+        if (this.seqEnabled) {
+          this.scheduleSeqAudioStep(stepIdx, stepTime, secPer16th);
+        }
 
         const delayMs = Math.max(0, (stepTime - audioCtx.currentTime) * 1000);
         window.setTimeout(() => {
           if (!this.isRunning) return;
           this.emitStep(stepIdx);
-          if (this.seqEnabled) {
-            this.triggerSeqStep(stepIdx, secPer16th * 1000);
-          }
         }, delayMs);
 
         this.nextStepTime += secPer16th;
@@ -278,45 +278,20 @@ class DrumMachineEngine {
     scheduler();
   }
 
-  private triggerSeqStep(stepIdx: number, stepMs: number) {
+  private scheduleSeqAudioStep(stepIdx: number, stepTime: number, secPer16th: number) {
     const step = this.seqSteps[stepIdx];
-    const prevHeld = this.activeSeqNote;
-
     if (!step || !step.active) {
-      if (prevHeld !== null) {
-        synthEngine.noteOff(prevHeld, 1);
+      if (this.activeSeqNote !== null) {
+        synthEngine.scheduleSeqRest(stepTime, 1);
         this.activeSeqNote = null;
       }
       return;
     }
 
     const accentAmt = step.accent ? 1.0 : 0.0;
-    if (step.slide && prevHeld !== null) {
-      // Legato overlap: trigger new note first, then release previous note
-      void synthEngine.noteOn(step.note, accentAmt, 1);
-      if (prevHeld !== step.note) {
-        window.setTimeout(() => synthEngine.noteOff(prevHeld, 1), 15);
-      }
-    } else {
-      if (prevHeld !== null) {
-        synthEngine.noteOff(prevHeld, 1);
-      }
-      void synthEngine.noteOn(step.note, accentAmt, 1);
-    }
-
-    this.activeSeqNote = step.note;
-
-    // If not sliding into next step, schedule crisp staccato gate off (~58% of 16th)
-    if (!step.slide) {
-      const gateMs = Math.max(30, Math.round(stepMs * 0.58));
-      const noteToRelease = step.note;
-      window.setTimeout(() => {
-        if (this.activeSeqNote === noteToRelease) {
-          synthEngine.noteOff(noteToRelease, 1);
-          this.activeSeqNote = null;
-        }
-      }, gateMs);
-    }
+    const endTime = step.slide ? null : stepTime + secPer16th * 0.58;
+    synthEngine.scheduleSeqStep(step.note, accentAmt, stepTime, endTime, 1);
+    this.activeSeqNote = step.slide ? step.note : null;
   }
 
   private scheduleDrumStep(ctx: AudioContext, step: number, time: number) {
