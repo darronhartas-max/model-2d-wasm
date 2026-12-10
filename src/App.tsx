@@ -329,6 +329,7 @@ export function App() {
                   onChange={(e) => {
                     const found = allPresets.find((p) => p.id === e.target.value);
                     if (found) loadPreset(found);
+                    e.currentTarget.blur();
                   }}
                   aria-label="Select Factory Preset"
                   className="min-w-0 max-w-[175px] sm:max-w-none truncate bg-transparent px-1 py-1 font-mono text-xs font-semibold text-[#F3E9D2] focus:outline-none cursor-pointer"
