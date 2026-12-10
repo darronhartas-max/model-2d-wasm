@@ -24,7 +24,7 @@ const rest = (note = 48): SeqStep => ({
 export const FACTORY_SEQUENCES: SequencerPreset[] = [
   {
     id: 'seq-edm-acid-hook',
-    name: '1. EDM Acid Hook (C Min)',
+    name: '1. EDM Acid Hook [C Min]',
     steps: [
       s(48, true, true, false),
       rest(48),
@@ -46,7 +46,7 @@ export const FACTORY_SEQUENCES: SequencerPreset[] = [
   },
   {
     id: 'seq-disco-octaves',
-    name: '2. 1977 Disco Octaves',
+    name: '2. 1977 Disco Octaves [A Min]',
     steps: [
       s(45, true, true, false),
       s(57, true, false, false),
@@ -68,7 +68,7 @@ export const FACTORY_SEQUENCES: SequencerPreset[] = [
   },
   {
     id: 'seq-french-touch',
-    name: '3. French Touch Disco Bass',
+    name: '3. French Touch Disco Bass [F Min]',
     steps: [
       s(41, true, true, false),
       rest(41),
@@ -90,7 +90,7 @@ export const FACTORY_SEQUENCES: SequencerPreset[] = [
   },
   {
     id: 'seq-italo-disco',
-    name: '4. Italo Disco Driving 8ths',
+    name: '4. Italo Disco Driving 8ths [A Min]',
     steps: [
       s(45, true, true, false),
       s(45, true, false, false),
@@ -112,7 +112,7 @@ export const FACTORY_SEQUENCES: SequencerPreset[] = [
   },
   {
     id: 'seq-house-pluck',
-    name: '5. Classic House Pluck',
+    name: '5. Classic House Pluck [F Maj]',
     steps: [
       s(53, true, true, false),
       rest(53),
@@ -134,7 +134,7 @@ export const FACTORY_SEQUENCES: SequencerPreset[] = [
   },
   {
     id: 'seq-chicago-jackin',
-    name: '6. Chicago Jackin\' Acid',
+    name: '6. Chicago Jackin\' Acid [G Min]',
     steps: [
       s(43, true, true, false),
       rest(43),
@@ -156,7 +156,7 @@ export const FACTORY_SEQUENCES: SequencerPreset[] = [
   },
   {
     id: 'seq-prog-house-arp',
-    name: '7. Progressive House Arp',
+    name: '7. Progressive House Arp [C Min]',
     steps: [
       s(48, true, true, false),
       s(55, true, false, false),
@@ -178,7 +178,7 @@ export const FACTORY_SEQUENCES: SequencerPreset[] = [
   },
   {
     id: 'seq-berlin-arp',
-    name: '8. Berlin Hypno Arp',
+    name: '8. Berlin Hypno Arp [C Min]',
     steps: [
       s(48, true, true, false),
       s(55, true, false, false),
@@ -200,7 +200,7 @@ export const FACTORY_SEQUENCES: SequencerPreset[] = [
   },
   {
     id: 'seq-electro-bass',
-    name: '9. Detroit Electro Groove',
+    name: '9. Detroit Electro Groove [E Min]',
     steps: [
       s(40, true, true, false),
       rest(40),
@@ -222,7 +222,7 @@ export const FACTORY_SEQUENCES: SequencerPreset[] = [
   },
   {
     id: 'seq-mainstage-edm',
-    name: '10. Mainstage Festival Riff',
+    name: '10. Mainstage Festival Riff [F Min]',
     steps: [
       s(53, true, true, false),
       rest(53),
