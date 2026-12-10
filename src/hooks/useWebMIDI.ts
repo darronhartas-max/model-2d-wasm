@@ -32,6 +32,8 @@ export function useWebMIDI({
       const data = event.data;
       if (!data || data.length < 2) return;
       const status = data[0] & 0xf0;
+      // Ignore real-time clock / active sensing so activity LED reflects played notes/CCs
+      if (data[0] >= 0xf8) return;
       const d1 = data[1];
       const d2 = data.length > 2 ? data[2] : 0;
 
@@ -65,6 +67,9 @@ export function useWebMIDI({
         if (input.state === 'connected') {
           names.push(input.name || 'USB MIDI');
           input.onmidimessage = handleMessage;
+          if (input.connection !== 'open') {
+            void input.open();
+          }
         }
       });
       setConnectedDevices(names);

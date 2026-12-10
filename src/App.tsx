@@ -306,7 +306,9 @@ export function App() {
                     }`}
                   />
                   <span>
-                    {midiStatus.connectedDevices.length > 0
+                    {midiStatus.connectedDevices.length > 1
+                      ? `${midiStatus.connectedDevices.length} MIDI`
+                      : midiStatus.connectedDevices.length === 1
                       ? midiStatus.connectedDevices[0].slice(0, 16)
                       : 'MIDI'}
                   </span>
