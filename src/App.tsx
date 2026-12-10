@@ -236,14 +236,14 @@ export function App() {
   const isMidiActiveRecently = Date.now() - midiStatus.lastActivityAt < 350;
 
   return (
-    <div className="min-h-screen w-full bg-[#111316] px-2 py-3 sm:px-4 sm:py-5 flex flex-col items-center justify-center">
-      {/* Hardware Synth Enclosure with Dark Walnut Side Cheeks */}
-      <div className="relative flex w-full max-w-[1440px] min-w-0 items-stretch rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.85)]">
+    <div className="min-h-screen w-full bg-[radial-gradient(ellipse_at_42%_30%,#23272F_0%,#15181D_55%,#0B0C0F_100%)] px-2 py-4 sm:px-6 sm:py-7 flex flex-col items-center justify-center">
+      {/* Hardware Synth Enclosure with Dark Walnut Side Cheeks & 3D Studio Desk Shadow */}
+      <div className="relative flex w-full max-w-[1440px] min-w-0 items-stretch rounded-2xl shadow-[0_35px_80px_-10px_rgba(0,0,0,0.98),18px_28px_45px_rgba(0,0,0,0.85),0_1px_0_rgba(255,255,255,0.08)]">
         {/* Left Walnut Wood Cheek */}
-        <div className="hidden md:block w-5 lg:w-7 shrink-0 rounded-l-2xl walnut-cheek border-r border-black/80" />
+        <div className="hidden md:block w-5 lg:w-7 shrink-0 rounded-l-2xl walnut-cheek border-r border-black/80 border-b-[5px] border-b-[#1D1008]" />
 
         {/* Main Matte Charcoal Anodized Aluminum Chassis */}
-        <main className="chassis-grain min-w-0 w-full flex-1 overflow-hidden rounded-2xl md:rounded-none px-2.5 py-3 sm:px-5 sm:py-4 ring-1 ring-white/10">
+        <main className="chassis-grain min-w-0 w-full flex-1 overflow-hidden rounded-2xl md:rounded-none px-2.5 py-3 sm:px-5 sm:py-4 ring-1 ring-white/12 border-b-[5px] border-b-[#0B0D10] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
           {/* TOP HARDWARE HEADER BAR */}
           <header className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 pb-3">
             {/* Brand + Power / Engine Status */}
@@ -1194,7 +1194,7 @@ export function App() {
         </main>
 
         {/* Right Walnut Wood Cheek */}
-        <div className="hidden md:block w-5 lg:w-7 shrink-0 rounded-r-2xl walnut-cheek border-l border-black/80" />
+        <div className="hidden md:block w-5 lg:w-7 shrink-0 rounded-r-2xl walnut-cheek border-l border-black/80 border-b-[5px] border-b-[#1D1008]" />
       </div>
 
       {/* Modals / Drawers */}
