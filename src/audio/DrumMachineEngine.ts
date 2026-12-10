@@ -214,25 +214,44 @@ class DrumMachineEngine {
     const curve = new Float32Array(256);
     for (let i = 0; i < 256; i++) {
       const x = (i * 2) / 256 - 1;
-      curve[i] = Math.tanh(x * 2.2);
+      curve[i] = Math.tanh(x * 2.0);
     }
     shaper.curve = curve;
 
+    // Fast non-tonal 909-style pitch drop so kick hits hard without clashing with bass notes
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(220, time);
-    osc.frequency.exponentialRampToValueAtTime(55, time + 0.032);
-    osc.frequency.exponentialRampToValueAtTime(38, time + 0.24);
+    osc.frequency.setValueAtTime(175, time);
+    osc.frequency.exponentialRampToValueAtTime(48, time + 0.022);
+    osc.frequency.exponentialRampToValueAtTime(28, time + 0.095);
 
     gain.gain.setValueAtTime(0.001, time);
     gain.gain.linearRampToValueAtTime(level * 1.15, time + 0.002);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.28);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.155);
 
     osc.connect(shaper);
     shaper.connect(gain);
     gain.connect(this.masterGain);
 
     osc.start(time);
-    osc.stop(time + 0.3);
+    osc.stop(time + 0.17);
+
+    // Subtle 909 beater transient click (filtered noise) for crispness in any key
+    if (this.noiseBuffer) {
+      const clickSrc = ctx.createBufferSource();
+      clickSrc.buffer = this.noiseBuffer;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 1100;
+      const clickGain = ctx.createGain();
+      clickGain.gain.setValueAtTime(level * 0.45, time);
+      clickGain.gain.exponentialRampToValueAtTime(0.001, time + 0.014);
+
+      clickSrc.connect(lp);
+      lp.connect(clickGain);
+      clickGain.connect(this.masterGain);
+      clickSrc.start(time);
+      clickSrc.stop(time + 0.02);
+    }
   }
 
   private triggerClap(ctx: AudioContext, time: number, level: number) {
