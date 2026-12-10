@@ -22,28 +22,29 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
 
   return (
     <section
-      className={`flex flex-col rounded-xl bg-[#22262B]/90 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_4px_12px_rgba(0,0,0,0.4)] ring-1 ring-black/60 ${className}`}
+      style={{
+        background: `linear-gradient(180deg, ${bg} 0%, ${bg}EE 70%, ${bg}CC 100%)`,
+      }}
+      className={`flex flex-col rounded-2xl p-3.5 shadow-[inset_0_2px_1px_rgba(255,255,255,0.26),inset_0_-4px_8px_rgba(0,0,0,0.42),0_8px_18px_rgba(0,0,0,0.6)] ring-1 ring-black/75 ${className}`}
     >
-      {/* Colour-coded horizontal hardware rail */}
-      <div
-        style={{ backgroundColor: bg }}
-        className="mb-3 flex items-center justify-between rounded-md px-2.5 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_4px_rgba(0,0,0,0.45)]"
-      >
-        <div className="flex items-center gap-1.5">
-          <span className="text-white/95">{icon}</span>
-          <h2 className="text-[10px] font-bold uppercase tracking-[0.14em] text-white drop-shadow-sm">
+      {/* Colour-coded rail header with white outline glyph + vertical divider */}
+      <div className="mb-3 flex items-center justify-between border-b border-white/20 pb-2">
+        <div className="flex items-center gap-2">
+          <span className="text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">{icon}</span>
+          <span className="h-4 w-[1.5px] bg-white/45 rounded-full" />
+          <h2 className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
             {title}
           </h2>
         </div>
         {badge && (
-          <span className="rounded bg-black/30 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-white/90">
+          <span className="rounded-md bg-black/30 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-white/95 ring-1 ring-white/15">
             {badge}
           </span>
         )}
       </div>
 
       {/* Module controls body */}
-      <div className="flex flex-1 flex-col justify-between gap-2.5">{children}</div>
+      <div className="flex flex-1 flex-col justify-between gap-3">{children}</div>
     </section>
   );
 };

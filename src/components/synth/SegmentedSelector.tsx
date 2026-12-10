@@ -1,8 +1,10 @@
+import React from 'react';
 import { RAIL_COLORS, RailAccent } from './RotaryKnob';
 
 export interface SelectorOption<T extends number> {
   value: T;
   label: string;
+  icon?: React.ReactNode;
   title?: string;
 }
 
@@ -40,8 +42,8 @@ export function SegmentedSelector<T extends number>({
       }}
     >
       <div
-        className={`flex w-full items-center justify-center rounded-md bg-[#14171A] p-0.5 shadow-[inset_0_2px_4px_rgba(0,0,0,0.85)] ring-1 ring-white/10 ${
-          learnMode ? 'hover:ring-amber-400/70' : ''
+        className={`flex w-full items-center justify-center rounded-lg bg-[#121519]/90 p-0.5 shadow-[inset_0_2px_5px_rgba(0,0,0,0.85)] ring-1 ring-black/60 ${
+          learnMode ? 'hover:ring-amber-300/80' : ''
         }`}
       >
         {options.map((opt) => {
@@ -53,20 +55,22 @@ export function SegmentedSelector<T extends number>({
               title={opt.title || opt.label}
               onClick={() => onChange(opt.value)}
               style={active ? { backgroundColor: activeColor } : undefined}
-              className={`flex-1 rounded px-1.5 py-1 font-mono text-[10px] font-semibold transition-all cursor-pointer ${
+              className={`flex flex-1 items-center justify-center rounded-md px-1.5 py-1.5 font-mono text-[10px] font-bold transition-all cursor-pointer ${
                 active
-                  ? 'text-white shadow-[0_1px_3px_rgba(0,0,0,0.5)]'
-                  : 'text-[#848D9A] hover:text-[#D5DBE3]'
+                  ? 'text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_4px_rgba(0,0,0,0.5)]'
+                  : 'text-white/55 hover:text-white/95'
               }`}
             >
-              {opt.label}
+              {opt.icon ?? opt.label}
             </button>
           );
         })}
       </div>
-      <span className="text-[9px] font-semibold uppercase tracking-[0.08em] text-[#9AA2AE]">
-        {label}
-      </span>
+      {label && (
+        <span className="text-[9px] font-bold uppercase tracking-[0.09em] text-white/85">
+          {label}
+        </span>
+      )}
     </div>
   );
 }

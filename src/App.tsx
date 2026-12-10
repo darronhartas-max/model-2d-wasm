@@ -1,26 +1,31 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Activity,
-  AudioLines,
   BookOpen,
   ChevronLeft,
   ChevronRight,
-  Disc3,
   Globe,
   Link2,
   Play,
   Power,
-  Radio,
   Save,
-  Sliders,
   Sparkles,
   Square,
   Upload,
-  Volume2,
   Waves,
 } from 'lucide-react';
 import { EngineStatus, synthEngine } from './audio/FaustSynthEngine';
 import { CommunityDrawer, SubmitPatchModal } from './components/community/CommunityModals';
+import {
+  EnvelopeGlyph,
+  FilterSlopeGlyph,
+  LfoGlyph,
+  MixerGlyph,
+  PulseGlyph,
+  SawGlyph,
+  SineGlyph,
+  SpeakerGlyph,
+  TriangleGlyph,
+} from './components/synth/SynthGlyphs';
 import { ModuleRail } from './components/synth/ModuleRail';
 import { RockerSwitch } from './components/synth/RockerSwitch';
 import { RotaryKnob } from './components/synth/RotaryKnob';
@@ -44,10 +49,10 @@ import { getPatchFromUrl, syncUrlWithParams } from './utils/patchSerialization';
 const LOCAL_PRESETS_KEY = 'modeld_user_presets_v1';
 
 const WAVE_OPTIONS = [
-  { value: 0, label: 'SAW', title: 'PolyBLEP Sawtooth' },
-  { value: 1, label: 'PLS', title: 'Band-limited Pulse / Square' },
-  { value: 2, label: 'TRI', title: 'PolyBLEP Triangle' },
-  { value: 3, label: 'SIN', title: 'Pure Sine' },
+  { value: 0, label: 'SAW', icon: <SawGlyph className="w-5 h-3.5" />, title: 'PolyBLEP Sawtooth' },
+  { value: 1, label: 'PLS', icon: <PulseGlyph className="w-5 h-3.5" />, title: 'Band-limited Pulse / Square' },
+  { value: 2, label: 'TRI', icon: <TriangleGlyph className="w-5 h-3.5" />, title: 'PolyBLEP Triangle' },
+  { value: 3, label: 'SIN', icon: <SineGlyph className="w-5 h-3.5" />, title: 'Pure Sine' },
 ];
 
 const RANGE_OPTIONS = [
@@ -59,9 +64,9 @@ const RANGE_OPTIONS = [
 ];
 
 const LFO_WAVE_OPTIONS = [
-  { value: 0, label: 'TRI' },
-  { value: 1, label: 'SQR' },
-  { value: 2, label: 'S&H' },
+  { value: 0, label: 'TRI', icon: <TriangleGlyph className="w-4 h-3" />, title: 'Triangle LFO' },
+  { value: 1, label: 'SQR', icon: <PulseGlyph className="w-4 h-3" />, title: 'Square LFO' },
+  { value: 2, label: 'S&H', title: 'Sample & Hold' },
 ];
 
 const KEYTRACK_OPTIONS = [
@@ -498,11 +503,11 @@ export function App() {
           {/* LEFT-TO-RIGHT SIGNAL FLOW RAILS */}
           {/* [ Controllers / LFO ] -> [ Oscillators ] -> [ Mixer ] -> [ Ladder Filter ] -> [ Envelopes ] -> [ Effects & Master ] */}
           <div className="relative grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12">
-            {/* 1. CONTROLLERS / LFO (Blue #1976D2) */}
+            {/* 1. CONTROLLERS / LFO (Blue #21679E) */}
             <ModuleRail
               title="Controllers / LFO"
               accent="blue"
-              icon={<Radio className="h-3.5 w-3.5" />}
+              icon={<LfoGlyph className="h-4 w-6" />}
               badge={params.duophonic > 0.5 ? 'DUO' : 'MONO'}
               className={`xl:col-span-2 ${mobileModule === 'lfo' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
             >
@@ -605,16 +610,16 @@ export function App() {
               </div>
             </ModuleRail>
 
-            {/* 2. OSCILLATORS 1 & 2 (Teal #15607A) */}
+            {/* 2. OSCILLATORS 1 & 2 (Teal #1B6B85) */}
             <ModuleRail
               title="Oscillators"
               accent="teal"
-              icon={<AudioLines className="h-3.5 w-3.5" />}
+              icon={<SawGlyph className="h-4 w-6" />}
               badge="POLYBLEP"
               className={`xl:col-span-3 ${mobileModule === 'osc' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
             >
               {/* OSC 1 */}
-              <div className="rounded-lg bg-[#191D22] p-2 ring-1 ring-white/5 space-y-2">
+              <div className="rounded-lg bg-black/20 p-2 ring-1 ring-white/15 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[10px] font-bold tracking-widest text-sky-400">
                     OSC 1
@@ -677,7 +682,7 @@ export function App() {
               </div>
 
               {/* OSC 2 */}
-              <div className="rounded-lg bg-[#191D22] p-2 ring-1 ring-white/5 space-y-2">
+              <div className="rounded-lg bg-black/20 p-2 ring-1 ring-white/15 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[10px] font-bold tracking-widest text-sky-400">
                     OSC 2
@@ -740,11 +745,11 @@ export function App() {
               </div>
             </ModuleRail>
 
-            {/* 3. MIXER (Olive #4E7A27) */}
+            {/* 3. MIXER (Olive #5D872C) */}
             <ModuleRail
               title="Mixer"
               accent="olive"
-              icon={<Sliders className="h-3.5 w-3.5" />}
+              icon={<MixerGlyph className="h-4 w-5" />}
               className={`xl:col-span-1 ${mobileModule === 'mix' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
             >
               <div className="grid grid-cols-2 xl:grid-cols-1 gap-2 place-items-center">
@@ -818,11 +823,11 @@ export function App() {
               />
             </ModuleRail>
 
-            {/* 4. LADDER FILTER (Crimson #9E2A55) */}
+            {/* 4. LADDER FILTER (Crimson #A82E5B) */}
             <ModuleRail
               title="Ladder Filter"
               accent="crimson"
-              icon={<Activity className="h-3.5 w-3.5" />}
+              icon={<FilterSlopeGlyph className="h-4 w-6" />}
               badge="24dB/OCT"
               className={`xl:col-span-2 ${mobileModule === 'filter' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
             >
@@ -843,7 +848,8 @@ export function App() {
                   max={20000}
                   scale="log"
                   accent="crimson"
-                  size="lg"
+                  size="xl"
+                  coloredCap
                   formatValue={(v) => (v >= 1000 ? `${(v / 1000).toFixed(2)}kHz` : `${Math.round(v)}Hz`)}
                   onChange={(v) => updateParam('cutoff', v)}
                   learnInfo={LEARN_TOOLTIPS.cutoff}
@@ -897,16 +903,16 @@ export function App() {
               </div>
             </ModuleRail>
 
-            {/* 5. ENVELOPES (Amber #C6831E) */}
+            {/* 5. ENVELOPES (Amber #CF8A1E) */}
             <ModuleRail
               title="Envelopes"
               accent="amber"
-              icon={<Disc3 className="h-3.5 w-3.5" />}
+              icon={<EnvelopeGlyph className="h-4 w-6" />}
               badge="DUAL ADSR"
               className={`xl:col-span-2 ${mobileModule === 'env' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
             >
               {/* Filter Contour ADSR */}
-              <div className="rounded-lg bg-[#191D22] p-2 ring-1 ring-white/5">
+              <div className="rounded-lg bg-black/20 p-2 ring-1 ring-white/15">
                 <div className="mb-1.5 font-mono text-[9px] font-bold uppercase tracking-widest text-amber-400">
                   Filter Contour
                 </div>
@@ -974,7 +980,7 @@ export function App() {
               </div>
 
               {/* Loudness (Amp) ADSR */}
-              <div className="rounded-lg bg-[#191D22] p-2 ring-1 ring-white/5">
+              <div className="rounded-lg bg-black/20 p-2 ring-1 ring-white/15">
                 <div className="mb-1.5 font-mono text-[9px] font-bold uppercase tracking-widest text-amber-400">
                   Loudness (Amp)
                 </div>
@@ -1042,11 +1048,11 @@ export function App() {
               </div>
             </ModuleRail>
 
-            {/* 6. EFFECTS & MASTER (Blue #1976D2) */}
+            {/* 6. EFFECTS & MASTER (Blue #21679E) */}
             <ModuleRail
               title="FX & Master"
               accent="blue"
-              icon={<Volume2 className="h-3.5 w-3.5" />}
+              icon={<SpeakerGlyph className="h-4 w-6" />}
               badge="1176 LIMIT"
               className={`xl:col-span-2 ${mobileModule === 'fx' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
             >
@@ -1148,7 +1154,8 @@ export function App() {
                   min={0}
                   max={1}
                   accent="blue"
-                  size="md"
+                  size="sm"
+                  coloredCap
                   formatValue={(v) => `${Math.round(v * 100)}%`}
                   onChange={(v) => updateParam('masterVol', v)}
                   learnInfo={LEARN_TOOLTIPS.masterVol}

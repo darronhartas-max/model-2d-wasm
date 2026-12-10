@@ -192,7 +192,14 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
             onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.pitchBend)}
             onMouseLeave={() => learnMode && onLearnHover?.(null)}
           >
-            <div className="relative h-12 sm:h-28 w-7 rounded-md bg-[#0E1013] p-1 shadow-inner ring-1 ring-white/10">
+            <div className="relative h-14 sm:h-32 w-8 rounded-lg bg-[#090B0E] p-1 shadow-[inset_0_3px_8px_rgba(0,0,0,0.95)] ring-1 ring-white/15">
+              {/* Ribbed 3D wheel track texture */}
+              <div
+                className="pointer-events-none absolute inset-1 rounded opacity-45"
+                style={{
+                  backgroundImage: 'repeating-linear-gradient(180deg, #2D323A 0px, #2D323A 2px, #121519 2px, #121519 5px)',
+                }}
+              />
               <input
                 type="range"
                 min={-2}
@@ -214,7 +221,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
               />
               <div
                 style={{ top: `${((2 - pitchBend) / 4) * 76 + 6}%` }}
-                className="pointer-events-none absolute left-1 right-1 h-2.5 -translate-y-1/2 rounded-sm bg-[#1976D2] shadow-[0_0_6px_rgba(25,118,210,0.7)]"
+                className="pointer-events-none absolute left-1 right-1 h-3 -translate-y-1/2 rounded-sm bg-gradient-to-b from-[#64B5F6] to-[#1976D2] shadow-[0_2px_6px_rgba(25,118,210,0.85),inset_0_1px_0_rgba(255,255,255,0.5)]"
               />
             </div>
             <span className="font-mono text-[9px] font-semibold uppercase text-[#8E96A3]">
@@ -228,7 +235,14 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
             onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.modWheel)}
             onMouseLeave={() => learnMode && onLearnHover?.(null)}
           >
-            <div className="relative h-12 sm:h-28 w-7 rounded-md bg-[#0E1013] p-1 shadow-inner ring-1 ring-white/10">
+            <div className="relative h-14 sm:h-32 w-8 rounded-lg bg-[#090B0E] p-1 shadow-[inset_0_3px_8px_rgba(0,0,0,0.95)] ring-1 ring-white/15">
+              {/* Ribbed 3D wheel track texture */}
+              <div
+                className="pointer-events-none absolute inset-1 rounded opacity-45"
+                style={{
+                  backgroundImage: 'repeating-linear-gradient(180deg, #2D323A 0px, #2D323A 2px, #121519 2px, #121519 5px)',
+                }}
+              />
               <input
                 type="range"
                 min={0}
@@ -246,7 +260,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
               />
               <div
                 style={{ top: `${(1 - modWheel) * 76 + 10}%` }}
-                className="pointer-events-none absolute left-1 right-1 h-2.5 -translate-y-1/2 rounded-sm bg-[#C6831E] shadow-[0_0_6px_rgba(198,131,30,0.7)]"
+                className="pointer-events-none absolute left-1 right-1 h-3 -translate-y-1/2 rounded-sm bg-gradient-to-b from-[#FFD166] to-[#C6831E] shadow-[0_2px_6px_rgba(198,131,30,0.85),inset_0_1px_0_rgba(255,255,255,0.5)]"
               />
             </div>
             <span className="font-mono text-[9px] font-semibold uppercase text-[#8E96A3]">
@@ -289,7 +303,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="relative flex-1 h-52 sm:h-64 select-none touch-none rounded-xl bg-[#0B0D10] p-1.5 shadow-[inset_0_4px_10px_rgba(0,0,0,0.9)] ring-1 ring-white/10"
+        className="relative flex-1 h-52 sm:h-56 select-none touch-none rounded-xl bg-[#0B0D10] p-1.5 shadow-[inset_0_4px_10px_rgba(0,0,0,0.9)] ring-1 ring-white/10"
       >
         <div className="relative flex h-full w-full gap-[2px]">
           {whiteKeys.map((wk) => {
@@ -298,10 +312,10 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
               <div
                 key={wk.midi}
                 data-midi={wk.midi}
-                className={`relative flex flex-1 flex-col items-center justify-end rounded-b-md pb-1.5 transition-all ${
+                className={`relative flex flex-1 flex-col items-center justify-end rounded-b-md pb-2 transition-all ${
                   isActive
-                    ? 'bg-gradient-to-b from-[#D7E8F7] to-[#93C5FD] translate-y-[1px] shadow-[inset_0_2px_4px_rgba(25,118,210,0.45)]'
-                    : 'bg-gradient-to-b from-[#F4F1EA] via-[#EAE5DA] to-[#D6CFC2] shadow-[inset_0_-3px_0_rgba(0,0,0,0.22),0_2px_4px_rgba(0,0,0,0.5)] hover:from-[#FFFFFF]'
+                    ? 'bg-gradient-to-b from-[#D7E8F7] to-[#93C5FD] translate-y-[2px] shadow-[inset_0_3px_6px_rgba(25,118,210,0.5)]'
+                    : 'bg-gradient-to-b from-[#FAF7F0] via-[#EDE8DC] to-[#D4CCC0] shadow-[inset_0_1px_0_#FFFFFF,inset_0_-6px_0_#BEB5A6,0_4px_8px_rgba(0,0,0,0.65)] hover:from-[#FFFFFF]'
                 }`}
               >
                 {wk.keycap && (
@@ -337,8 +351,8 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
                 }}
                 className={`absolute top-0 z-10 flex h-[62%] flex-col items-center justify-end rounded-b-md pb-2 transition-all ${
                   isActive
-                    ? 'bg-gradient-to-b from-[#1976D2] to-[#0D47A1] translate-y-[1px] shadow-[0_0_10px_rgba(25,118,210,0.7)]'
-                    : 'bg-gradient-to-b from-[#2E3238] via-[#1C1F24] to-[#0F1114] shadow-[inset_0_-3px_0_rgba(255,255,255,0.08),0_3px_6px_rgba(0,0,0,0.85)] ring-1 ring-black'
+                    ? 'bg-gradient-to-b from-[#1976D2] to-[#0D47A1] translate-y-[2px] shadow-[0_0_12px_rgba(25,118,210,0.8)]'
+                    : 'bg-gradient-to-b from-[#3A3F47] via-[#20242A] to-[#0E1013] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-7px_0_rgba(0,0,0,0.75),3px_5px_9px_rgba(0,0,0,0.85)] ring-1 ring-black'
                 }`}
               >
                 {k.keycap && (

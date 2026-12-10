@@ -3,19 +3,19 @@ import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 
 export type RailAccent = 'teal' | 'olive' | 'crimson' | 'amber' | 'blue';
 
 export const RAIL_COLORS: Record<RailAccent, string> = {
-  teal: '#15607A',
-  olive: '#4E7A27',
-  crimson: '#9E2A55',
-  amber: '#C6831E',
-  blue: '#1976D2',
+  teal: '#1B6B85',
+  olive: '#5D872C',
+  crimson: '#A82E5B',
+  amber: '#CF8A1E',
+  blue: '#21679E',
 };
 
 const POINTER_BRIGHT_COLORS: Record<RailAccent, string> = {
-  teal: '#38BDF8',
-  olive: '#84CC16',
-  crimson: '#F43F5E',
-  amber: '#F59E0B',
-  blue: '#60A5FA',
+  teal: '#5CE1E6',
+  olive: '#B4F056',
+  crimson: '#FF6B9D',
+  amber: '#FFD166',
+  blue: '#64B5F6',
 };
 
 export interface RotaryKnobProps {
@@ -28,7 +28,8 @@ export interface RotaryKnobProps {
   scale?: 'linear' | 'log';
   bipolar?: boolean;
   accent?: RailAccent;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  coloredCap?: boolean;
   formatValue?: (val: number) => string;
   onChange: (val: number) => void;
   learnInfo?: { title: string; description: string };
@@ -50,6 +51,7 @@ export const RotaryKnob: React.FC<RotaryKnobProps> = ({
   bipolar = false,
   accent = 'amber',
   size = 'md',
+  coloredCap = false,
   formatValue,
   onChange,
   learnInfo,
@@ -62,7 +64,8 @@ export const RotaryKnob: React.FC<RotaryKnobProps> = ({
   const dragStartRef = useRef<{ y: number; norm: number }>({ y: 0, norm: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const pxSize = size === 'lg' ? 62 : size === 'sm' ? 44 : 52;
+  const pxSize =
+    size === 'xl' ? 84 : size === 'lg' ? 68 : size === 'md' ? 56 : 48;
   const wellSize = pxSize + 14;
 
   const valueToNorm = useCallback(
@@ -95,7 +98,7 @@ export const RotaryKnob: React.FC<RotaryKnobProps> = ({
 
   const norm = valueToNorm(value);
   const angle = MIN_ANGLE + norm * (MAX_ANGLE - MIN_ANGLE);
-  const pointerColor = POINTER_BRIGHT_COLORS[accent];
+  const pointerColor = coloredCap ? '#FFFFFF' : POINTER_BRIGHT_COLORS[accent];
   const railColor = RAIL_COLORS[accent];
 
   const displayValue = useMemo(() => {
@@ -117,7 +120,7 @@ export const RotaryKnob: React.FC<RotaryKnobProps> = ({
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDragging) return;
     const dy = dragStartRef.current.y - e.clientY;
-    const sensitivity = e.shiftKey ? 700 : 160;
+    const sensitivity = e.shiftKey ? 700 : 155;
     const nextNorm = Math.max(0, Math.min(1, dragStartRef.current.norm + dy / sensitivity));
     onChange(normToValue(nextNorm));
   };
@@ -150,13 +153,12 @@ export const RotaryKnob: React.FC<RotaryKnobProps> = ({
     return () => el.removeEventListener('wheel', onWheel);
   }, [value, valueToNorm, normToValue, onChange]);
 
-  // Generate 11 radial tick marks from -135 to +135
   const ticks = useMemo(() => {
-    const count = 11;
+    const count = size === 'xl' ? 17 : 13;
     const cx = wellSize / 2;
     const cy = wellSize / 2;
     const rInner = pxSize / 2 + 2;
-    const rOuter = pxSize / 2 + 5.5;
+    const rOuter = pxSize / 2 + 6.5;
     return Array.from({ length: count }, (_, i) => {
       const tNorm = i / (count - 1);
       const deg = MIN_ANGLE + tNorm * (MAX_ANGLE - MIN_ANGLE) - 90;
@@ -169,9 +171,9 @@ export const RotaryKnob: React.FC<RotaryKnobProps> = ({
         ? (norm >= 0.5 && tNorm >= 0.5 && tNorm <= norm + 0.02) ||
           (norm < 0.5 && tNorm <= 0.5 && tNorm >= norm - 0.02)
         : tNorm <= norm + 0.02;
-      return { x1, y1, x2, y2, isLit, isCenter: bipolar && i === 5 };
+      return { x1, y1, x2, y2, isLit, isCenter: bipolar && i === Math.floor(count / 2) };
     });
-  }, [wellSize, pxSize, norm, bipolar]);
+  }, [wellSize, pxSize, norm, bipolar, size]);
 
   const cx = wellSize / 2;
   const cy = wellSize / 2;
@@ -195,12 +197,12 @@ export const RotaryKnob: React.FC<RotaryKnobProps> = ({
     >
       {/* Live Value Readout Tooltip */}
       {(isDragging || isHovered) && (
-        <div className="pointer-events-none absolute -top-7 z-30 whitespace-nowrap rounded bg-[#0E1013]/95 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-tight text-[#F3E9D2] shadow-lg ring-1 ring-white/15">
+        <div className="pointer-events-none absolute -top-7 z-30 whitespace-nowrap rounded-md bg-[#0E1013]/95 px-2 py-0.5 font-mono text-[10px] font-bold tracking-tight text-[#F3E9D2] shadow-xl ring-1 ring-white/20">
           {displayValue}
         </div>
       )}
 
-      {/* Recessed Circular Well + SVG Knob */}
+      {/* Recessed 3D Circular Well + Fat Knurled Knob */}
       <div
         ref={containerRef}
         role="slider"
@@ -215,21 +217,26 @@ export const RotaryKnob: React.FC<RotaryKnobProps> = ({
         onPointerCancel={handlePointerUp}
         onDoubleClick={handleDoubleClick}
         style={{ width: wellSize, height: wellSize }}
-        className={`relative flex items-center justify-center rounded-full hardware-well cursor-ns-resize touch-none transition-shadow ${
-          learnMode ? 'ring-1 ring-amber-400/30 hover:ring-amber-400/80' : ''
+        className={`relative flex items-center justify-center rounded-full bg-[#121519] shadow-[inset_0_4px_9px_rgba(0,0,0,0.92),inset_0_0_0_1px_rgba(0,0,0,0.75),0_1px_0_rgba(255,255,255,0.18)] cursor-ns-resize touch-none transition-shadow ${
+          learnMode ? 'ring-2 ring-amber-300/60 hover:ring-amber-300' : ''
         }`}
       >
         <svg width={wellSize} height={wellSize} viewBox={`0 0 ${wellSize} ${wellSize}`} className="overflow-visible">
           <defs>
             {/* Fixed directional top-left studio lighting gradient */}
-            <linearGradient id={`capGrad-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#3B414A" />
-              <stop offset="50%" stopColor="#262A30" />
-              <stop offset="100%" stopColor="#16181C" />
+            <linearGradient id={`capGrad-${uid}`} x1="15%" y1="10%" x2="88%" y2="92%">
+              <stop offset="0%" stopColor={coloredCap ? '#4FA3E3' : '#434954'} />
+              <stop offset="48%" stopColor={coloredCap ? '#2675B5' : '#262B32'} />
+              <stop offset="100%" stopColor={coloredCap ? '#124673' : '#13161A'} />
+            </linearGradient>
+            {/* 3D cylindrical skirt gradient */}
+            <linearGradient id={`skirtGrad-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={coloredCap ? '#1E5E94' : '#2C3139'} />
+              <stop offset="100%" stopColor="#090B0D" />
             </linearGradient>
             {/* Fixed cast shadow from top-left studio light */}
-            <radialGradient id={`studioShadow-${uid}`} cx="58%" cy="62%" r="52%">
-              <stop offset="55%" stopColor="rgba(0,0,0,0.65)" />
+            <radialGradient id={`studioShadow-${uid}`} cx="56%" cy="62%" r="54%">
+              <stop offset="50%" stopColor="rgba(0,0,0,0.82)" />
               <stop offset="100%" stopColor="rgba(0,0,0,0)" />
             </radialGradient>
           </defs>
@@ -242,67 +249,68 @@ export const RotaryKnob: React.FC<RotaryKnobProps> = ({
               y1={t.y1}
               x2={t.x2}
               y2={t.y2}
-              stroke={t.isCenter ? '#F3E9D2' : t.isLit ? pointerColor : '#464C56'}
-              strokeWidth={t.isCenter ? 1.8 : 1.3}
+              stroke={t.isCenter ? '#FFFFFF' : t.isLit ? pointerColor : 'rgba(255,255,255,0.42)'}
+              strokeWidth={t.isCenter || size === 'xl' ? 2 : 1.4}
               strokeLinecap="round"
-              opacity={t.isLit || t.isCenter ? 0.95 : 0.65}
+              opacity={t.isLit || t.isCenter ? 0.98 : 0.7}
             />
           ))}
 
           {/* Fixed Studio Cast Shadow (does NOT rotate) */}
-          <circle cx={cx + 2.2} cy={cy + 2.8} r={capRadius + 2} fill={`url(#studioShadow-${uid})`} />
+          <circle cx={cx + 3} cy={cy + 4} r={capRadius + 3.5} fill={`url(#studioShadow-${uid})`} />
 
-          {/* Fixed Outer Knurled Skirt Base */}
+          {/* Fixed 3D Outer Skirt Base */}
           <circle
             cx={cx}
-            cy={cy}
-            r={capRadius + 1.5}
-            fill="#141619"
-            stroke="#0A0B0D"
-            strokeWidth="1.2"
+            cy={cy + 1.5}
+            r={capRadius + 2.5}
+            fill={`url(#skirtGrad-${uid})`}
+            stroke="#080A0C"
+            strokeWidth="1.5"
           />
 
-          {/* Rotating Knob Cap + Knurl Ridges + Colour-Matched Pointer */}
+          {/* Rotating Fat Knurled Knob Cap + Colour-Matched Pointer */}
           <g transform={`rotate(${angle} ${cx} ${cy})`}>
-            {/* Knurled notches around perimeter */}
+            {/* Thick ribbed knurled perimeter */}
             <circle
               cx={cx}
               cy={cy}
-              r={capRadius}
+              r={capRadius + 1}
+              fill={coloredCap ? '#185487' : '#1E2228'}
+              stroke={coloredCap ? '#63B3ED' : '#555D6A'}
+              strokeOpacity="0.65"
+              strokeWidth="2.4"
+              strokeDasharray="2.2 2.2"
+            />
+            {/* Raised beveled top face */}
+            <circle
+              cx={cx}
+              cy={cy}
+              r={capRadius * 0.84}
               fill={`url(#capGrad-${uid})`}
-              stroke="#4B525D"
-              strokeWidth="0.75"
-              strokeDasharray="2 2.2"
+              stroke={coloredCap ? 'rgba(255,255,255,0.3)' : railColor}
+              strokeOpacity={coloredCap ? 0.45 : 0.45}
+              strokeWidth="1.2"
             />
-            {/* Smooth inner bevel */}
-            <circle
-              cx={cx}
-              cy={cy}
-              r={capRadius * 0.78}
-              fill="#23272D"
-              stroke={railColor}
-              strokeOpacity="0.35"
-              strokeWidth="1"
-            />
-            {/* Colour-matched pointer indicator */}
+            {/* Bold colour-matched pointer indicator */}
             <line
               x1={cx}
-              y1={cy - capRadius * 0.25}
+              y1={cy - capRadius * 0.22}
               x2={cx}
-              y2={cy - capRadius + 1.5}
+              y2={cy - capRadius * 0.82}
               stroke={pointerColor}
-              strokeWidth="2.4"
+              strokeWidth={size === 'xl' ? 4 : 3}
               strokeLinecap="round"
             />
-            <circle cx={cx} cy={cy - capRadius + 2} r="1.1" fill="#FFFFFF" opacity="0.85" />
+            <circle cx={cx} cy={cy - capRadius * 0.78} r={size === 'xl' ? 2 : 1.4} fill="#FFFFFF" opacity="0.92" />
           </g>
 
           {/* Fixed top-left specular rim highlight (does NOT rotate) */}
           <path
-            d={`M ${cx - capRadius * 0.68} ${cy - capRadius * 0.25} A ${capRadius} ${capRadius} 0 0 1 ${cx + capRadius * 0.25} ${cy - capRadius * 0.68}`}
+            d={`M ${cx - capRadius * 0.72} ${cy - capRadius * 0.22} A ${capRadius * 0.84} ${capRadius * 0.84} 0 0 1 ${cx + capRadius * 0.25} ${cy - capRadius * 0.72}`}
             fill="none"
-            stroke="rgba(255,255,255,0.16)"
-            strokeWidth="1"
+            stroke="rgba(255,255,255,0.28)"
+            strokeWidth="1.4"
             strokeLinecap="round"
             pointerEvents="none"
           />
@@ -310,7 +318,7 @@ export const RotaryKnob: React.FC<RotaryKnobProps> = ({
       </div>
 
       {/* Hardware Label */}
-      <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#A8B0BC] group-hover:text-[#E6E8EB] transition-colors">
+      <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.09em] text-white/90 drop-shadow-sm group-hover:text-white transition-colors text-center">
         {label}
       </span>
     </div>
