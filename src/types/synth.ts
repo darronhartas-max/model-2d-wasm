@@ -171,7 +171,7 @@ export const DEFAULT_SYNTH_PARAMS: SynthParams = {
   delayTime: 0.34,
   delayFeedback: 0.32,
   delayTone: 3200,
-  delayMix: 0.15,
+  delayMix: 0.0,
   reverbDecay: 0.45,
   reverbMix: 0.18,
   masterVol: 0.78,

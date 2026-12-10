@@ -548,7 +548,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       delayTime: 0.234, // 8th note @ 128 BPM
       delayFeedback: 0.24,
       delayTone: 3600,
-      delayMix: 0.14,
+      delayMix: 0.0,
       reverbDecay: 0.42,
       reverbMix: 0.16,
       masterVol: 0.80,
