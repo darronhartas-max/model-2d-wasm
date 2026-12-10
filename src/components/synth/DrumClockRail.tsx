@@ -99,7 +99,7 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
         </div>
       </div>
 
-      {/* Center Controls: Drums + Seq + Pattern Dropdown + Master BPM */}
+      {/* Center Controls: Drums + Pattern Dropdown + Master BPM */}
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -117,27 +117,6 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
           ) : (
             <>
               <Play className="h-3 w-3 fill-current" /> Drums
-            </>
-          )}
-        </button>
-
-        {/* Sequencer Play/Stop */}
-        <button
-          type="button"
-          onClick={() => void handleToggleSeq()}
-          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
-            seqOn
-              ? 'bg-[#1B6B85] text-white shadow-[0_0_12px_rgba(56,189,248,0.5)] ring-1 ring-sky-400/50'
-              : 'bg-[#15181D] text-white ring-1 ring-white/20 hover:bg-black/60'
-          }`}
-        >
-          {seqOn ? (
-            <>
-              <Square className="h-3 w-3 fill-current" /> Seq
-            </>
-          ) : (
-            <>
-              <Play className="h-3 w-3 fill-current" /> Seq
             </>
           )}
         </button>
@@ -181,7 +160,7 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
         </div>
       </div>
 
-      {/* Right Controls: Drum Level + Expand/Collapse Step Grid */}
+      {/* Right Controls: Drum Level + Seq + Expand/Collapse Step Grid */}
       <div className="flex items-center gap-2">
         <div className="flex items-center gap-1.5 rounded-lg bg-[#15181D] px-2.5 py-1 ring-1 ring-white/15">
           <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-white/75">
@@ -202,6 +181,27 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
             className="w-16 accent-purple-400 cursor-pointer"
           />
         </div>
+
+        {/* Sequencer Play/Stop */}
+        <button
+          type="button"
+          onClick={() => void handleToggleSeq()}
+          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+            seqOn
+              ? 'bg-[#1B6B85] text-white shadow-[0_0_12px_rgba(56,189,248,0.5)] ring-1 ring-sky-400/50'
+              : 'bg-[#15181D] text-white ring-1 ring-white/20 hover:bg-black/60'
+          }`}
+        >
+          {seqOn ? (
+            <>
+              <Square className="h-3 w-3 fill-current" /> Seq
+            </>
+          ) : (
+            <>
+              <Play className="h-3 w-3 fill-current" /> Seq
+            </>
+          )}
+        </button>
 
         <button
           type="button"
