@@ -101,12 +101,12 @@ lfoSig = select3(int(lfoWave), lfoTri, lfoSq, lfoSH);
 drift1 = (os.osc(0.17) * 0.6 + os.osc(0.41) * 0.4) * 0.03;
 drift2 = (os.osc(0.23) * 0.6 + os.osc(0.37) * 0.4) * 0.035;
 
-// Portamento / Glide with Legato mode
-effGlide1 = select2(legato > 0.5, max(0.0005, glide), select2((gate1 > 0.5) & (gate1' > 0.5), 0.0002, max(0.0005, glide)));
+// Portamento / Glide with Legato mode (4ms floor avoids pitch-step clicks during release tails)
+effGlide1 = select2(legato > 0.5, max(0.004, glide), select2((gate1 > 0.5) & (gate1' > 0.5), 0.004, max(0.004, glide)));
 smoothNote1 = note1 : si.smooth(ba.tau2pole(effGlide1));
 
 targetNote2 = select2(duophonic > 0.5, note1, note2);
-effGlide2 = select2(legato > 0.5, max(0.0005, glide), select2((gate2 > 0.5) & (gate2' > 0.5), 0.0002, max(0.0005, glide)));
+effGlide2 = select2(legato > 0.5, max(0.004, glide), select2((gate2 > 0.5) & (gate2' > 0.5), 0.004, max(0.004, glide)));
 smoothNote2 = select2(duophonic > 0.5, smoothNote1, targetNote2 : si.smooth(ba.tau2pole(effGlide2)));
 
 // Pitch modulation (LFO + Mod Wheel)
