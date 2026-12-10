@@ -154,6 +154,7 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
   const [clipStyle, setClipStyle] = useState<ClipStyle>('pan');
   const [handle, setHandle] = useState(() => getSavedCreatorHandle());
   const [isRecording, setIsRecording] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
   const [recordedExt, setRecordedExt] = useState<'webm' | 'mp4'>('webm');
@@ -686,12 +687,14 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'video/webm' });
         setRecordedUrl(URL.createObjectURL(blob));
         setIsRecording(false);
+        setIsMinimized(false);
       };
 
       recorder.start(250);
       recorderRef.current = recorder;
       setElapsedSec(0);
       setIsRecording(true);
+      setIsMinimized(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'MediaRecorder not supported in this browser.');
     }
@@ -709,8 +712,45 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
   const canvasH = aspect === '9:16' ? 1280 : 720;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-[#1C2026] shadow-2xl ring-1 ring-white/15">
+    <>
+      {/* Floating non-blocking REC pill so user can tweak all dials & keys while recording */}
+      {isRecording && isMinimized && (
+        <div className="fixed bottom-4 right-4 z-50 flex items-center gap-3 rounded-2xl bg-[#16191D]/95 px-4 py-2.5 shadow-[0_12px_35px_rgba(0,0,0,0.85)] ring-2 ring-rose-500/80 backdrop-blur-md">
+          <span className="h-2.5 w-2.5 rounded-full bg-rose-500 animate-ping" />
+          <div className="flex flex-col">
+            <span className="font-mono text-xs font-extrabold uppercase tracking-wider text-white">
+              REC {elapsedSec}s
+            </span>
+            <span className="text-[10px] text-[#9AA2AE]">
+              Tweak dials &amp; play keys live!
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsMinimized(false)}
+            className="rounded-lg bg-[#252A30] px-2.5 py-1.5 text-[11px] font-bold text-[#E6E8EB] ring-1 ring-white/15 hover:bg-white/10 cursor-pointer"
+          >
+            Preview
+          </button>
+          <button
+            type="button"
+            onClick={handleStopRecording}
+            className="flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-rose-500 cursor-pointer"
+          >
+            <Square className="h-3 w-3 fill-current" /> Stop
+          </button>
+        </div>
+      )}
+
+      {/* Keep modal + canvas mounted at all times while open so captureStream never drops */}
+      <div
+        className={
+          isRecording && isMinimized
+            ? 'fixed -left-[9999px] top-0 opacity-0 pointer-events-none'
+            : 'fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm'
+        }
+      >
+        <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-[#1C2026] shadow-2xl ring-1 ring-white/15">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
           <div className="flex items-center gap-2">
@@ -826,13 +866,22 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
                   <Film className="h-4 w-4" /> Start Recording
                 </button>
               ) : (
-                <button
-                  type="button"
-                  onClick={handleStopRecording}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#111316] shadow-lg animate-pulse cursor-pointer"
-                >
-                  <Square className="h-4 w-4 fill-current" /> Stop ({elapsedSec}s)
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setIsMinimized(true)}
+                    className="rounded-xl bg-[#252A30] px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-amber-300 ring-1 ring-amber-400/40 hover:bg-white/10 cursor-pointer"
+                  >
+                    Tweak Dials
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleStopRecording}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#111316] shadow-lg animate-pulse cursor-pointer"
+                  >
+                    <Square className="h-4 w-4 fill-current" /> Stop ({elapsedSec}s)
+                  </button>
+                </>
               )}
 
               <button
@@ -887,5 +936,6 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
         </div>
       </div>
     </div>
+    </>
   );
 };
