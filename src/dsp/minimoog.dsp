@@ -152,9 +152,8 @@ modCutoff = cutoff * pow(2.0, ktOctaves + envOctaves + lfoFilterOctaves);
 clampedCutoff = max(20.0, min(19500.0, modCutoff));
 
 // 24dB/oct Non-Linear Moog Ladder Filter
-// ve.moogLadder takes normalized cutoff [0..1] (0..Nyquist) or freq? Let's use normFreq:
-// Actually in Faust vaeffects.lib: moogLadder(normFreq, Q) where normFreq = cutoff / (ma.SR / 2) or ve.moog_vcf
-normCutoff = max(0.0005, min(0.92, clampedCutoff / (ma.SR * 0.5)));
+// ve.moogLadder expects normFreq in [0..1] mapped logarithmically as cf = 2 * 10^(3*normFreq + 1) (20Hz..20kHz)
+normCutoff = max(0.0, min(1.0, log10(clampedCutoff / 20.0) / 3.0));
 qVal = 0.707 + (resonance * 24.0);
 filtered = drivenMix : ve.moogLadder(normCutoff, qVal);
 
@@ -188,8 +187,8 @@ with {
 
 // Master Output + 1176-style Peak Limiter + Makeup Gain
 masterStage(l, r) = (
-    (((l * 1.8) : co.limiter_1176_R4_mono) * (masterVol * 5.5) : ma.tanh : max(-0.96) : min(0.96)),
-    (((r * 1.8) : co.limiter_1176_R4_mono) * (masterVol * 5.5) : ma.tanh : max(-0.96) : min(0.96))
+    (((l * 1.4) : co.limiter_1176_R4_mono) * (masterVol * 3.0) : ma.tanh : max(-0.96) : min(0.96)),
+    (((r * 1.4) : co.limiter_1176_R4_mono) * (masterVol * 3.0) : ma.tanh : max(-0.96) : min(0.96))
 );
 
 process = vcaOut : tapeDelay : reverbStage : masterStage;
