@@ -30,12 +30,12 @@ lfoFilterAmt = hslider("/v:Synth/v:LFO/lfoFilterAmt", 0.0, 0.0, 1.0, 0.001) : si
 // ==========================================
 // Oscillator 1 & 2 Controls
 // ==========================================
-osc1Wave  = nentry("/v:Synth/v:Osc1/osc1Wave", 0, 0, 3, 1);
+osc1Wave  = nentry("/v:Synth/v:Osc1/osc1Wave", 0, 0, 4, 1);
 osc1Range = nentry("/v:Synth/v:Osc1/osc1Range", 0, -2, 2, 1);
 osc1Tune  = hslider("/v:Synth/v:Osc1/osc1Tune", 0.0, -7.0, 7.0, 0.01) : si.smoo;
 osc1PW    = hslider("/v:Synth/v:Osc1/osc1PW", 0.5, 0.05, 0.95, 0.005) : si.smoo;
 
-osc2Wave  = nentry("/v:Synth/v:Osc2/osc2Wave", 0, 0, 3, 1);
+osc2Wave  = nentry("/v:Synth/v:Osc2/osc2Wave", 0, 0, 4, 1);
 osc2Range = nentry("/v:Synth/v:Osc2/osc2Range", 0, -2, 2, 1);
 osc2Tune  = hslider("/v:Synth/v:Osc2/osc2Tune", 0.08, -7.0, 7.0, 0.01) : si.smoo;
 osc2PW    = hslider("/v:Synth/v:Osc2/osc2PW", 0.5, 0.05, 0.95, 0.005) : si.smoo;
@@ -118,17 +118,19 @@ freq2 = max(8.0, min(18000.0, ba.midikey2hz(midi2)));
 subFreq = max(4.0, freq1 * 0.5);
 
 // Band-limited Oscillator Generator
-// 0: PolyBLEP Saw, 1: Band-limited Pulse (PWM), 2: PolyBLEP Triangle, 3: Sine
-oscBank(f, pw, wave) = select4(int(wave), sawSig, pulseSig, triSig, sineSig)
+// 0: PolyBLEP Saw, 1: Band-limited Pulse (PWM), 2: PolyBLEP Triangle, 3: Sine, 4: Overdriven Dirty Lead
+oscBank(f, pw, wave) = select5(int(wave), sawSig, pulseSig, triSig, sineSig, dirtSig)
 with {
     sawSig   = os.polyblep_saw(f);
     // Band-limited PWM via phase-shifted saw difference (DC-corrected)
     pulseSig = os.pulsetrain(f, pw);
     triSig   = os.polyblep_triangle(f);
     sineSig  = os.osc(f);
+    // Asymmetric tanh-saturated saw + sub-octave grit for dirty analog lead
+    dirtSig  = (ma.tanh((sawSig * 3.8 + os.polyblep_square(max(8.0, f * 0.5)) * 0.45) + 0.32) - ma.tanh(0.32)) * 0.85;
 };
 
-select4(i, a, b, c, d) = select2(i >= 2, select2(i >= 1, a, b), select2(i >= 3, c, d));
+select5(i, a, b, c, d, e) = select2(i >= 4, select2(i >= 2, select2(i >= 1, a, b), select2(i >= 3, c, d)), e);
 
 o1 = oscBank(freq1, osc1PW, osc1Wave);
 o2 = oscBank(freq2, osc2PW, osc2Wave);

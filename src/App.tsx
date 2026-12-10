@@ -16,6 +16,7 @@ import {
 import { EngineStatus, synthEngine } from './audio/FaustSynthEngine';
 import { CommunityDrawer, SubmitPatchModal } from './components/community/CommunityModals';
 import {
+  DirtGlyph,
   EnvelopeGlyph,
   FilterSlopeGlyph,
   LfoGlyph,
@@ -53,6 +54,7 @@ const WAVE_OPTIONS = [
   { value: 1, label: 'PLS', icon: <PulseGlyph className="w-5 h-3.5" />, title: 'Band-limited Pulse / Square' },
   { value: 2, label: 'TRI', icon: <TriangleGlyph className="w-5 h-3.5" />, title: 'PolyBLEP Triangle' },
   { value: 3, label: 'SIN', icon: <SineGlyph className="w-5 h-3.5" />, title: 'Pure Sine' },
+  { value: 4, label: 'DRT', icon: <DirtGlyph className="w-5 h-3.5" />, title: 'Overdriven Dirty Saw' },
 ];
 
 const RANGE_OPTIONS = [

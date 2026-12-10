@@ -28,6 +28,12 @@ export const SineGlyph: React.FC<GlyphProps> = ({ className = 'w-6 h-4' }) => (
   </svg>
 );
 
+export const DirtGlyph: React.FC<GlyphProps> = ({ className = 'w-6 h-4' }) => (
+  <svg viewBox="0 0 28 18" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <path d="M2 14L6 4H10L12 9L16 4H20L22 14L26 8" />
+  </svg>
+);
+
 export const LfoGlyph: React.FC<GlyphProps> = ({ className = 'w-7 h-5' }) => (
   <svg viewBox="0 0 32 22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
     <path d="M2 11C5 3 9 3 12 11C15 19 19 19 22 11C24 6 27 6 30 11" />

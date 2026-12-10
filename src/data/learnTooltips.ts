@@ -36,7 +36,7 @@ export const LEARN_TOOLTIPS: Record<SynthParamKey | 'pitchBend' | 'modWheel' | '
   },
   osc1Wave: {
     title: 'Oscillator 1 Waveform',
-    description: 'Core timbre of Osc 1: Sawtooth is bright and brassy, Pulse/Square is hollow and woody, Triangle is soft, and Sine is pure fundamental.',
+    description: 'Core timbre of Osc 1: Sawtooth is bright and brassy, Pulse/Square is hollow, Triangle is soft, Sine is pure, and Dirt adds saturated sub-grit for aggressive leads.',
   },
   osc1Range: {
     title: 'Oscillator 1 Range',
@@ -52,7 +52,7 @@ export const LEARN_TOOLTIPS: Record<SynthParamKey | 'pitchBend' | 'modWheel' | '
   },
   osc2Wave: {
     title: 'Oscillator 2 Waveform',
-    description: 'Core timbre of Osc 2. Mixing a Sawtooth with a Square wave yields rich, complex harmonic texture.',
+    description: 'Core timbre of Osc 2. Mixing Sawtooth with Square or Overdriven Dirt yields huge, harmonically rich leads.',
   },
   osc2Range: {
     title: 'Oscillator 2 Range',
