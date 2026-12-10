@@ -1,4 +1,4 @@
-# MODEL-D WASM — Product Roadmap
+# MODEL 2D WASM — Product Roadmap (By Darron H Lee)
 
 Open-source Minimoog + TB-303 hybrid web synthesizer built with Faust WASM (`AudioWorkletNode`), React 19, and Tailwind CSS.
 

@@ -349,10 +349,10 @@ export function App() {
                 </div>
                 <div>
                   <h1 className="text-sm font-bold tracking-[0.16em] text-white uppercase">
-                    MODEL-D <span className="text-[#60A5FA]">WASM</span>
+                    MODEL 2D <span className="text-[#60A5FA]">WASM</span>
                   </h1>
                   <p className="font-mono text-[9px] uppercase tracking-widest text-[#7E8794]">
-                    Faust 24dB Ladder Monosynth
+                    By Darron H Lee
                   </p>
                 </div>
               </div>

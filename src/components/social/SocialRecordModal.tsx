@@ -607,12 +607,12 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
       const headerY = aspect === '9:16' ? 168 : 62;
       ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 28px Inter, sans-serif';
-      ctx.fillText('MODEL-D WASM', 42, headerY);
+      ctx.fillText('MODEL 2D WASM', 42, headerY);
 
       const styleMeta = CLIP_STYLES.find((c) => c.id === clipStyle)!;
       ctx.fillStyle = styleMeta.accent;
       ctx.font = '600 15px "JetBrains Mono", monospace';
-      ctx.fillText(`${bpm} BPM // ${styleMeta.name.toUpperCase()}`, 42, headerY + 28);
+      ctx.fillText(`BY DARRON H LEE  •  ${bpm} BPM // ${styleMeta.name.toUpperCase()}`, 42, headerY + 28);
 
       // Keep 9:16 footer text above y = 990 (h - 290) so TikTok/Shorts captions & buttons never overlap!
       const footerY = aspect === '9:16' ? h - 365 : h - 32;
@@ -901,7 +901,7 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
                   </span>
                   <a
                     href={recordedUrl}
-                    download={`model-d-${clipStyle}-${aspect === '9:16' ? 'short' : 'wide'}.${recordedExt}`}
+                    download={`model-2d-${clipStyle}-${aspect === '9:16' ? 'short' : 'wide'}.${recordedExt}`}
                     className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500"
                   >
                     <Download className="h-3.5 w-3.5" /> Download .{recordedExt}
