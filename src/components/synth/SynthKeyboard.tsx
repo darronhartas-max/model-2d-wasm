@@ -129,11 +129,19 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
       }
     };
 
+    const onBlur = () => {
+      pointerNotesRef.current.clear();
+      downKeys.clear();
+      synthEngine.panic();
+    };
+
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
     };
   }, [baseMidi, onPitchBendChange, onModWheelChange]);
 
@@ -303,6 +311,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
+        onLostPointerCapture={handlePointerUp}
         className="relative flex-1 h-52 sm:h-56 select-none touch-none rounded-xl bg-[#0B0D10] p-1.5 shadow-[inset_0_4px_10px_rgba(0,0,0,0.9)] ring-1 ring-white/10"
       >
         <div className="relative flex h-full w-full gap-[2px]">

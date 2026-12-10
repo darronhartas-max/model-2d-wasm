@@ -177,11 +177,12 @@ export class FaustSynthEngine {
   }
 
   public async noteOn(midi: number) {
-    await this.ensureResumed();
+    // Update heldNotes synchronously so a quick release during async WASM init cancels cleanly
     this.heldNotes = this.heldNotes.filter((n) => n !== midi);
     this.heldNotes.push(midi);
-    this.updateVoiceAllocation();
     this.emitActiveNotes();
+    await this.ensureResumed();
+    this.updateVoiceAllocation();
   }
 
   public noteOff(midi: number) {
