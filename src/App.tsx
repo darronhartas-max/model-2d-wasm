@@ -1423,6 +1423,7 @@ export function App() {
         }
         bpm={bpm}
         activeNotes={activeNotes}
+        activeParams={params}
         onCopyShareLink={handleCopyShareLink}
       />
 

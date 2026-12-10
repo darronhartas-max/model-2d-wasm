@@ -3,63 +3,53 @@ import { Download, Film, Link2, Share2, Square, Video, X } from 'lucide-react';
 import { synthEngine } from '../../audio/FaustSynthEngine';
 import { drumMachine } from '../../audio/DrumMachineEngine';
 import { getSavedCreatorHandle, saveCreatorHandle } from '../../services/PatchRepository';
+import { SynthParams } from '../../types/synth';
 
 export type VideoAspect = '9:16' | '16:9';
-export type VideoLook = 'walnut' | 'cyber' | 'rave' | 'minimal';
+export type ClipStyle = 'pan' | 'cuts' | 'hero-dial' | 'waterfall';
 
-interface LookTheme {
-  id: VideoLook;
+interface ClipStyleMeta {
+  id: ClipStyle;
   name: string;
-  bgTop: string;
-  bgBottom: string;
+  subtitle: string;
   accent: string;
-  accent2: string;
-  scopeColor: string;
-  textColor: string;
 }
 
-const LOOK_THEMES: Record<VideoLook, LookTheme> = {
-  walnut: {
-    id: 'walnut',
-    name: 'Studio Walnut',
-    bgTop: '#2D2118',
-    bgBottom: '#111316',
+const CLIP_STYLES: ClipStyleMeta[] = [
+  {
+    id: 'pan',
+    name: 'Pan & Groove',
+    subtitle: 'Slow rack pan + scope & keys',
     accent: '#CF8A1E',
-    accent2: '#64B5F6',
-    scopeColor: '#FFD166',
-    textColor: '#F3E9D2',
   },
-  cyber: {
-    id: 'cyber',
-    name: 'Neon Cyber',
-    bgTop: '#10142B',
-    bgBottom: '#070812',
-    accent: '#38BDF8',
-    accent2: '#F43F5E',
-    scopeColor: '#38BDF8',
-    textColor: '#E0F2FE',
-  },
-  rave: {
-    id: 'rave',
-    name: 'Blood Rave 303',
-    bgTop: '#2E0A14',
-    bgBottom: '#09090B',
+  {
+    id: 'cuts',
+    name: 'Beat-Sync Quick Cuts',
+    subtitle: 'Beat-locked macro zoom cuts',
     accent: '#F43F5E',
-    accent2: '#FB923C',
-    scopeColor: '#FB7185',
-    textColor: '#FFE4E6',
   },
-  minimal: {
-    id: 'minimal',
-    name: 'Minimal Editorial',
-    bgTop: '#22262B',
-    bgBottom: '#121417',
-    accent: '#E6E8EB',
-    accent2: '#64B5F6',
-    scopeColor: '#FFFFFF',
-    textColor: '#FFFFFF',
+  {
+    id: 'hero-dial',
+    name: '3D Hero Dial',
+    subtitle: 'Macro 3D Cutoff dial + LED ring',
+    accent: '#38BDF8',
   },
-};
+  {
+    id: 'waterfall',
+    name: 'Scope & Waterfall',
+    subtitle: 'CRT Scope + rising note trails',
+    accent: '#84CC16',
+  },
+];
+
+interface NoteParticle {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  color: string;
+  alpha: number;
+}
 
 interface SocialRecordModalProps {
   isOpen: boolean;
@@ -68,7 +58,86 @@ interface SocialRecordModalProps {
   s2PresetName: string;
   bpm: number;
   activeNotes: number[];
+  activeParams: SynthParams;
   onCopyShareLink: () => void;
+}
+
+function drawKeyboard(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  activeNotes: number[],
+  whiteLitColor: string,
+  blackLitColor: string
+) {
+  const whiteCount = 18;
+  const kw = width / whiteCount;
+  const isBlack = [false, true, false, true, false, false, true, false, true, false, true, false];
+  const baseMidi = 48;
+
+  let wIdx = 0;
+  for (let i = 0; i < 30; i++) {
+    const midi = baseMidi + i;
+    if (!isBlack[midi % 12]) {
+      const active = activeNotes.includes(midi);
+      ctx.fillStyle = active ? whiteLitColor : '#EDE8DC';
+      ctx.beginPath();
+      ctx.roundRect(x + wIdx * kw, y, kw - 2, height, [0, 0, 5, 5]);
+      ctx.fill();
+      wIdx++;
+    }
+  }
+  wIdx = 0;
+  for (let i = 0; i < 30; i++) {
+    const midi = baseMidi + i;
+    if (!isBlack[midi % 12]) {
+      wIdx++;
+    } else {
+      const active = activeNotes.includes(midi);
+      ctx.fillStyle = active ? blackLitColor : '#15181D';
+      ctx.beginPath();
+      ctx.roundRect(x + wIdx * kw - kw * 0.32, y, kw * 0.64, height * 0.62, [0, 0, 4, 4]);
+      ctx.fill();
+    }
+  }
+}
+
+function drawOscilloscope(
+  ctx: CanvasRenderingContext2D,
+  buffer: Float32Array,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  strokeColor: string,
+  lineWidth = 4
+) {
+  let triggerIdx = 0;
+  for (let i = 1; i < buffer.length / 2; i++) {
+    if (buffer[i - 1] < 0 && buffer[i] >= 0) {
+      triggerIdx = i;
+      break;
+    }
+  }
+
+  ctx.save();
+  ctx.strokeStyle = strokeColor;
+  ctx.lineWidth = lineWidth;
+  ctx.shadowColor = strokeColor;
+  ctx.shadowBlur = 16;
+  ctx.beginPath();
+  const slice = 512;
+  for (let i = 0; i < slice; i++) {
+    const s = buffer[triggerIdx + i] ?? 0;
+    const px = x + (i / (slice - 1)) * w;
+    const py = y + h / 2 - s * (h * 0.42);
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.restore();
 }
 
 export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
@@ -78,10 +147,11 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
   s2PresetName,
   bpm,
   activeNotes,
+  activeParams,
   onCopyShareLink,
 }) => {
   const [aspect, setAspect] = useState<VideoAspect>('9:16');
-  const [look, setLook] = useState<VideoLook>('walnut');
+  const [clipStyle, setClipStyle] = useState<ClipStyle>('pan');
   const [handle, setHandle] = useState(() => getSavedCreatorHandle());
   const [isRecording, setIsRecording] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -93,27 +163,35 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const activeNotesRef = useRef<number[]>(activeNotes);
+  const activeParamsRef = useRef<SynthParams>(activeParams);
   const beatStepRef = useRef(0);
+  const lastBeatTimeRef = useRef(performance.now());
+  const particlesRef = useRef<NoteParticle[]>([]);
 
   useEffect(() => {
     activeNotesRef.current = activeNotes;
   }, [activeNotes]);
 
   useEffect(() => {
+    activeParamsRef.current = activeParams;
+  }, [activeParams]);
+
+  useEffect(() => {
     const unsub = drumMachine.onStep((step) => {
+      if (step % 4 === 0 && step !== beatStepRef.current) {
+        lastBeatTimeRef.current = performance.now();
+      }
       beatStepRef.current = step;
     });
     return unsub;
   }, []);
 
-  // Cleanup recorded object URL
   useEffect(() => {
     return () => {
       if (recordedUrl) URL.revokeObjectURL(recordedUrl);
     };
   }, [recordedUrl]);
 
-  // Timer while recording
   useEffect(() => {
     if (!isRecording) return;
     const start = Date.now();
@@ -123,12 +201,12 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
     return () => window.clearInterval(id);
   }, [isRecording]);
 
-  // Live 30fps animated Canvas renderer (also previews the selected Look & Aspect!)
   useEffect(() => {
     if (!isOpen) return;
     let rafId = 0;
     const buffer = new Float32Array(2048);
     const startTime = performance.now();
+    const isBlack = [false, true, false, true, false, false, true, false, true, false, true, false];
 
     const draw = () => {
       const canvas = canvasRef.current;
@@ -144,115 +222,9 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
 
       const w = canvas.width;
       const h = canvas.height;
-      const theme = LOOK_THEMES[look];
       const elapsed = (performance.now() - startTime) / 1000;
-      const isDownbeat = beatStepRef.current % 4 === 0 && drumMachine.getIsRunning();
-
-      // Background gradient
-      const bg = ctx.createLinearGradient(0, 0, 0, h);
-      bg.addColorStop(0, theme.bgTop);
-      bg.addColorStop(1, theme.bgBottom);
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, w, h);
-
-      // Subtle beat pulse glow for Rave / Cyber looks
-      if (isDownbeat && (look === 'rave' || look === 'cyber')) {
-        ctx.fillStyle = `${theme.accent}18`;
-        ctx.fillRect(0, 0, w, h);
-      }
-
-      // Cyber grid
-      if (look === 'cyber') {
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
-        ctx.lineWidth = 1;
-        for (let gx = 0; gx < w; gx += 48) {
-          ctx.beginPath();
-          ctx.moveTo(gx, 0);
-          ctx.lineTo(gx, h);
-          ctx.stroke();
-        }
-        for (let gy = 0; gy < h; gy += 48) {
-          ctx.beginPath();
-          ctx.moveTo(0, gy);
-          ctx.lineTo(w, gy);
-          ctx.stroke();
-        }
-      }
-
-      // Header branding
-      ctx.fillStyle = theme.textColor;
-      ctx.font = 'bold 28px Inter, sans-serif';
-      ctx.fillText('MODEL-D WASM', 42, 68);
-
-      ctx.fillStyle = theme.accent;
-      ctx.font = '600 16px "JetBrains Mono", monospace';
-      ctx.fillText(`${bpm} BPM // DUAL-SYNTH STUDIO`, 42, 98);
-
-      // Slow horizontal pan across the 6 colour-coded synth rails (especially dramatic on 9:16 Shorts!)
-      const synthWidth = 1120;
-      const panTravel = Math.max(0, synthWidth - (w - 84));
-      const panNorm = 0.5 - 0.5 * Math.cos(elapsed * 0.45);
-      const panX = aspect === '9:16' ? 42 - panNorm * panTravel : (w - synthWidth) / 2;
-      const railY = aspect === '9:16' ? 160 : 140;
-      const railH = aspect === '9:16' ? 230 : 165;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(36, railY - 12, w - 72, railH + 24, 20);
-      ctx.clip();
-
-      const rails = [
-        { name: 'LFO / GLIDE', color: '#21679E', knobs: 4 },
-        { name: 'OSCILLATORS', color: '#1B6B85', knobs: 4 },
-        { name: 'MIXER', color: '#5D872C', knobs: 3 },
-        { name: '303 / MOOG FILTER', color: '#A82E5B', knobs: 4 },
-        { name: 'ENVELOPES', color: '#CF8A1E', knobs: 4 },
-        { name: 'FX & MASTER', color: '#21679E', knobs: 4 },
-      ];
-
-      let curX = panX;
-      rails.forEach((r) => {
-        const rw = 176;
-        ctx.fillStyle = r.color;
-        ctx.beginPath();
-        ctx.roundRect(curX, railY, rw, railH, 14);
-        ctx.fill();
-
-        ctx.fillStyle = 'rgba(255,255,255,0.92)';
-        ctx.font = 'bold 12px Inter, sans-serif';
-        ctx.fillText(r.name, curX + 14, railY + 26);
-
-        // Draw tactile knobs inside each rail
-        for (let k = 0; k < r.knobs; k++) {
-          const kx = curX + 44 + (k % 2) * 86;
-          const ky = railY + 74 + Math.floor(k / 2) * 74;
-          ctx.fillStyle = '#14171A';
-          ctx.beginPath();
-          ctx.arc(kx, ky, 22, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.strokeStyle = theme.accent;
-          ctx.lineWidth = 3;
-          const ang = -2.2 + Math.sin(elapsed * 0.9 + k) * 0.45;
-          ctx.beginPath();
-          ctx.moveTo(kx, ky);
-          ctx.lineTo(kx + Math.cos(ang) * 18, ky + Math.sin(ang) * 18);
-          ctx.stroke();
-        }
-        curX += rw + 12;
-      });
-      ctx.restore();
-
-      // Live Oscilloscope Window
-      const scopeY = aspect === '9:16' ? 450 : 345;
-      const scopeH = aspect === '9:16' ? 320 : 185;
-      ctx.fillStyle = '#0A0C10';
-      ctx.beginPath();
-      ctx.roundRect(42, scopeY, w - 84, scopeH, 16);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      const params = activeParamsRef.current;
+      const notes = activeNotesRef.current;
 
       const analyser = synthEngine.getAnalyser();
       if (analyser) {
@@ -261,79 +233,397 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
         buffer.fill(0);
       }
 
-      let triggerIdx = 0;
-      for (let i = 1; i < buffer.length / 2; i++) {
-        if (buffer[i - 1] < 0 && buffer[i] >= 0) {
-          triggerIdx = i;
-          break;
-        }
+      // Compute beat phase even when drums are off (fallback to BPM timer)
+      const beatSec = 60 / bpm;
+      const beatIndex = drumMachine.getIsRunning()
+        ? Math.floor(beatStepRef.current / 4)
+        : Math.floor(elapsed / beatSec);
+      const beatFrac = drumMachine.getIsRunning()
+        ? (performance.now() - lastBeatTimeRef.current) / (beatSec * 1000)
+        : (elapsed % beatSec) / beatSec;
+      const zoomPunch = 1 + Math.max(0, 1 - beatFrac * 3.5) * 0.045;
+
+      // Clear & draw background
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      if (clipStyle === 'cuts') {
+        bg.addColorStop(0, '#270B16');
+        bg.addColorStop(1, '#08090C');
+      } else if (clipStyle === 'hero-dial') {
+        bg.addColorStop(0, '#102033');
+        bg.addColorStop(1, '#090B0E');
+      } else if (clipStyle === 'waterfall') {
+        bg.addColorStop(0, '#0D1922');
+        bg.addColorStop(1, '#06080B');
+      } else {
+        bg.addColorStop(0, '#2B2017');
+        bg.addColorStop(1, '#101216');
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // ========================================================
+      // CLIP STYLE 1: PAN & GROOVE
+      // ========================================================
+      if (clipStyle === 'pan') {
+        const synthWidth = 1120;
+        const panTravel = Math.max(0, synthWidth - (w - 84));
+        const panNorm = 0.5 - 0.5 * Math.cos(elapsed * 0.45);
+        const panX = aspect === '9:16' ? 42 - panNorm * panTravel : (w - synthWidth) / 2;
+        const railY = aspect === '9:16' ? 165 : 135;
+        const railH = aspect === '9:16' ? 235 : 170;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(36, railY - 12, w - 72, railH + 24, 20);
+        ctx.clip();
+
+        const rails = [
+          { name: 'LFO / GLIDE', color: '#21679E', knobs: 4 },
+          { name: 'OSCILLATORS', color: '#1B6B85', knobs: 4 },
+          { name: 'MIXER', color: '#5D872C', knobs: 3 },
+          { name: '303 / MOOG FILTER', color: '#A82E5B', knobs: 4 },
+          { name: 'ENVELOPES', color: '#CF8A1E', knobs: 4 },
+          { name: 'FX & MASTER', color: '#21679E', knobs: 4 },
+        ];
+
+        let curX = panX;
+        rails.forEach((r) => {
+          const rw = 176;
+          ctx.fillStyle = r.color;
+          ctx.beginPath();
+          ctx.roundRect(curX, railY, rw, railH, 14);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(255,255,255,0.92)';
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.fillText(r.name, curX + 14, railY + 26);
+
+          for (let k = 0; k < r.knobs; k++) {
+            const kx = curX + 44 + (k % 2) * 86;
+            const ky = railY + 74 + Math.floor(k / 2) * 74;
+            ctx.fillStyle = '#14171A';
+            ctx.beginPath();
+            ctx.arc(kx, ky, 22, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#FFD166';
+            ctx.lineWidth = 3;
+            const ang = -2.2 + Math.sin(elapsed * 0.9 + k) * 0.45;
+            ctx.beginPath();
+            ctx.moveTo(kx, ky);
+            ctx.lineTo(kx + Math.cos(ang) * 18, ky + Math.sin(ang) * 18);
+            ctx.stroke();
+          }
+          curX += rw + 12;
+        });
+        ctx.restore();
+
+        const scopeY = aspect === '9:16' ? 450 : 340;
+        const scopeH = aspect === '9:16' ? 310 : 185;
+        ctx.fillStyle = '#0A0C10';
+        ctx.beginPath();
+        ctx.roundRect(42, scopeY, w - 84, scopeH, 16);
+        ctx.fill();
+        drawOscilloscope(ctx, buffer, 54, scopeY, w - 108, scopeH, '#FFD166', 4);
+
+        const kbY = aspect === '9:16' ? 805 : 545;
+        const kbH = aspect === '9:16' ? 185 : 105;
+        drawKeyboard(ctx, 42, kbY, w - 84, kbH, notes, '#CF8A1E', '#38BDF8');
       }
 
-      ctx.save();
-      ctx.strokeStyle = theme.scopeColor;
-      ctx.lineWidth = 4;
-      ctx.shadowColor = theme.scopeColor;
-      ctx.shadowBlur = 14;
-      ctx.beginPath();
-      const slice = 512;
-      for (let i = 0; i < slice; i++) {
-        const s = buffer[triggerIdx + i] ?? 0;
-        const px = 54 + (i / (slice - 1)) * (w - 108);
-        const py = scopeY + scopeH / 2 - s * (scopeH * 0.42);
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
-      ctx.restore();
+      // ========================================================
+      // CLIP STYLE 2: BEAT-SYNC QUICK CUTS
+      // ========================================================
+      else if (clipStyle === 'cuts') {
+        const shot = beatIndex % 4; // 0: Filter Curve, 1: Oscillators Macro, 2: Keys Macro, 3: Full Scope
+        ctx.save();
+        ctx.translate(w / 2, h / 2);
+        ctx.scale(zoomPunch, zoomPunch);
+        ctx.translate(-w / 2, -h / 2);
 
-      // Live Animated Keyboard Strip
-      const kbY = aspect === '9:16' ? 810 : 550;
-      const kbH = aspect === '9:16' ? 190 : 105;
-      const whiteCount = 18;
-      const kw = (w - 84) / whiteCount;
-      const isBlack = [false, true, false, true, false, false, true, false, true, false, true, false];
-      const baseMidi = 48;
+        const cardX = 48;
+        const cardY = aspect === '9:16' ? 220 : 150;
+        const cardW = w - 96;
+        const cardH = aspect === '9:16' ? 680 : 420;
 
-      let wIdx = 0;
-      for (let i = 0; i < 30; i++) {
-        const midi = baseMidi + i;
-        if (!isBlack[midi % 12]) {
-          const active = activeNotesRef.current.includes(midi);
-          ctx.fillStyle = active ? theme.accent : '#EDE8DC';
-          ctx.fillRect(42 + wIdx * kw, kbY, kw - 2, kbH);
-          wIdx++;
-        }
-      }
-      wIdx = 0;
-      for (let i = 0; i < 30; i++) {
-        const midi = baseMidi + i;
-        if (!isBlack[midi % 12]) {
-          wIdx++;
+        ctx.fillStyle = '#12151A';
+        ctx.beginPath();
+        ctx.roundRect(cardX, cardY, cardW, cardH, 24);
+        ctx.fill();
+        ctx.strokeStyle = '#F43F5E';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        if (shot === 0) {
+          // Shot A: Macro Filter Curve + Resonance Peak
+          ctx.fillStyle = '#F43F5E';
+          ctx.font = 'bold 22px "JetBrains Mono", monospace';
+          ctx.fillText(
+            params.filterMode > 0.5 ? 'SHOT 01 // 303 DIODE FILTER' : 'SHOT 01 // 24dB LADDER',
+            cardX + 28,
+            cardY + 46
+          );
+          ctx.save();
+          ctx.strokeStyle = '#FB7185';
+          ctx.lineWidth = 6;
+          ctx.shadowColor = '#F43F5E';
+          ctx.shadowBlur = 18;
+          ctx.beginPath();
+          const q = 0.707 + params.resonance * 12;
+          for (let px = 0; px < cardW - 60; px++) {
+            const f = 20 * Math.pow(1000, px / (cardW - 60));
+            const ratio = f / Math.max(20, params.cutoff);
+            const mag4 = 1 / Math.sqrt(Math.pow(1 - ratio * ratio, 2) + Math.pow(ratio / q, 2));
+            const slope = 1 / Math.sqrt(1 + Math.pow(ratio, 8));
+            const db = 20 * Math.log10(Math.max(0.01, Math.min(3.5, mag4 * 0.65 + slope * 0.35)));
+            const py = cardY + cardH * 0.62 - (db / 42) * (cardH * 0.5);
+            if (px === 0) ctx.moveTo(cardX + 30 + px, py);
+            else ctx.lineTo(cardX + 30 + px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        } else if (shot === 1) {
+          // Shot B: Macro Oscillators Rail
+          ctx.fillStyle = '#1B6B85';
+          ctx.beginPath();
+          ctx.roundRect(cardX + 24, cardY + 24, cardW - 48, cardH - 48, 18);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 22px "JetBrains Mono", monospace';
+          ctx.fillText('SHOT 02 // DUAL OSCILLATORS', cardX + 46, cardY + 68);
+          for (let i = 0; i < 4; i++) {
+            const kx = cardX + cardW * (i % 2 === 0 ? 0.32 : 0.68);
+            const ky = cardY + cardH * (i < 2 ? 0.42 : 0.74);
+            ctx.fillStyle = '#14171A';
+            ctx.beginPath();
+            ctx.arc(kx, ky, 58, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#5CE1E6';
+            ctx.lineWidth = 5;
+            const ang = -2.1 + Math.sin(elapsed * 2 + i) * 0.8;
+            ctx.beginPath();
+            ctx.moveTo(kx, ky);
+            ctx.lineTo(kx + Math.cos(ang) * 48, ky + Math.sin(ang) * 48);
+            ctx.stroke();
+          }
+        } else if (shot === 2) {
+          // Shot C: Macro Keyboard Close-up
+          ctx.fillStyle = '#F43F5E';
+          ctx.font = 'bold 22px "JetBrains Mono", monospace';
+          ctx.fillText('SHOT 03 // LIVE PERFORMANCE', cardX + 28, cardY + 46);
+          drawKeyboard(
+            ctx,
+            cardX + 24,
+            cardY + 90,
+            cardW - 48,
+            cardH - 130,
+            notes,
+            '#F43F5E',
+            '#FFD166'
+          );
         } else {
-          const active = activeNotesRef.current.includes(midi);
-          ctx.fillStyle = active ? theme.accent2 : '#181B20';
-          ctx.fillRect(42 + wIdx * kw - kw * 0.32, kbY, kw * 0.64, kbH * 0.62);
+          // Shot D: Full-Card Oscilloscope
+          ctx.fillStyle = '#FB7185';
+          ctx.font = 'bold 22px "JetBrains Mono", monospace';
+          ctx.fillText('SHOT 04 // RAW OUTPUT SCOPE', cardX + 28, cardY + 46);
+          drawOscilloscope(
+            ctx,
+            buffer,
+            cardX + 24,
+            cardY + 70,
+            cardW - 48,
+            cardH - 100,
+            '#FB7185',
+            6
+          );
+        }
+        ctx.restore();
+      }
+
+      // ========================================================
+      // CLIP STYLE 3: 3D HERO DIAL (Live Rotating Cutoff + LED Ring)
+      // ========================================================
+      else if (clipStyle === 'hero-dial') {
+        const cx = w / 2;
+        const cy = aspect === '9:16' ? h * 0.43 : h * 0.46;
+        const dialR = aspect === '9:16' ? 165 : 135;
+
+        // Live cutoff normalized (20..20000 log)
+        const cutoffNorm = Math.log(Math.max(20, params.cutoff) / 20) / Math.log(1000);
+        const dialAngle = -Math.PI * 0.75 + cutoffNorm * (Math.PI * 1.5);
+
+        // Outer reactive waveform circle
+        ctx.save();
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 3.5;
+        ctx.shadowColor = '#38BDF8';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        const ringSteps = 120;
+        for (let i = 0; i <= ringSteps; i++) {
+          const a = (i / ringSteps) * Math.PI * 2;
+          const sample = buffer[(i * 4) % 512] ?? 0;
+          const r = dialR + 58 + sample * 42;
+          const px = cx + Math.cos(a) * r;
+          const py = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+
+        // Radial LED tick marks around dial
+        for (let i = 0; i < 25; i++) {
+          const tNorm = i / 24;
+          const a = -Math.PI * 0.75 + tNorm * (Math.PI * 1.5) - Math.PI / 2;
+          const lit = tNorm <= cutoffNorm + 0.02;
+          ctx.strokeStyle = lit ? '#64B5F6' : 'rgba(255,255,255,0.22)';
+          ctx.lineWidth = lit ? 4 : 2.5;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * (dialR + 14), cy + Math.sin(a) * (dialR + 14));
+          ctx.lineTo(cx + Math.cos(a) * (dialR + 28), cy + Math.sin(a) * (dialR + 28));
+          ctx.stroke();
+        }
+
+        // Fixed 3D cast shadow on desk/chassis
+        ctx.fillStyle = 'rgba(0,0,0,0.68)';
+        ctx.beginPath();
+        ctx.arc(cx + 12, cy + 16, dialR + 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Knurled outer skirt
+        ctx.fillStyle = '#14171C';
+        ctx.beginPath();
+        ctx.arc(cx, cy, dialR + 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3D studio-lit blue dial cap
+        const capGrad = ctx.createLinearGradient(cx - dialR, cy - dialR, cx + dialR, cy + dialR);
+        capGrad.addColorStop(0, '#5BB5F5');
+        capGrad.addColorStop(0.5, '#21679E');
+        capGrad.addColorStop(1, '#0F385C');
+        ctx.fillStyle = capGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, dialR * 0.86, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rotating white pointer
+        const ptrA = dialAngle - Math.PI / 2;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ptrA) * (dialR * 0.25), cy + Math.sin(ptrA) * (dialR * 0.25));
+        ctx.lineTo(cx + Math.cos(ptrA) * (dialR * 0.78), cy + Math.sin(ptrA) * (dialR * 0.78));
+        ctx.stroke();
+
+        // Live Cutoff & Fuzz Drive readout below dial
+        ctx.fillStyle = '#E0F2FE';
+        ctx.font = 'bold 26px "JetBrains Mono", monospace';
+        const cutLabel =
+          params.cutoff >= 1000
+            ? `${(params.cutoff / 1000).toFixed(2)} kHz`
+            : `${Math.round(params.cutoff)} Hz`;
+        ctx.fillText(`CUTOFF: ${cutLabel}  •  RES: ${Math.round(params.resonance * 100)}%`, 48, cy + dialR + 115);
+
+        if (aspect === '9:16') {
+          drawKeyboard(ctx, 48, h - 340, w - 96, 130, notes, '#38BDF8', '#FFD166');
         }
       }
 
-      // Preset Badges & Creator Watermark Footer
-      const footerY = aspect === '9:16' ? 1070 : 685;
-      ctx.fillStyle = theme.textColor;
-      ctx.font = 'bold 20px "JetBrains Mono", monospace';
+      // ========================================================
+      // CLIP STYLE 4: SCOPE & KEY WATERFALL
+      // ========================================================
+      else if (clipStyle === 'waterfall') {
+        const scopeY = aspect === '9:16' ? 145 : 120;
+        const scopeH = aspect === '9:16' ? 280 : 190;
+        ctx.fillStyle = '#070A0E';
+        ctx.beginPath();
+        ctx.roundRect(42, scopeY, w - 84, scopeH, 16);
+        ctx.fill();
+        drawOscilloscope(ctx, buffer, 54, scopeY, w - 108, scopeH, '#84CC16', 4.5);
+
+        const kbY = aspect === '9:16' ? h - 360 : h - 180;
+        const kbH = aspect === '9:16' ? 165 : 105;
+        const wfTop = scopeY + scopeH + 12;
+        const wfH = kbY - wfTop - 8;
+
+        // Spawn rising neon note trails for active notes
+        const kw = (w - 84) / 18;
+        notes.forEach((midi) => {
+          const offset = midi - 48;
+          if (offset >= 0 && offset < 30) {
+            let whitesBefore = 0;
+            for (let m = 48; m < midi; m++) {
+              if (!isBlack[m % 12]) whitesBefore++;
+            }
+            const isBlk = isBlack[midi % 12];
+            const px = isBlk
+              ? 42 + whitesBefore * kw - kw * 0.3
+              : 42 + whitesBefore * kw + 2;
+            const pw = isBlk ? kw * 0.6 : kw - 4;
+            particlesRef.current.push({
+              x: px,
+              y: kbY - 8,
+              w: pw,
+              h: 12,
+              color: isBlk ? '#38BDF8' : '#84CC16',
+              alpha: 0.9,
+            });
+          }
+        });
+
+        // Update & draw rising note trails
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(42, wfTop, w - 84, wfH);
+        ctx.clip();
+        particlesRef.current = particlesRef.current.filter((p) => p.y > wfTop - 20 && p.alpha > 0.04);
+        particlesRef.current.forEach((p) => {
+          p.y -= 5.5;
+          p.alpha *= 0.97;
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.alpha;
+          ctx.beginPath();
+          ctx.roundRect(p.x, p.y, p.w, p.h, 4);
+          ctx.fill();
+        });
+        ctx.restore();
+        ctx.globalAlpha = 1;
+
+        drawKeyboard(ctx, 42, kbY, w - 84, kbH, notes, '#84CC16', '#38BDF8');
+      }
+
+      // Common Header Branding & Footer Watermark
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 28px Inter, sans-serif';
+      ctx.fillText('MODEL-D WASM', 42, 62);
+
+      const styleMeta = CLIP_STYLES.find((c) => c.id === clipStyle)!;
+      ctx.fillStyle = styleMeta.accent;
+      ctx.font = '600 15px "JetBrains Mono", monospace';
+      ctx.fillText(`${bpm} BPM // ${styleMeta.name.toUpperCase()}`, 42, 90);
+
+      const footerY = aspect === '9:16' ? h - 125 : h - 32;
+      ctx.fillStyle = '#F3E9D2';
+      ctx.font = 'bold 19px "JetBrains Mono", monospace';
       ctx.fillText(`S1: ${s1PresetName}`, 42, footerY);
       if (aspect === '9:16') {
-        ctx.fillStyle = theme.accent2;
-        ctx.fillText(`S2: ${s2PresetName}`, 42, footerY + 36);
+        ctx.fillStyle = '#60A5FA';
+        ctx.fillText(`S2: ${s2PresetName}`, 42, footerY + 32);
         ctx.fillStyle = 'rgba(255,255,255,0.65)';
-        ctx.font = '600 18px Inter, sans-serif';
+        ctx.font = '600 17px Inter, sans-serif';
         ctx.fillText(
-          handle.trim() ? `Patch by ${handle.trim()}  •  Play in browser` : 'Play this exact synth in your browser',
+          handle.trim()
+            ? `Patch by ${handle.trim()}  •  Play in browser`
+            : 'Play this exact synth in your browser',
           42,
-          h - 60
+          h - 46
         );
       } else {
-        ctx.fillStyle = theme.accent2;
-        ctx.fillText(`S2: ${s2PresetName}`, 440, footerY);
+        ctx.fillStyle = '#60A5FA';
+        ctx.fillText(`S2: ${s2PresetName}`, 460, footerY);
       }
 
       rafId = requestAnimationFrame(draw);
@@ -341,7 +631,7 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
 
     rafId = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(rafId);
-  }, [isOpen, aspect, look, s1PresetName, s2PresetName, bpm, handle]);
+  }, [isOpen, aspect, clipStyle, s1PresetName, s2PresetName, bpm, handle]);
 
   const handleStartRecording = async () => {
     setError(null);
@@ -469,31 +759,31 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
 
             <div>
               <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-[#9AA2AE]">
-                Video Look / Theme
+                Clip Style (Camera &amp; Motion)
               </label>
               <div className="grid grid-cols-2 gap-2">
-                {(Object.keys(LOOK_THEMES) as VideoLook[]).map((key) => {
-                  const t = LOOK_THEMES[key];
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      disabled={isRecording}
-                      onClick={() => setLook(key)}
-                      className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
-                        look === key
-                          ? 'bg-[#282D35] text-white ring-2 ring-amber-400'
-                          : 'bg-[#14171A] text-[#9AA2AE] ring-1 ring-white/10 hover:text-white'
-                      }`}
-                    >
+                {CLIP_STYLES.map((style) => (
+                  <button
+                    key={style.id}
+                    type="button"
+                    disabled={isRecording}
+                    onClick={() => setClipStyle(style.id)}
+                    className={`flex flex-col items-start rounded-lg px-3 py-2 text-left transition-all cursor-pointer ${
+                      clipStyle === style.id
+                        ? 'bg-[#282D35] text-white ring-2 ring-amber-400'
+                        : 'bg-[#14171A] text-[#9AA2AE] ring-1 ring-white/10 hover:text-white'
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 text-xs font-bold">
                       <span
-                        className="h-3 w-3 rounded-full"
-                        style={{ backgroundColor: t.accent }}
+                        className="h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: style.accent }}
                       />
-                      {t.name}
-                    </button>
-                  );
-                })}
+                      {style.name}
+                    </div>
+                    <span className="mt-0.5 text-[10px] text-[#7E8794]">{style.subtitle}</span>
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -553,7 +843,7 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
                   </span>
                   <a
                     href={recordedUrl}
-                    download={`model-d-${aspect === '9:16' ? 'short' : 'wide'}.${recordedExt}`}
+                    download={`model-d-${clipStyle}-${aspect === '9:16' ? 'short' : 'wide'}.${recordedExt}`}
                     className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500"
                   >
                     <Download className="h-3.5 w-3.5" /> Download .{recordedExt}
