@@ -97,7 +97,7 @@ class DrumMachineEngine {
     this.volume = Math.max(0, Math.min(1, vol));
     const ctx = synthEngine.getAudioContext();
     if (this.masterGain && ctx) {
-      this.masterGain.gain.setTargetAtTime(this.volume * 1.45, ctx.currentTime, 0.015);
+      this.masterGain.gain.setTargetAtTime(this.volume * 2.2, ctx.currentTime, 0.015);
     }
   }
 
@@ -111,22 +111,23 @@ class DrumMachineEngine {
 
     if (!this.masterGain) {
       this.masterGain = ctx.createGain();
-      this.masterGain.gain.value = this.volume * 1.45;
+      this.masterGain.gain.value = this.volume * 2.2;
 
-      // Club bus limiter so punchy drums never clip the browser output
-      const limiter = ctx.createDynamicsCompressor();
-      limiter.threshold.value = -4;
-      limiter.knee.value = 3;
-      limiter.ratio.value = 12;
-      limiter.attack.value = 0.002;
-      limiter.release.value = 0.08;
+      // Warm analog bus soft-clipper (prevents digital clipping without compressor ducking)
+      const busClipper = ctx.createWaveShaper();
+      const curve = new Float32Array(512);
+      for (let i = 0; i < 512; i++) {
+        const x = (i * 2) / 512 - 1;
+        curve[i] = Math.tanh(x * 1.45) * 0.92;
+      }
+      busClipper.curve = curve;
 
-      this.masterGain.connect(limiter);
+      this.masterGain.connect(busClipper);
       const analyser = synthEngine.getAnalyser();
       if (analyser) {
-        limiter.connect(analyser);
+        busClipper.connect(analyser);
       } else {
-        limiter.connect(ctx.destination);
+        busClipper.connect(ctx.destination);
       }
     }
 
@@ -225,8 +226,10 @@ class DrumMachineEngine {
     osc.frequency.exponentialRampToValueAtTime(28, time + 0.095);
 
     gain.gain.setValueAtTime(0.001, time);
-    gain.gain.linearRampToValueAtTime(level * 1.15, time + 0.002);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.155);
+    gain.gain.linearRampToValueAtTime(level * 1.0, time + 0.002);
+    // Hold punchy body for 40ms before tight exponential decay (high perceived RMS without tonal ring)
+    gain.gain.setValueAtTime(level * 0.92, time + 0.042);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.165);
 
     osc.connect(shaper);
     shaper.connect(gain);
@@ -269,8 +272,8 @@ class DrumMachineEngine {
 
       const gain = ctx.createGain();
       const t = time + offset;
-      const decay = idx === 2 ? 0.17 : 0.022;
-      gain.gain.setValueAtTime(level * 1.15, t);
+      const decay = idx === 2 ? 0.18 : 0.024;
+      gain.gain.setValueAtTime(level * 1.35, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + decay);
 
       src.connect(bp);
@@ -292,8 +295,8 @@ class DrumMachineEngine {
     hp.frequency.value = open ? 6800 : 8200;
 
     const gain = ctx.createGain();
-    const dur = open ? 0.22 : 0.048;
-    gain.gain.setValueAtTime(level * 0.85, time);
+    const dur = open ? 0.22 : 0.055;
+    gain.gain.setValueAtTime(level * 1.05, time);
     gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
 
     src.connect(hp);
