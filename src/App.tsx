@@ -1168,15 +1168,17 @@ export function App() {
           </div>
 
           {/* INTERACTIVE 2.5-OCTAVE KEYBOARD */}
-          <SynthKeyboard
-            activeNotes={activeNotes}
-            pitchBend={pitchBend}
-            modWheel={modWheel}
-            onPitchBendChange={setPitchBend}
-            onModWheelChange={setModWheel}
-            learnMode={learnMode}
-            onLearnHover={setLearnHover}
-          />
+          <div className="mt-3">
+            <SynthKeyboard
+              activeNotes={activeNotes}
+              pitchBend={pitchBend}
+              modWheel={modWheel}
+              onPitchBendChange={setPitchBend}
+              onModWheelChange={setModWheel}
+              learnMode={learnMode}
+              onLearnHover={setLearnHover}
+            />
+          </div>
         </main>
 
         {/* Right Walnut Wood Cheek */}
