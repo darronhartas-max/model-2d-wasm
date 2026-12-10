@@ -40,6 +40,7 @@ osc2Wave  = nentry("/v:Synth/v:Osc2/osc2Wave", 0, 0, 4, 1);
 osc2Range = nentry("/v:Synth/v:Osc2/osc2Range", 0, -2, 2, 1);
 osc2Tune  = hslider("/v:Synth/v:Osc2/osc2Tune", 0.08, -7.0, 7.0, 0.01) : si.smoo;
 osc2PW    = hslider("/v:Synth/v:Osc2/osc2PW", 0.5, 0.05, 0.95, 0.005) : si.smoo;
+oscSync   = checkbox("/v:Synth/v:Osc2/oscSync");
 
 noiseType = nentry("/v:Synth/v:Osc/noiseType", 0, 0, 1, 1);
 
@@ -84,6 +85,7 @@ delayMix      = hslider("/v:Synth/v:FX/delayMix", 0.15, 0.0, 1.0, 0.005) : si.sm
 
 reverbDecay   = hslider("/v:Synth/v:FX/reverbDecay", 0.45, 0.1, 1.0, 0.005) : si.smoo;
 reverbMix     = hslider("/v:Synth/v:FX/reverbMix", 0.18, 0.0, 1.0, 0.005) : si.smoo;
+chorusOn      = checkbox("/v:Synth/v:FX/chorusOn");
 
 masterVol     = hslider("/v:Synth/v:Master/masterVol", 0.78, 0.0, 1.0, 0.005) : si.smoo;
 
@@ -135,8 +137,27 @@ with {
 
 select5(i, a, b, c, d, e) = select2(i >= 4, select2(i >= 2, select2(i >= 1, a, b), select2(i >= 3, c, d)), e);
 
+// Hard-synced Osc 2 phasor (resets to 0 whenever Osc 1 phasor wraps)
+p1Master = os.phasor(1.0, freq1);
+syncReset1 = p1Master < p1Master';
+
+syncedOsc2(f, pw, wave, rst) = select5(int(wave), sSaw, sPulse, sTri, sSine, sDirt)
+with {
+    dt = f / ma.SR;
+    p2 = (loop ~ _) with {
+        loop(prev) = select2(rst > 0.5, ma.frac(prev + dt), 0.0);
+    };
+    sSaw   = p2 * 2.0 - 1.0;
+    sPulse = select2(p2 < pw, -1.0, 1.0);
+    sTri   = 1.0 - 4.0 * abs(p2 - 0.5);
+    sSine  = sin(2.0 * ma.PI * p2);
+    sDirt  = (ma.tanh((sSaw * 3.8) + 0.32) - ma.tanh(0.32)) * 0.85;
+};
+
 o1 = oscBank(freq1, osc1PW, osc1Wave);
-o2 = oscBank(freq2, osc2PW, osc2Wave);
+o2Free = oscBank(freq2, osc2PW, osc2Wave);
+o2Sync = syncedOsc2(freq2, osc2PW, osc2Wave, syncReset1);
+o2 = select2(oscSync > 0.5, o2Free, o2Sync);
 subOsc = os.polyblep_square(subFreq);
 noiseOsc = select2(int(noiseType), no.noise * 0.5, no.pink_noise * 0.9);
 
@@ -177,18 +198,33 @@ postFilterSig = filtered * (1.0 - postDrive) + fuzzWet * postDrive;
 // VCA with 303 Accent punch
 vcaOut = postFilterSig * ampEnv * (1.0 + accent * 0.45);
 
+// Stereo Analog BBD Chorus (Juno-style opposite-phase LFO delay lines)
+chorusMixSmooth = chorusOn : si.smoo;
+stereoChorus(sig) = (outL, outR)
+with {
+    lfo = os.osc(0.55);
+    dL = (0.0075 + lfo * 0.0026) * ma.SR;
+    dR = (0.0075 - lfo * 0.0026) * ma.SR;
+    wetL = sig : de.fdelay(2048, dL) : fi.lowpass(1, 7500.0);
+    wetR = sig : de.fdelay(2048, dR) : fi.lowpass(1, 7500.0);
+    cL = sig * 0.72 + wetL * 0.55;
+    cR = sig * 0.72 + wetR * 0.55;
+    outL = sig * (1.0 - chorusMixSmooth) + cL * chorusMixSmooth;
+    outR = sig * (1.0 - chorusMixSmooth) + cR * chorusMixSmooth;
+};
+
 // Stereo Analog Tape Delay
-tapeDelay(sig) = (leftOut, rightOut)
+tapeDelay(l, r) = (leftOut, rightOut)
 with {
     dTimeL = delayTime;
     dTimeR = min(1.2, delayTime * 1.03); // subtle stereo tape spread
     lpCoeff = delayTone;
     loopL = (+ : de.fdelay(65536, dTimeL * ma.SR) : fi.lowpass(1, lpCoeff) : ma.tanh) ~ (*(delayFeedback));
     loopR = (+ : de.fdelay(65536, dTimeR * ma.SR) : fi.lowpass(1, lpCoeff) : ma.tanh) ~ (*(delayFeedback));
-    wetL = sig : loopL;
-    wetR = sig : loopR;
-    leftOut  = sig * (1.0 - delayMix * 0.5) + wetL * delayMix;
-    rightOut = sig * (1.0 - delayMix * 0.5) + wetR * delayMix;
+    wetL = l : loopL;
+    wetR = r : loopR;
+    leftOut  = l * (1.0 - delayMix * 0.5) + wetL * delayMix;
+    rightOut = r * (1.0 - delayMix * 0.5) + wetR * delayMix;
 };
 
 // Algorithmic Reverb (zita_rev1_stereo)
@@ -208,4 +244,4 @@ masterStage(l, r) = (
     (((r * 1.2) : co.limiter_1176_R4_mono) * (masterVol * 2.1) : ma.tanh : max(-0.92) : min(0.92))
 );
 
-process = vcaOut : tapeDelay : reverbStage : masterStage;
+process = vcaOut : stereoChorus : tapeDelay : reverbStage : masterStage;

@@ -66,6 +66,10 @@ export const LEARN_TOOLTIPS: Record<SynthParamKey | 'pitchBend' | 'modWheel' | '
     title: 'Osc 2 Pulse Width',
     description: 'Adjusts the symmetry of Osc 2 when Pulse waveform is selected.',
   },
+  oscSync: {
+    title: 'Oscillator Hard Sync',
+    description: 'Locks Osc 2\'s phase to Osc 1. Sweep Osc 2 Fine Tune or Range while Sync is ON for classic screaming 80s sync leads.',
+  },
   noiseType: {
     title: 'Noise Color',
     description: 'White Noise is bright and hissy (great for snares and wind); Pink Noise is warmer and deeper (great for analog grit).',
@@ -165,6 +169,10 @@ export const LEARN_TOOLTIPS: Record<SynthParamKey | 'pitchBend' | 'modWheel' | '
   reverbMix: {
     title: 'Reverb Mix',
     description: 'Blends lush algorithmic stereo reverb behind the synth.',
+  },
+  chorusOn: {
+    title: 'Stereo Analog Chorus',
+    description: 'Juno-style dual-LFO stereo BBD chorus that adds instant wide analog sheen to leads, brass, and pads.',
   },
   masterVol: {
     title: 'Master Output Volume',

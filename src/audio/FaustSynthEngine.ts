@@ -221,9 +221,11 @@ export class FaustSynthEngine {
       key === 'osc1Range' ||
       key === 'osc2Wave' ||
       key === 'osc2Range' ||
+      key === 'oscSync' ||
       key === 'noiseType' ||
       key === 'keyTrack' ||
-      key === 'filterMode';
+      key === 'filterMode' ||
+      key === 'chorusOn';
     this.setFaustPathValue(slotId, path, value, immediate || isStepped, 0.012);
   }
 

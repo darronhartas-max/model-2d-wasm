@@ -565,6 +565,62 @@ export const FACTORY_PRESETS: SynthPreset[] = [
     ],
   },
   {
+    id: 'sync-screamer-84',
+    name: '84 Sync Screamer',
+    category: 'Lead',
+    description: 'Classic 80s Hard-Synced Osc 2 lead wrapped in wide Juno-style Stereo Analog Chorus.',
+    params: {
+      ...DEFAULT_SYNTH_PARAMS,
+      duophonic: 0,
+      glide: 0.035,
+      legato: 1,
+      lfoWave: 0,
+      lfoRate: 5.5,
+      lfoPitchAmt: 0.06,
+      lfoFilterAmt: 0.0,
+      osc1Wave: 0, // Saw
+      osc1Range: 0, // 8'
+      osc1Tune: 0,
+      osc2Wave: 0, // Saw
+      osc2Range: 1, // 4'
+      osc2Tune: 5.0, // +5 semitones harmonic sync bite
+      oscSync: 1, // Hard Sync ON!
+      osc1Level: 0.65,
+      osc2Level: 0.95,
+      subLevel: 0.20,
+      noiseLevel: 0.0,
+      cutoff: 2400,
+      resonance: 0.25,
+      filterContour: 0.40,
+      keyTrack: 1.0,
+      filterA: 0.005,
+      filterD: 0.45,
+      filterS: 0.65,
+      filterR: 0.25,
+      ampA: 0.004,
+      ampD: 0.30,
+      ampS: 0.90,
+      ampR: 0.22,
+      delayTime: 0.351,
+      delayFeedback: 0.24,
+      delayTone: 3800,
+      delayMix: 0.14,
+      reverbDecay: 0.48,
+      reverbMix: 0.18,
+      chorusOn: 1, // Stereo BBD Chorus ON!
+      masterVol: 0.78,
+    },
+    auditionPattern: [
+      { note: 60, durationMs: 220, delayMs: 0 },
+      { note: 67, durationMs: 260, delayMs: 234, glide: true },
+      { note: 72, durationMs: 420, delayMs: 500, glide: true },
+      { note: 70, durationMs: 220, delayMs: 960, glide: true },
+      { note: 67, durationMs: 220, delayMs: 1190, glide: true },
+      { note: 63, durationMs: 220, delayMs: 1420, glide: true },
+      { note: 67, durationMs: 520, delayMs: 1650, glide: true },
+    ],
+  },
+  {
     id: 'blade-brass-82',
     name: '82 Blade Brass',
     category: 'Brass',

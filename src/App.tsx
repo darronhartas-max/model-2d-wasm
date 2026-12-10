@@ -857,7 +857,7 @@ export function App() {
                   learnMode={learnMode}
                   onLearnHover={setLearnHover}
                 />
-                <div className="flex items-center justify-around">
+                <div className="flex items-center justify-around gap-1">
                   <RotaryKnob
                     label="Fine Tune"
                     value={params.osc2Tune}
@@ -885,6 +885,17 @@ export function App() {
                     formatValue={(v) => `${Math.round(v * 100)}%`}
                     onChange={(v) => updateParam('osc2PW', v)}
                     learnInfo={LEARN_TOOLTIPS.osc2PW}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                  <RockerSwitch
+                    label="Hard Sync"
+                    offLabel="OFF"
+                    onLabel="SYNC"
+                    checked={params.oscSync > 0.5}
+                    accent="teal"
+                    onChange={(v) => updateParam('oscSync', v ? 1 : 0)}
+                    learnInfo={LEARN_TOOLTIPS.oscSync}
                     learnMode={learnMode}
                     onLearnHover={setLearnHover}
                   />
@@ -1243,6 +1254,20 @@ export function App() {
               </div>
 
               <Oscilloscope learnMode={learnMode} onLearnHover={setLearnHover} />
+
+              <div className="flex items-center justify-center py-0.5">
+                <RockerSwitch
+                  label="Stereo Chorus"
+                  offLabel="OFF"
+                  onLabel="ON"
+                  checked={params.chorusOn > 0.5}
+                  accent="blue"
+                  onChange={(v) => updateParam('chorusOn', v ? 1 : 0)}
+                  learnInfo={LEARN_TOOLTIPS.chorusOn}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+              </div>
 
               <div className="grid grid-cols-2 gap-y-2 place-items-center">
                 <RotaryKnob

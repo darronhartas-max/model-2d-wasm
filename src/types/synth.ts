@@ -23,6 +23,7 @@ export interface SynthParams {
   osc2Range: number; // -2..2
   osc2Tune: number; // -7..+7 semitones
   osc2PW: number; // 0.05..0.95
+  oscSync: number; // 0 | 1 (Hard Sync Osc 2 -> Osc 1)
 
   // Noise
   noiseType: number; // 0=White, 1=Pink
@@ -58,6 +59,7 @@ export interface SynthParams {
   delayMix: number; // 0..1
   reverbDecay: number; // 0.1..1.0
   reverbMix: number; // 0..1
+  chorusOn: number; // 0 | 1 (Stereo BBD Chorus)
   masterVol: number; // 0..1
 }
 
@@ -82,6 +84,7 @@ export const FAUST_PARAM_PATHS: Record<SynthParamKey, string> = {
   osc2Range: '/Synth/Osc2/osc2Range',
   osc2Tune: '/Synth/Osc2/osc2Tune',
   osc2PW: '/Synth/Osc2/osc2PW',
+  oscSync: '/Synth/Osc2/oscSync',
 
   noiseType: '/Synth/Osc/noiseType',
 
@@ -112,6 +115,7 @@ export const FAUST_PARAM_PATHS: Record<SynthParamKey, string> = {
   delayMix: '/Synth/FX/delayMix',
   reverbDecay: '/Synth/FX/reverbDecay',
   reverbMix: '/Synth/FX/reverbMix',
+  chorusOn: '/Synth/FX/chorusOn',
   masterVol: '/Synth/Master/masterVol',
 };
 
@@ -144,6 +148,7 @@ export const DEFAULT_SYNTH_PARAMS: SynthParams = {
   osc2Range: 0,
   osc2Tune: 0.08,
   osc2PW: 0.5,
+  oscSync: 0,
 
   noiseType: 0,
 
@@ -174,6 +179,7 @@ export const DEFAULT_SYNTH_PARAMS: SynthParams = {
   delayMix: 0.0,
   reverbDecay: 0.45,
   reverbMix: 0.18,
+  chorusOn: 0,
   masterVol: 0.78,
 };
 
