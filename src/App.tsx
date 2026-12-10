@@ -236,9 +236,9 @@ export function App() {
   const isMidiActiveRecently = Date.now() - midiStatus.lastActivityAt < 350;
 
   return (
-    <div className="min-h-screen w-full bg-[radial-gradient(ellipse_at_42%_30%,#23272F_0%,#15181D_55%,#0B0C0F_100%)] px-2 py-4 sm:px-6 sm:py-7 flex flex-col items-center justify-center">
+    <div className="min-h-screen w-full bg-[radial-gradient(ellipse_at_38%_28%,#3D4452_0%,#252A33_52%,#14171D_100%)] px-2 py-4 sm:px-6 sm:py-7 flex flex-col items-center justify-center">
       {/* Hardware Synth Enclosure with Dark Walnut Side Cheeks & 3D Studio Desk Shadow */}
-      <div className="relative flex w-full max-w-[1440px] min-w-0 items-stretch rounded-2xl shadow-[0_35px_80px_-10px_rgba(0,0,0,0.98),18px_28px_45px_rgba(0,0,0,0.85),0_1px_0_rgba(255,255,255,0.08)]">
+      <div className="relative flex w-full max-w-[1440px] min-w-0 items-stretch rounded-2xl shadow-[0_42px_90px_-12px_rgba(0,0,0,0.98),24px_34px_55px_rgba(0,0,0,0.88),0_2px_0_rgba(255,255,255,0.1)]">
         {/* Left Walnut Wood Cheek */}
         <div className="hidden md:block w-5 lg:w-7 shrink-0 rounded-l-2xl walnut-cheek border-r border-black/80 border-b-[5px] border-b-[#1D1008]" />
 
