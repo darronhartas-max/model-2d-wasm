@@ -4,36 +4,56 @@ import { AuditionNote } from '../types/synth';
 
 export function useAuditionPlayer() {
   const [isPlaying, setIsPlaying] = useState(false);
+  const [loop, setLoop] = useState(false);
+  const [speed, setSpeed] = useState(1.0);
+
   const timersRef = useRef<number[]>([]);
   const activeNotesRef = useRef<Set<number>>(new Set());
+  const loopRef = useRef(loop);
+  const speedRef = useRef(speed);
+  const patternRef = useRef<AuditionNote[] | undefined>(undefined);
+  const isPlayingRef = useRef(false);
 
-  const stop = useCallback(() => {
+  useEffect(() => {
+    loopRef.current = loop;
+  }, [loop]);
+
+  useEffect(() => {
+    speedRef.current = speed;
+  }, [speed]);
+
+  const clearTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
     activeNotesRef.current.forEach((note) => {
       synthEngine.noteOff(note);
     });
     activeNotesRef.current.clear();
-    setIsPlaying(false);
   }, []);
 
-  const play = useCallback(
-    async (pattern?: AuditionNote[]) => {
-      stop();
-      if (!pattern || pattern.length === 0) return;
+  const stop = useCallback(() => {
+    isPlayingRef.current = false;
+    clearTimers();
+    setIsPlaying(false);
+  }, [clearTimers]);
 
-      await synthEngine.ensureResumed();
-      setIsPlaying(true);
-
+  const scheduleCycle = useCallback(
+    (pattern: AuditionNote[]) => {
+      if (!isPlayingRef.current || pattern.length === 0) return;
+      const spd = Math.max(0.4, Math.min(2.0, speedRef.current));
       let maxEndMs = 0;
 
       pattern.forEach((step) => {
+        const scaledDelay = Math.round(step.delayMs / spd);
+        const scaledDur = Math.max(30, Math.round(step.durationMs / spd));
+
         const startTimer = window.setTimeout(() => {
+          if (!isPlayingRef.current) return;
           activeNotesRef.current.add(step.note);
           void synthEngine.noteOn(step.note);
-        }, step.delayMs);
+        }, scaledDelay);
 
-        const endMs = step.delayMs + step.durationMs;
+        const endMs = scaledDelay + scaledDur;
         if (endMs > maxEndMs) maxEndMs = endMs;
 
         const stopTimer = window.setTimeout(() => {
@@ -45,20 +65,44 @@ export function useAuditionPlayer() {
       });
 
       const finishTimer = window.setTimeout(() => {
-        setIsPlaying(false);
         timersRef.current = [];
-      }, maxEndMs + 120);
+        if (isPlayingRef.current && loopRef.current && patternRef.current) {
+          scheduleCycle(patternRef.current);
+        } else {
+          isPlayingRef.current = false;
+          setIsPlaying(false);
+        }
+      }, maxEndMs + 40);
 
       timersRef.current.push(finishTimer);
     },
-    [stop]
+    []
+  );
+
+  const play = useCallback(
+    async (pattern?: AuditionNote[]) => {
+      clearTimers();
+      if (!pattern || pattern.length === 0) {
+        isPlayingRef.current = false;
+        setIsPlaying(false);
+        return;
+      }
+
+      patternRef.current = pattern;
+      await synthEngine.ensureResumed();
+      isPlayingRef.current = true;
+      setIsPlaying(true);
+      scheduleCycle(pattern);
+    },
+    [clearTimers, scheduleCycle]
   );
 
   useEffect(() => {
     return () => {
+      isPlayingRef.current = false;
       timersRef.current.forEach((id) => window.clearTimeout(id));
     };
   }, []);
 
-  return { isPlaying, play, stop };
+  return { isPlaying, loop, setLoop, speed, setSpeed, play, stop };
 }

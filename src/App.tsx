@@ -7,6 +7,7 @@ import {
   Link2,
   Play,
   Power,
+  Repeat,
   Save,
   Sparkles,
   Square,
@@ -394,6 +395,43 @@ export function App() {
                   </>
                 )}
               </button>
+
+              {/* Loop / Lock Toggle */}
+              <button
+                type="button"
+                title={audition.loop ? 'Loop Locked ON (click to disable)' : 'Loop Riff Continuously'}
+                aria-pressed={audition.loop}
+                onClick={() => audition.setLoop(!audition.loop)}
+                className={`flex items-center gap-1 rounded-lg px-2 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  audition.loop
+                    ? 'bg-[#1976D2] text-white shadow-[0_0_10px_rgba(25,118,210,0.55)] ring-1 ring-[#64B5F6]/50'
+                    : 'bg-[#1D2127] text-[#8E96A3] ring-1 ring-white/10 hover:text-white'
+                }`}
+              >
+                <Repeat className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Loop</span>
+              </button>
+
+              {/* Compact Riff Speed Control (0.5x - 2.0x) */}
+              <div
+                title="Riff Speed (double-click to reset 1.0x)"
+                onDoubleClick={() => audition.setSpeed(1.0)}
+                className="flex items-center gap-1.5 rounded-lg bg-[#1D2127] px-2 py-1 ring-1 ring-white/10"
+              >
+                <input
+                  type="range"
+                  min={0.5}
+                  max={2.0}
+                  step={0.05}
+                  value={audition.speed}
+                  onChange={(e) => audition.setSpeed(Number(e.target.value))}
+                  aria-label="Riff Speed"
+                  className="w-14 sm:w-16 accent-[#C6831E] cursor-pointer"
+                />
+                <span className="w-8 text-right font-mono text-[10px] font-bold text-[#F3E9D2]">
+                  {audition.speed.toFixed(2)}×
+                </span>
+              </div>
             </div>
 
             {/* RIGHT ACTION CONTROLS: Share, Save, Submit, Community, Learn Mode */}
