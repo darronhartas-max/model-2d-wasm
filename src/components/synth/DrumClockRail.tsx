@@ -188,8 +188,8 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
           onClick={() => void handleToggleSeq()}
           className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
             seqOn
-              ? 'bg-[#1B6B85] text-white shadow-[0_0_12px_rgba(56,189,248,0.5)] ring-1 ring-sky-400/50'
-              : 'bg-[#15181D] text-white ring-1 ring-white/20 hover:bg-black/60'
+              ? 'bg-[#1976D2] text-white shadow-[0_0_12px_rgba(25,118,210,0.65)] ring-1 ring-[#64B5F6]/70'
+              : 'bg-[#174B63]/80 text-sky-100 ring-1 ring-[#38BDF8]/35 hover:bg-[#1B6B85] hover:text-white'
           }`}
         >
           {seqOn ? (
