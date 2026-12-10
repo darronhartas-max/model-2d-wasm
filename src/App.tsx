@@ -349,13 +349,15 @@ export function App() {
                   aria-label="Select Factory Preset"
                   className="min-w-0 max-w-[175px] sm:max-w-none truncate bg-transparent px-1 py-1 font-mono text-xs font-semibold text-[#F3E9D2] focus:outline-none cursor-pointer"
                 >
-                  <optgroup label="Factory Classics" className="bg-[#1B1F24] text-white">
-                    {FACTORY_PRESETS.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        [{p.category}] {p.name}
-                      </option>
-                    ))}
-                  </optgroup>
+                  {(['Bass', 'Lead', 'Brass', 'Synth', 'FX'] as const).map((cat) => (
+                    <optgroup key={cat} label={`── ${cat} ──`} className="bg-[#1B1F24] text-amber-300">
+                      {FACTORY_PRESETS.filter((p) => p.category === cat).map((p) => (
+                        <option key={p.id} value={p.id} className="bg-[#1B1F24] text-white">
+                          [{p.category}] {p.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
                   {userPresets.length > 0 && (
                     <optgroup label="Saved User Presets" className="bg-[#1B1F24] text-white">
                       {userPresets.map((p) => (
