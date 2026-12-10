@@ -14,6 +14,7 @@ import {
   Upload,
   Waves,
 } from 'lucide-react';
+import { DEFAULT_SEQ_STEPS, SeqStep, drumMachine } from './audio/DrumMachineEngine';
 import { EngineStatus, synthEngine } from './audio/FaustSynthEngine';
 import { CommunityDrawer, SubmitPatchModal } from './components/community/CommunityModals';
 import {
@@ -33,6 +34,7 @@ import { ModuleRail } from './components/synth/ModuleRail';
 import { RockerSwitch } from './components/synth/RockerSwitch';
 import { RotaryKnob } from './components/synth/RotaryKnob';
 import { SegmentedSelector } from './components/synth/SegmentedSelector';
+import { SequencerRail } from './components/synth/SequencerRail';
 import { SynthKeyboard } from './components/synth/SynthKeyboard';
 import { FilterCurveDisplay, Oscilloscope } from './components/synth/Visualizers';
 import { FACTORY_PRESETS } from './data/factoryPresets';
@@ -114,6 +116,13 @@ export function App() {
   const [copiedLink, setCopiedLink] = useState(false);
   const [mobileModule, setMobileModule] = useState<'filter' | 'osc' | 'lfo' | 'mix' | 'env' | 'fx' | 'all'>('filter');
   const [bpm, setBpm] = useState(128);
+  const [showSequencer, setShowSequencer] = useState(false);
+  const [seqSteps, setSeqSteps] = useState<SeqStep[]>(() =>
+    DEFAULT_SEQ_STEPS.map((s) => ({ ...s }))
+  );
+  const [seqCurrentStep, setSeqCurrentStep] = useState(0);
+  const [seqIsPlaying, setSeqIsPlaying] = useState(false);
+  const [selectedSeqStep, setSelectedSeqStep] = useState<number | null>(null);
 
   const [communityPatches, setCommunityPatches] = useState<CommunityPatch[]>([]);
   const [isSubmitOpen, setIsSubmitOpen] = useState(false);
@@ -135,11 +144,31 @@ export function App() {
     const unsubNotes = synthEngine.onActiveNotesChange((notes) => {
       setActiveNotes(notes);
     });
+    const unsubClock = drumMachine.onStep((step, _drumsOn, seqOn) => {
+      setSeqCurrentStep(step);
+      setSeqIsPlaying(seqOn);
+    });
     return () => {
       unsubStatus();
       unsubNotes();
+      unsubClock();
     };
   }, []);
+
+  // Sync sequencer step edits to Master Clock engine
+  useEffect(() => {
+    drumMachine.setSeqSteps(seqSteps);
+  }, [seqSteps]);
+
+  // Step-record pitch from keyboard or Arturia KeyLab when a step is armed
+  useEffect(() => {
+    if (selectedSeqStep === null || seqIsPlaying || activeNotes.length === 0) return;
+    const latestNote = activeNotes[activeNotes.length - 1];
+    setSeqSteps((prev) =>
+      prev.map((s, i) => (i === selectedSeqStep ? { ...s, note: latestNote, active: true } : s))
+    );
+    setSelectedSeqStep((idx) => (idx === null ? null : (idx + 1) % 16));
+  }, [activeNotes, selectedSeqStep, seqIsPlaying]);
 
   // Load community patches
   useEffect(() => {
@@ -1230,7 +1259,21 @@ export function App() {
           <DrumClockRail
             bpm={bpm}
             onBpmChange={setBpm}
+            showSequencer={showSequencer}
+            onToggleShowSequencer={() => setShowSequencer((s) => !s)}
           />
+
+          {/* COLLAPSIBLE 16-STEP SEQUENCER RAIL */}
+          {showSequencer && (
+            <SequencerRail
+              steps={seqSteps}
+              currentStep={seqCurrentStep}
+              isPlaying={seqIsPlaying}
+              selectedStepIdx={selectedSeqStep}
+              onSelectStep={setSelectedSeqStep}
+              onChangeSteps={setSeqSteps}
+            />
+          )}
 
           {/* INTERACTIVE 2.5-OCTAVE KEYBOARD */}
           <div className="mt-3">

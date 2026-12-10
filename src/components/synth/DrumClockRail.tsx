@@ -1,35 +1,46 @@
 import React, { useEffect, useState } from 'react';
-import { Drum, Play, Square } from 'lucide-react';
+import { ChevronDown, ChevronUp, Drum, ListMusic, Play, Square } from 'lucide-react';
 import { DrumPattern, EDM_DRUM_PATTERNS, drumMachine } from '../../audio/DrumMachineEngine';
 
 interface DrumClockRailProps {
   bpm: number;
   onBpmChange: (bpm: number) => void;
+  showSequencer: boolean;
+  onToggleShowSequencer: () => void;
 }
 
 export const DrumClockRail: React.FC<DrumClockRailProps> = ({
   bpm,
   onBpmChange,
+  showSequencer,
+  onToggleShowSequencer,
 }) => {
-  const [isRunning, setIsRunning] = useState(false);
+  const [drumsOn, setDrumsOn] = useState(false);
+  const [seqOn, setSeqOn] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedPatternId, setSelectedPatternId] = useState(EDM_DRUM_PATTERNS[0].id);
   const [drumVol, setDrumVol] = useState(0.72);
 
   useEffect(() => {
-    const unsub = drumMachine.onStep((step, running) => {
+    const unsub = drumMachine.onStep((step, dOn, sOn) => {
       setCurrentStep(step);
-      setIsRunning(running);
+      setDrumsOn(dOn);
+      setSeqOn(sOn);
     });
     return unsub;
   }, []);
 
-  const handleTogglePlay = async () => {
-    if (drumMachine.getIsRunning()) {
-      drumMachine.stop();
-    } else {
-      drumMachine.setBpm(bpm);
-      await drumMachine.start();
+  const handleToggleDrums = async () => {
+    drumMachine.setBpm(bpm);
+    await drumMachine.setDrumsEnabled(!drumMachine.getDrumsEnabled());
+  };
+
+  const handleToggleSeq = async () => {
+    drumMachine.setBpm(bpm);
+    const next = !drumMachine.getSeqEnabled();
+    await drumMachine.setSeqEnabled(next);
+    if (next && !showSequencer) {
+      onToggleShowSequencer();
     }
   };
 
@@ -48,6 +59,7 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
   };
 
   const currentBeat = Math.floor(currentStep / 4); // 0..3
+  const isClockRunning = drumsOn || seqOn;
 
   return (
     <section
@@ -69,7 +81,7 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
         {/* 4-Beat Pulse LEDs */}
         <div className="flex items-center gap-1.5 rounded-md bg-black/35 px-2 py-1 ring-1 ring-white/10">
           {[0, 1, 2, 3].map((beat) => {
-            const lit = isRunning && currentBeat === beat;
+            const lit = isClockRunning && currentBeat === beat;
             const isDownbeat = beat === 0;
             return (
               <span
@@ -87,24 +99,45 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
         </div>
       </div>
 
-      {/* Center Controls: Drum Play/Stop + Pattern Dropdown + Master BPM */}
+      {/* Center Controls: Drums + Seq + Pattern Dropdown + Master BPM */}
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => void handleTogglePlay()}
+          onClick={() => void handleToggleDrums()}
           className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
-            isRunning
+            drumsOn
               ? 'bg-rose-600 text-white shadow-[0_0_12px_rgba(225,29,72,0.55)]'
               : 'bg-[#15181D] text-white ring-1 ring-white/20 hover:bg-black/60'
           }`}
         >
-          {isRunning ? (
+          {drumsOn ? (
             <>
               <Square className="h-3 w-3 fill-current" /> Drums
             </>
           ) : (
             <>
               <Play className="h-3 w-3 fill-current" /> Drums
+            </>
+          )}
+        </button>
+
+        {/* Sequencer Play/Stop */}
+        <button
+          type="button"
+          onClick={() => void handleToggleSeq()}
+          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+            seqOn
+              ? 'bg-[#1B6B85] text-white shadow-[0_0_12px_rgba(56,189,248,0.5)] ring-1 ring-sky-400/50'
+              : 'bg-[#15181D] text-white ring-1 ring-white/20 hover:bg-black/60'
+          }`}
+        >
+          {seqOn ? (
+            <>
+              <Square className="h-3 w-3 fill-current" /> Seq
+            </>
+          ) : (
+            <>
+              <Play className="h-3 w-3 fill-current" /> Seq
             </>
           )}
         </button>
@@ -126,7 +159,7 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
           ))}
         </select>
 
-        {/* Master BPM Stepper + Slider */}
+        {/* Master BPM Stepper */}
         <div className="flex items-center gap-1.5 rounded-lg bg-[#15181D] px-2 py-1 ring-1 ring-white/15">
           <button
             type="button"
@@ -148,8 +181,8 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
         </div>
       </div>
 
-      {/* Right Controls: Drum Level */}
-      <div className="flex items-center gap-2.5">
+      {/* Right Controls: Drum Level + Expand/Collapse Step Grid */}
+      <div className="flex items-center gap-2">
         <div className="flex items-center gap-1.5 rounded-lg bg-[#15181D] px-2.5 py-1 ring-1 ring-white/15">
           <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-white/75">
             LVL
@@ -169,6 +202,20 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
             className="w-16 accent-purple-400 cursor-pointer"
           />
         </div>
+
+        <button
+          type="button"
+          onClick={onToggleShowSequencer}
+          className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+            showSequencer
+              ? 'bg-[#174B63] text-white ring-1 ring-sky-400/40'
+              : 'bg-[#15181D] text-[#C5CCD6] ring-1 ring-white/15 hover:text-white'
+          }`}
+        >
+          <ListMusic className="h-3.5 w-3.5" />
+          <span>Steps</span>
+          {showSequencer ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+        </button>
       </div>
     </section>
   );

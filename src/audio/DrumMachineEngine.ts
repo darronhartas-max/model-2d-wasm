@@ -11,6 +11,32 @@ export interface DrumPattern {
   oh: number[];
 }
 
+export interface SeqStep {
+  active: boolean;
+  note: number; // MIDI 24..84
+  accent: boolean;
+  slide: boolean;
+}
+
+export const DEFAULT_SEQ_STEPS: SeqStep[] = [
+  { active: true, note: 48, accent: true, slide: false },
+  { active: false, note: 48, accent: false, slide: false },
+  { active: true, note: 48, accent: false, slide: true },
+  { active: true, note: 60, accent: true, slide: false },
+  { active: false, note: 48, accent: false, slide: false },
+  { active: true, note: 51, accent: false, slide: false },
+  { active: true, note: 48, accent: false, slide: false },
+  { active: false, note: 48, accent: false, slide: false },
+  { active: true, note: 55, accent: true, slide: false },
+  { active: false, note: 55, accent: false, slide: false },
+  { active: true, note: 58, accent: false, slide: true },
+  { active: true, note: 60, accent: true, slide: false },
+  { active: false, note: 48, accent: false, slide: false },
+  { active: true, note: 55, accent: false, slide: false },
+  { active: true, note: 51, accent: false, slide: false },
+  { active: true, note: 46, accent: false, slide: false },
+];
+
 export const EDM_DRUM_PATTERNS: DrumPattern[] = [
   {
     id: 'techno-909',
@@ -60,29 +86,45 @@ export const EDM_DRUM_PATTERNS: DrumPattern[] = [
 ];
 
 class DrumMachineEngine {
+  private drumsEnabled = false;
+  private seqEnabled = false;
   private isRunning = false;
   private bpm = 128;
   private volume = 0.72;
   private pattern: DrumPattern = EDM_DRUM_PATTERNS[0];
+  private seqSteps: SeqStep[] = DEFAULT_SEQ_STEPS.map((s) => ({ ...s }));
   private currentStep = 0;
   private nextStepTime = 0;
   private timerId: number | null = null;
   private masterGain: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
+  private activeSeqNote: number | null = null;
 
-  private stepListeners = new Set<(step: number, running: boolean) => void>();
+  private stepListeners = new Set<
+    (step: number, drumsOn: boolean, seqOn: boolean) => void
+  >();
 
-  public onStep(cb: (step: number, running: boolean) => void): () => void {
+  public onStep(
+    cb: (step: number, drumsOn: boolean, seqOn: boolean) => void
+  ): () => void {
     this.stepListeners.add(cb);
     return () => this.stepListeners.delete(cb);
   }
 
-  private emitStep(step: number, running: boolean) {
-    this.stepListeners.forEach((cb) => cb(step, running));
+  private emitStep(step: number) {
+    this.stepListeners.forEach((cb) => cb(step, this.drumsEnabled, this.seqEnabled));
   }
 
   public getIsRunning() {
     return this.isRunning;
+  }
+
+  public getDrumsEnabled() {
+    return this.drumsEnabled;
+  }
+
+  public getSeqEnabled() {
+    return this.seqEnabled;
   }
 
   public getBpm() {
@@ -103,6 +145,10 @@ class DrumMachineEngine {
 
   public setPattern(pattern: DrumPattern) {
     this.pattern = pattern;
+  }
+
+  public setSeqSteps(steps: SeqStep[]) {
+    this.seqSteps = steps;
   }
 
   private ensureAudioGraph(): AudioContext | null {
@@ -143,8 +189,52 @@ class DrumMachineEngine {
     return ctx;
   }
 
-  public async start(): Promise<void> {
-    if (this.isRunning) return;
+  public async setDrumsEnabled(enabled: boolean): Promise<void> {
+    this.drumsEnabled = enabled;
+    await this.syncClockState();
+  }
+
+  public async setSeqEnabled(enabled: boolean): Promise<void> {
+    this.seqEnabled = enabled;
+    if (!enabled && this.activeSeqNote !== null) {
+      synthEngine.noteOff(this.activeSeqNote);
+      this.activeSeqNote = null;
+    }
+    await this.syncClockState();
+  }
+
+  // Backwards-compatible helpers
+  public async start() {
+    await this.setDrumsEnabled(true);
+  }
+
+  public stop() {
+    void this.setDrumsEnabled(false);
+  }
+
+  private async syncClockState(): Promise<void> {
+    const shouldRun = this.drumsEnabled || this.seqEnabled;
+
+    if (!shouldRun) {
+      this.isRunning = false;
+      if (this.timerId !== null) {
+        window.clearTimeout(this.timerId);
+        this.timerId = null;
+      }
+      if (this.activeSeqNote !== null) {
+        synthEngine.noteOff(this.activeSeqNote);
+        this.activeSeqNote = null;
+      }
+      this.currentStep = 0;
+      this.emitStep(0);
+      return;
+    }
+
+    if (this.isRunning) {
+      this.emitStep(this.currentStep);
+      return;
+    }
+
     await synthEngine.ensureResumed();
     const ctx = this.ensureAudioGraph();
     if (!ctx) return;
@@ -153,8 +243,8 @@ class DrumMachineEngine {
     this.currentStep = 0;
     this.nextStepTime = ctx.currentTime + 0.03;
 
-    const lookaheadMs = 25;
-    const scheduleAheadSec = 0.11;
+    const lookaheadMs = 20;
+    const scheduleAheadSec = 0.09;
 
     const scheduler = () => {
       if (!this.isRunning) return;
@@ -162,14 +252,23 @@ class DrumMachineEngine {
       if (!audioCtx) return;
 
       while (this.nextStepTime < audioCtx.currentTime + scheduleAheadSec) {
-        this.scheduleStep(audioCtx, this.currentStep, this.nextStepTime);
-        const stepForUi = this.currentStep;
-        const delayMs = Math.max(0, (this.nextStepTime - audioCtx.currentTime) * 1000);
+        const stepIdx = this.currentStep;
+        const stepTime = this.nextStepTime;
+        const secPer16th = 60 / this.bpm / 4;
+
+        if (this.drumsEnabled) {
+          this.scheduleDrumStep(audioCtx, stepIdx, stepTime);
+        }
+
+        const delayMs = Math.max(0, (stepTime - audioCtx.currentTime) * 1000);
         window.setTimeout(() => {
-          if (this.isRunning) this.emitStep(stepForUi, true);
+          if (!this.isRunning) return;
+          this.emitStep(stepIdx);
+          if (this.seqEnabled) {
+            this.triggerSeqStep(stepIdx, secPer16th * 1000);
+          }
         }, delayMs);
 
-        const secPer16th = 60 / this.bpm / 4;
         this.nextStepTime += secPer16th;
         this.currentStep = (this.currentStep + 1) % 16;
       }
@@ -179,17 +278,48 @@ class DrumMachineEngine {
     scheduler();
   }
 
-  public stop() {
-    this.isRunning = false;
-    if (this.timerId !== null) {
-      window.clearTimeout(this.timerId);
-      this.timerId = null;
+  private triggerSeqStep(stepIdx: number, stepMs: number) {
+    const step = this.seqSteps[stepIdx];
+    const prevHeld = this.activeSeqNote;
+
+    if (!step || !step.active) {
+      if (prevHeld !== null) {
+        synthEngine.noteOff(prevHeld);
+        this.activeSeqNote = null;
+      }
+      return;
     }
-    this.currentStep = 0;
-    this.emitStep(0, false);
+
+    const accentAmt = step.accent ? 1.0 : 0.0;
+    if (step.slide && prevHeld !== null) {
+      // Legato overlap: trigger new note first, then release previous note
+      void synthEngine.noteOn(step.note, accentAmt);
+      if (prevHeld !== step.note) {
+        window.setTimeout(() => synthEngine.noteOff(prevHeld), 15);
+      }
+    } else {
+      if (prevHeld !== null) {
+        synthEngine.noteOff(prevHeld);
+      }
+      void synthEngine.noteOn(step.note, accentAmt);
+    }
+
+    this.activeSeqNote = step.note;
+
+    // If not sliding into next step, schedule crisp staccato gate off (~58% of 16th)
+    if (!step.slide) {
+      const gateMs = Math.max(30, Math.round(stepMs * 0.58));
+      const noteToRelease = step.note;
+      window.setTimeout(() => {
+        if (this.activeSeqNote === noteToRelease) {
+          synthEngine.noteOff(noteToRelease);
+          this.activeSeqNote = null;
+        }
+      }, gateMs);
+    }
   }
 
-  private scheduleStep(ctx: AudioContext, step: number, time: number) {
+  private scheduleDrumStep(ctx: AudioContext, step: number, time: number) {
     if (this.pattern.kick[step]) {
       this.triggerKick(ctx, time, this.pattern.kick[step] === 2 ? 1.0 : 0.72);
     }
