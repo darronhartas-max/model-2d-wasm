@@ -747,27 +747,27 @@ export const FACTORY_PRESETS: SynthPreset[] = [
     params: {
       ...DEFAULT_SYNTH_PARAMS,
       duophonic: 0,
-      glide: 0.055,
+      glide: 0.045,
       legato: 1,
-      osc1Wave: 1, // Narrow nasal Pulse
+      osc1Wave: 0, // Classic 303 Saw
       osc1Range: 0, // 8'
       osc1Tune: 0,
-      osc1PW: 0.22,
       osc2Wave: 0, // Saw
       osc2Range: 0, // 8'
-      osc2Tune: 0.08,
-      osc1Level: 0.95,
-      osc2Level: 0.85,
-      subLevel: 0.0,
+      osc2Tune: 0.04,
+      osc1Level: 1.0,
+      osc2Level: 0.45,
+      subLevel: 0.25,
       noiseLevel: 0.0,
-      cutoff: 640,
-      resonance: 0.86,
-      filterContour: 0.45,
-      keyTrack: 1.0,
-      filterA: 0.045,
-      filterD: 0.36,
-      filterS: 0.35,
-      filterR: 0.18,
+      cutoff: 380,
+      resonance: 0.88,
+      filterContour: 0.58,
+      keyTrack: 0.5,
+      postDrive: 0.85, // Big-Muff post-filter fuzz!
+      filterA: 0.018,
+      filterD: 0.26,
+      filterS: 0.18,
+      filterR: 0.14,
       ampA: 0.004,
       ampD: 0.28,
       ampS: 0.65,

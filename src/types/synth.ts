@@ -38,6 +38,7 @@ export interface SynthParams {
   resonance: number; // 0..1
   filterContour: number; // -1..1
   keyTrack: number; // 0 | 0.5 | 1
+  postDrive: number; // 0..1 (Post-Filter Fuzz/Drive)
 
   // Envelopes
   filterA: number; // 0.001..5 s
@@ -92,6 +93,7 @@ export const FAUST_PARAM_PATHS: Record<SynthParamKey, string> = {
   resonance: '/Synth/Filter/resonance',
   filterContour: '/Synth/Filter/filterContour',
   keyTrack: '/Synth/Filter/keyTrack',
+  postDrive: '/Synth/Filter/postDrive',
 
   filterA: '/Synth/Env/filterA',
   filterD: '/Synth/Env/filterD',
@@ -151,6 +153,7 @@ export const DEFAULT_SYNTH_PARAMS: SynthParams = {
   resonance: 0.25,
   filterContour: 0.45,
   keyTrack: 0.5,
+  postDrive: 0.0,
 
   filterA: 0.01,
   filterD: 0.35,

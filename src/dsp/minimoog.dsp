@@ -57,6 +57,7 @@ cutoff        = hslider("/v:Synth/v:Filter/cutoff", 1400.0, 20.0, 20000.0, 1.0) 
 resonance     = hslider("/v:Synth/v:Filter/resonance", 0.25, 0.0, 1.0, 0.005) : si.smoo;
 filterContour = hslider("/v:Synth/v:Filter/filterContour", 0.45, -1.0, 1.0, 0.005) : si.smoo;
 keyTrack      = nentry("/v:Synth/v:Filter/keyTrack", 0.5, 0.0, 1.0, 0.5);
+postDrive     = hslider("/v:Synth/v:Filter/postDrive", 0.0, 0.0, 1.0, 0.005) : si.smoo;
 
 // ==========================================
 // Envelope Controls
@@ -159,8 +160,13 @@ normCutoff = max(0.0, min(1.0, log10(clampedCutoff / 20.0) / 3.0));
 qVal = 0.707 + (resonance * 24.0);
 filtered = drivenMix : ve.moogLadder(normCutoff, qVal);
 
+// Post-Filter Big-Muff-style Fuzz/Drive (turns high-Q peaks into nasal vowel formants)
+driveGain = 1.0 + postDrive * 18.0;
+fuzzWet = (ma.tanh(filtered * driveGain + 0.28 * postDrive) - ma.tanh(0.28 * postDrive)) * 0.72;
+postFilterSig = filtered * (1.0 - postDrive) + fuzzWet * postDrive;
+
 // VCA
-vcaOut = filtered * ampEnv;
+vcaOut = postFilterSig * ampEnv;
 
 // Stereo Analog Tape Delay
 tapeDelay(sig) = (leftOut, rightOut)

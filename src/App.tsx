@@ -1153,17 +1153,17 @@ export function App() {
                   onLearnHover={setLearnHover}
                 />
                 <RotaryKnob
-                  label="Master"
-                  value={params.masterVol}
-                  defaultValue={DEFAULT_SYNTH_PARAMS.masterVol}
+                  label="Fuzz Drive"
+                  value={params.postDrive}
+                  defaultValue={DEFAULT_SYNTH_PARAMS.postDrive}
                   min={0}
                   max={1}
                   accent="blue"
                   size="sm"
                   coloredCap
                   formatValue={(v) => `${Math.round(v * 100)}%`}
-                  onChange={(v) => updateParam('masterVol', v)}
-                  learnInfo={LEARN_TOOLTIPS.masterVol}
+                  onChange={(v) => updateParam('postDrive', v)}
+                  learnInfo={LEARN_TOOLTIPS.postDrive}
                   learnMode={learnMode}
                   onLearnHover={setLearnHover}
                 />
@@ -1177,8 +1177,10 @@ export function App() {
               activeNotes={activeNotes}
               pitchBend={pitchBend}
               modWheel={modWheel}
+              masterVol={params.masterVol}
               onPitchBendChange={setPitchBend}
               onModWheelChange={setModWheel}
+              onMasterVolChange={(v) => updateParam('masterVol', v)}
               learnMode={learnMode}
               onLearnHover={setLearnHover}
             />

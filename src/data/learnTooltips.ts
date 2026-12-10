@@ -102,6 +102,10 @@ export const LEARN_TOOLTIPS: Record<SynthParamKey | 'pitchBend' | 'modWheel' | '
     title: 'Keyboard Tracking',
     description: 'Makes the filter open higher as you play higher notes on the keyboard, keeping upper octaves bright and consistent.',
   },
+  postDrive: {
+    title: 'Post-Filter Fuzz Drive',
+    description: 'Applies Big-Muff-style asymmetric distortion AFTER the ladder filter. Combine with high Resonance for screaming nasal 303 acid and vowel formants.',
+  },
   filterA: {
     title: 'Filter Attack',
     description: 'Time it takes for the filter to sweep open after pressing a key. 0ms gives a snappy pluck; 200ms+ gives a lush brass swell.',

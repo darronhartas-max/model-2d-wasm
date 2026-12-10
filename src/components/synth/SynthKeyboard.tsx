@@ -1,13 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { synthEngine } from '../../audio/FaustSynthEngine';
 import { LEARN_TOOLTIPS } from '../../data/learnTooltips';
+import { DEFAULT_SYNTH_PARAMS } from '../../types/synth';
+import { RotaryKnob } from './RotaryKnob';
 
 interface SynthKeyboardProps {
   activeNotes: number[];
   pitchBend: number;
   modWheel: number;
+  masterVol: number;
   onPitchBendChange: (val: number) => void;
   onModWheelChange: (val: number) => void;
+  onMasterVolChange: (val: number) => void;
   learnMode?: boolean;
   onLearnHover?: (info: { title: string; description: string } | null) => void;
 }
@@ -42,8 +46,10 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
   activeNotes,
   pitchBend,
   modWheel,
+  masterVol,
   onPitchBendChange,
   onModWheelChange,
+  onMasterVolChange,
   learnMode,
   onLearnHover,
 }) => {
@@ -191,9 +197,9 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
 
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
-      {/* Left Performance Wheels: Compact horizontal bar on mobile, vertical cheek on desktop */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#191C20] px-2.5 py-2 shadow-[inset_0_2px_6px_rgba(0,0,0,0.75)] ring-1 ring-white/8 sm:w-44 sm:flex-col sm:justify-center sm:p-2.5">
-        <div className="flex items-center gap-3">
+      {/* Left Performance Wheels + Master Output: Compact horizontal bar on mobile, vertical cheek on desktop */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#191C20] px-2.5 py-2 shadow-[inset_0_2px_6px_rgba(0,0,0,0.75)] ring-1 ring-white/8 sm:w-52 sm:flex-col sm:justify-center sm:p-2.5">
+        <div className="flex items-center gap-2.5">
           {/* Pitch Bend Wheel */}
           <div
             className="flex flex-col items-center gap-1"
@@ -274,6 +280,25 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
             <span className="font-mono text-[9px] font-semibold uppercase text-[#8E96A3]">
               MOD [V]
             </span>
+          </div>
+
+          {/* Master Output Volume */}
+          <div className="pl-1 border-l border-white/10">
+            <RotaryKnob
+              label="Master"
+              value={masterVol}
+              defaultValue={DEFAULT_SYNTH_PARAMS.masterVol}
+              min={0}
+              max={1}
+              accent="blue"
+              size="sm"
+              coloredCap
+              formatValue={(v) => `${Math.round(v * 100)}%`}
+              onChange={onMasterVolChange}
+              learnInfo={LEARN_TOOLTIPS.masterVol}
+              learnMode={learnMode}
+              onLearnHover={onLearnHover}
+            />
           </div>
         </div>
 
