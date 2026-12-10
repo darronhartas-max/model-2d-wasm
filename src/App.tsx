@@ -28,6 +28,7 @@ import {
   SpeakerGlyph,
   TriangleGlyph,
 } from './components/synth/SynthGlyphs';
+import { DrumClockRail } from './components/synth/DrumClockRail';
 import { ModuleRail } from './components/synth/ModuleRail';
 import { RockerSwitch } from './components/synth/RockerSwitch';
 import { RotaryKnob } from './components/synth/RotaryKnob';
@@ -112,6 +113,8 @@ export function App() {
   const [learnHover, setLearnHover] = useState<LearnTooltipInfo | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [mobileModule, setMobileModule] = useState<'filter' | 'osc' | 'lfo' | 'mix' | 'env' | 'fx' | 'all'>('filter');
+  const [bpm, setBpm] = useState(136);
+  const [syncRiffToClock, setSyncRiffToClock] = useState(true);
 
   const [communityPatches, setCommunityPatches] = useState<CommunityPatch[]>([]);
   const [isSubmitOpen, setIsSubmitOpen] = useState(false);
@@ -143,6 +146,13 @@ export function App() {
   useEffect(() => {
     void patchRepository.getPatches().then(setCommunityPatches);
   }, []);
+
+  // Sync audition riff speed to Master BPM when Clock Sync is enabled
+  useEffect(() => {
+    if (syncRiffToClock) {
+      audition.setSpeed(Number((bpm / 136).toFixed(3)));
+    }
+  }, [bpm, syncRiffToClock, audition]);
 
   // Sync URL query params debounced
   useEffect(() => {
@@ -1221,6 +1231,19 @@ export function App() {
               </div>
             </ModuleRail>
           </div>
+
+          {/* MODULAR EXPANSION RAIL: MASTER CLOCK & SYNCED EDM DRUM MACHINE */}
+          <DrumClockRail
+            bpm={bpm}
+            onBpmChange={setBpm}
+            syncRiffToClock={syncRiffToClock}
+            onToggleSyncRiff={setSyncRiffToClock}
+            onDrumsStarted={() => {
+              if (syncRiffToClock && audition.isPlaying) {
+                void audition.play(currentPreset.auditionPattern, currentPreset.auditionLengthMs);
+              }
+            }}
+          />
 
           {/* INTERACTIVE 2.5-OCTAVE KEYBOARD */}
           <div className="mt-3">
