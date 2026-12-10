@@ -192,7 +192,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
             onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.pitchBend)}
             onMouseLeave={() => learnMode && onLearnHover?.(null)}
           >
-            <div className="relative h-12 sm:h-20 w-7 rounded-md bg-[#0E1013] p-1 shadow-inner ring-1 ring-white/10">
+            <div className="relative h-12 sm:h-28 w-7 rounded-md bg-[#0E1013] p-1 shadow-inner ring-1 ring-white/10">
               <input
                 type="range"
                 min={-2}
@@ -228,7 +228,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
             onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.modWheel)}
             onMouseLeave={() => learnMode && onLearnHover?.(null)}
           >
-            <div className="relative h-12 sm:h-20 w-7 rounded-md bg-[#0E1013] p-1 shadow-inner ring-1 ring-white/10">
+            <div className="relative h-12 sm:h-28 w-7 rounded-md bg-[#0E1013] p-1 shadow-inner ring-1 ring-white/10">
               <input
                 type="range"
                 min={0}
@@ -289,7 +289,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="relative flex-1 h-32 sm:h-36 select-none touch-none rounded-xl bg-[#0B0D10] p-1.5 shadow-[inset_0_4px_10px_rgba(0,0,0,0.9)] ring-1 ring-white/10"
+        className="relative flex-1 h-44 sm:h-52 select-none touch-none rounded-xl bg-[#0B0D10] p-1.5 shadow-[inset_0_4px_10px_rgba(0,0,0,0.9)] ring-1 ring-white/10"
       >
         <div className="relative flex h-full w-full gap-[2px]">
           {whiteKeys.map((wk) => {
@@ -335,7 +335,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
                   left: `calc(${leftPct}% - ${widthPct / 2}%)`,
                   width: `${widthPct}%`,
                 }}
-                className={`absolute top-0 z-10 flex h-[60%] flex-col items-center justify-end rounded-b-md pb-1.5 transition-all ${
+                className={`absolute top-0 z-10 flex h-[62%] flex-col items-center justify-end rounded-b-md pb-2 transition-all ${
                   isActive
                     ? 'bg-gradient-to-b from-[#1976D2] to-[#0D47A1] translate-y-[1px] shadow-[0_0_10px_rgba(25,118,210,0.7)]'
                     : 'bg-gradient-to-b from-[#2E3238] via-[#1C1F24] to-[#0F1114] shadow-[inset_0_-3px_0_rgba(255,255,255,0.08),0_3px_6px_rgba(0,0,0,0.85)] ring-1 ring-black'
