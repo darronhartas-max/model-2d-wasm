@@ -266,15 +266,17 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
       // ========================================================
       if (clipStyle === 'pan') {
         const synthWidth = 1120;
-        const panTravel = Math.max(0, synthWidth - (w - 84));
+        const safeRight = aspect === '9:16' ? 115 : 42;
+        const safeW = w - 42 - safeRight;
+        const panTravel = Math.max(0, synthWidth - safeW);
         const panNorm = 0.5 - 0.5 * Math.cos(elapsed * 0.45);
         const panX = aspect === '9:16' ? 42 - panNorm * panTravel : (w - synthWidth) / 2;
-        const railY = aspect === '9:16' ? 165 : 135;
-        const railH = aspect === '9:16' ? 235 : 170;
+        const railY = aspect === '9:16' ? 230 : 135;
+        const railH = aspect === '9:16' ? 210 : 170;
 
         ctx.save();
         ctx.beginPath();
-        ctx.roundRect(36, railY - 12, w - 72, railH + 24, 20);
+        ctx.roundRect(36, railY - 10, safeW + 12, railH + 20, 20);
         ctx.clip();
 
         const rails = [
@@ -318,17 +320,17 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
         });
         ctx.restore();
 
-        const scopeY = aspect === '9:16' ? 450 : 340;
-        const scopeH = aspect === '9:16' ? 310 : 185;
+        const scopeY = aspect === '9:16' ? 468 : 340;
+        const scopeH = aspect === '9:16' ? 225 : 185;
         ctx.fillStyle = '#0A0C10';
         ctx.beginPath();
-        ctx.roundRect(42, scopeY, w - 84, scopeH, 16);
+        ctx.roundRect(42, scopeY, safeW, scopeH, 16);
         ctx.fill();
-        drawOscilloscope(ctx, buffer, 54, scopeY, w - 108, scopeH, '#FFD166', 4);
+        drawOscilloscope(ctx, buffer, 54, scopeY, safeW - 24, scopeH, '#FFD166', 4);
 
-        const kbY = aspect === '9:16' ? 805 : 545;
-        const kbH = aspect === '9:16' ? 185 : 105;
-        drawKeyboard(ctx, 42, kbY, w - 84, kbH, notes, '#CF8A1E', '#38BDF8');
+        const kbY = aspect === '9:16' ? 715 : 545;
+        const kbH = aspect === '9:16' ? 145 : 105;
+        drawKeyboard(ctx, 42, kbY, safeW, kbH, notes, '#CF8A1E', '#38BDF8');
       }
 
       // ========================================================
@@ -336,15 +338,16 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
       // ========================================================
       else if (clipStyle === 'cuts') {
         const shot = beatIndex % 4; // 0: Filter Curve, 1: Oscillators Macro, 2: Keys Macro, 3: Full Scope
+        const safeRight = aspect === '9:16' ? 115 : 48;
         ctx.save();
         ctx.translate(w / 2, h / 2);
         ctx.scale(zoomPunch, zoomPunch);
         ctx.translate(-w / 2, -h / 2);
 
-        const cardX = 48;
-        const cardY = aspect === '9:16' ? 220 : 150;
-        const cardW = w - 96;
-        const cardH = aspect === '9:16' ? 680 : 420;
+        const cardX = 42;
+        const cardY = aspect === '9:16' ? 235 : 150;
+        const cardW = w - cardX - safeRight;
+        const cardH = aspect === '9:16' ? 620 : 420;
 
         ctx.fillStyle = '#12151A';
         ctx.beginPath();
@@ -444,9 +447,11 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
       // CLIP STYLE 3: 3D HERO DIAL (Live Rotating Cutoff + LED Ring)
       // ========================================================
       else if (clipStyle === 'hero-dial') {
-        const cx = w / 2;
-        const cy = aspect === '9:16' ? h * 0.43 : h * 0.46;
-        const dialR = aspect === '9:16' ? 165 : 135;
+        const safeRight = aspect === '9:16' ? 115 : 48;
+        const safeW = w - 42 - safeRight;
+        const cx = aspect === '9:16' ? 42 + safeW / 2 : w / 2;
+        const cy = aspect === '9:16' ? 445 : h * 0.46;
+        const dialR = aspect === '9:16' ? 145 : 135;
 
         // Live cutoff normalized (20..20000 log)
         const cutoffNorm = Math.log(Math.max(20, params.cutoff) / 20) / Math.log(1000);
@@ -520,15 +525,15 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
 
         // Live Cutoff & Fuzz Drive readout below dial
         ctx.fillStyle = '#E0F2FE';
-        ctx.font = 'bold 26px "JetBrains Mono", monospace';
+        ctx.font = 'bold 22px "JetBrains Mono", monospace';
         const cutLabel =
           params.cutoff >= 1000
             ? `${(params.cutoff / 1000).toFixed(2)} kHz`
             : `${Math.round(params.cutoff)} Hz`;
-        ctx.fillText(`CUTOFF: ${cutLabel}  •  RES: ${Math.round(params.resonance * 100)}%`, 48, cy + dialR + 115);
+        ctx.fillText(`CUTOFF: ${cutLabel}  •  RES: ${Math.round(params.resonance * 100)}%`, 42, cy + dialR + 95);
 
         if (aspect === '9:16') {
-          drawKeyboard(ctx, 48, h - 340, w - 96, 130, notes, '#38BDF8', '#FFD166');
+          drawKeyboard(ctx, 42, 725, safeW, 130, notes, '#38BDF8', '#FFD166');
         }
       }
 
@@ -536,21 +541,23 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
       // CLIP STYLE 4: SCOPE & KEY WATERFALL
       // ========================================================
       else if (clipStyle === 'waterfall') {
-        const scopeY = aspect === '9:16' ? 145 : 120;
-        const scopeH = aspect === '9:16' ? 280 : 190;
+        const safeRight = aspect === '9:16' ? 115 : 42;
+        const safeW = w - 42 - safeRight;
+        const scopeY = aspect === '9:16' ? 230 : 120;
+        const scopeH = aspect === '9:16' ? 225 : 190;
         ctx.fillStyle = '#070A0E';
         ctx.beginPath();
-        ctx.roundRect(42, scopeY, w - 84, scopeH, 16);
+        ctx.roundRect(42, scopeY, safeW, scopeH, 16);
         ctx.fill();
-        drawOscilloscope(ctx, buffer, 54, scopeY, w - 108, scopeH, '#84CC16', 4.5);
+        drawOscilloscope(ctx, buffer, 54, scopeY, safeW - 24, scopeH, '#84CC16', 4.5);
 
-        const kbY = aspect === '9:16' ? h - 360 : h - 180;
-        const kbH = aspect === '9:16' ? 165 : 105;
-        const wfTop = scopeY + scopeH + 12;
+        const kbY = aspect === '9:16' ? 720 : h - 180;
+        const kbH = aspect === '9:16' ? 140 : 105;
+        const wfTop = scopeY + scopeH + 10;
         const wfH = kbY - wfTop - 8;
 
         // Spawn rising neon note trails for active notes
-        const kw = (w - 84) / 18;
+        const kw = safeW / 18;
         notes.forEach((midi) => {
           const offset = midi - 48;
           if (offset >= 0 && offset < 30) {
@@ -577,7 +584,7 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
         // Update & draw rising note trails
         ctx.save();
         ctx.beginPath();
-        ctx.rect(42, wfTop, w - 84, wfH);
+        ctx.rect(42, wfTop, safeW, wfH);
         ctx.clip();
         particlesRef.current = particlesRef.current.filter((p) => p.y > wfTop - 20 && p.alpha > 0.04);
         particlesRef.current.forEach((p) => {
@@ -592,34 +599,36 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
         ctx.restore();
         ctx.globalAlpha = 1;
 
-        drawKeyboard(ctx, 42, kbY, w - 84, kbH, notes, '#84CC16', '#38BDF8');
+        drawKeyboard(ctx, 42, kbY, safeW, kbH, notes, '#84CC16', '#38BDF8');
       }
 
-      // Common Header Branding & Footer Watermark
+      // Common Header Branding & Footer Watermark (placed inside TikTok / YT Shorts Safe Zones!)
+      const headerY = aspect === '9:16' ? 168 : 62;
       ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 28px Inter, sans-serif';
-      ctx.fillText('MODEL-D WASM', 42, 62);
+      ctx.fillText('MODEL-D WASM', 42, headerY);
 
       const styleMeta = CLIP_STYLES.find((c) => c.id === clipStyle)!;
       ctx.fillStyle = styleMeta.accent;
       ctx.font = '600 15px "JetBrains Mono", monospace';
-      ctx.fillText(`${bpm} BPM // ${styleMeta.name.toUpperCase()}`, 42, 90);
+      ctx.fillText(`${bpm} BPM // ${styleMeta.name.toUpperCase()}`, 42, headerY + 28);
 
-      const footerY = aspect === '9:16' ? h - 125 : h - 32;
+      // Keep 9:16 footer text above y = 990 (h - 290) so TikTok/Shorts captions & buttons never overlap!
+      const footerY = aspect === '9:16' ? h - 365 : h - 32;
       ctx.fillStyle = '#F3E9D2';
-      ctx.font = 'bold 19px "JetBrains Mono", monospace';
+      ctx.font = 'bold 18px "JetBrains Mono", monospace';
       ctx.fillText(`S1: ${s1PresetName}`, 42, footerY);
       if (aspect === '9:16') {
         ctx.fillStyle = '#60A5FA';
-        ctx.fillText(`S2: ${s2PresetName}`, 42, footerY + 32);
-        ctx.fillStyle = 'rgba(255,255,255,0.65)';
-        ctx.font = '600 17px Inter, sans-serif';
+        ctx.fillText(`S2: ${s2PresetName}`, 42, footerY + 28);
+        ctx.fillStyle = 'rgba(255,255,255,0.72)';
+        ctx.font = '600 16px Inter, sans-serif';
         ctx.fillText(
           handle.trim()
             ? `Patch by ${handle.trim()}  •  Play in browser`
             : 'Play this exact synth in your browser',
           42,
-          h - 46
+          footerY + 62
         );
       } else {
         ctx.fillStyle = '#60A5FA';
