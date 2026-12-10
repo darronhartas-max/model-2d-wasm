@@ -97,7 +97,7 @@ class DrumMachineEngine {
     this.volume = Math.max(0, Math.min(1, vol));
     const ctx = synthEngine.getAudioContext();
     if (this.masterGain && ctx) {
-      this.masterGain.gain.setTargetAtTime(this.volume * 2.2, ctx.currentTime, 0.015);
+      this.masterGain.gain.setTargetAtTime(this.volume * 0.95, ctx.currentTime, 0.015);
     }
   }
 
@@ -111,23 +111,22 @@ class DrumMachineEngine {
 
     if (!this.masterGain) {
       this.masterGain = ctx.createGain();
-      this.masterGain.gain.value = this.volume * 2.2;
+      this.masterGain.gain.value = this.volume * 0.95;
 
-      // Warm analog bus soft-clipper (prevents digital clipping without compressor ducking)
-      const busClipper = ctx.createWaveShaper();
-      const curve = new Float32Array(512);
-      for (let i = 0; i < 512; i++) {
-        const x = (i * 2) / 512 - 1;
-        curve[i] = Math.tanh(x * 1.45) * 0.92;
-      }
-      busClipper.curve = curve;
+      // Headphone-safe brickwall peak limiter (-1.5 dBFS ceiling, zero clipping)
+      const safetyLimiter = ctx.createDynamicsCompressor();
+      safetyLimiter.threshold.value = -1.5;
+      safetyLimiter.knee.value = 0;
+      safetyLimiter.ratio.value = 20;
+      safetyLimiter.attack.value = 0.001;
+      safetyLimiter.release.value = 0.05;
 
-      this.masterGain.connect(busClipper);
+      this.masterGain.connect(safetyLimiter);
       const analyser = synthEngine.getAnalyser();
       if (analyser) {
-        busClipper.connect(analyser);
+        safetyLimiter.connect(analyser);
       } else {
-        busClipper.connect(ctx.destination);
+        safetyLimiter.connect(ctx.destination);
       }
     }
 
@@ -209,51 +208,40 @@ class DrumMachineEngine {
     if (!this.masterGain) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    const shaper = ctx.createWaveShaper();
 
-    // Subtle analog punch saturation curve
-    const curve = new Float32Array(256);
-    for (let i = 0; i < 256; i++) {
-      const x = (i * 2) / 256 - 1;
-      curve[i] = Math.tanh(x * 2.0);
-    }
-    shaper.curve = curve;
-
-    // Fast non-tonal 909-style pitch drop so kick hits hard without clashing with bass notes
+    // Clean, tight club kick: fast sweep to 52Hz (no flabby 28Hz sub-rumble or distortion)
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(175, time);
-    osc.frequency.exponentialRampToValueAtTime(48, time + 0.022);
-    osc.frequency.exponentialRampToValueAtTime(28, time + 0.095);
+    osc.frequency.setValueAtTime(145, time);
+    osc.frequency.exponentialRampToValueAtTime(52, time + 0.028);
+    osc.frequency.exponentialRampToValueAtTime(42, time + 0.125);
 
     gain.gain.setValueAtTime(0.001, time);
-    gain.gain.linearRampToValueAtTime(level * 1.0, time + 0.002);
-    // Hold punchy body for 40ms before tight exponential decay (high perceived RMS without tonal ring)
-    gain.gain.setValueAtTime(level * 0.92, time + 0.042);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.165);
+    gain.gain.linearRampToValueAtTime(level * 0.85, time + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.135);
 
-    osc.connect(shaper);
-    shaper.connect(gain);
+    osc.connect(gain);
     gain.connect(this.masterGain);
 
     osc.start(time);
-    osc.stop(time + 0.17);
+    osc.stop(time + 0.15);
 
-    // Subtle 909 beater transient click (filtered noise) for crispness in any key
+    // Crisp 909 beater transient click so kick cuts cleanly without distortion
     if (this.noiseBuffer) {
       const clickSrc = ctx.createBufferSource();
       clickSrc.buffer = this.noiseBuffer;
-      const lp = ctx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.value = 1100;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1800;
+      bp.Q.value = 1.2;
       const clickGain = ctx.createGain();
-      clickGain.gain.setValueAtTime(level * 0.45, time);
-      clickGain.gain.exponentialRampToValueAtTime(0.001, time + 0.014);
+      clickGain.gain.setValueAtTime(level * 0.35, time);
+      clickGain.gain.exponentialRampToValueAtTime(0.001, time + 0.01);
 
-      clickSrc.connect(lp);
-      lp.connect(clickGain);
+      clickSrc.connect(bp);
+      bp.connect(clickGain);
       clickGain.connect(this.masterGain);
       clickSrc.start(time);
-      clickSrc.stop(time + 0.02);
+      clickSrc.stop(time + 0.015);
     }
   }
 
@@ -272,8 +260,8 @@ class DrumMachineEngine {
 
       const gain = ctx.createGain();
       const t = time + offset;
-      const decay = idx === 2 ? 0.18 : 0.024;
-      gain.gain.setValueAtTime(level * 1.35, t);
+      const decay = idx === 2 ? 0.16 : 0.022;
+      gain.gain.setValueAtTime(level * 0.85, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + decay);
 
       src.connect(bp);
@@ -295,8 +283,8 @@ class DrumMachineEngine {
     hp.frequency.value = open ? 6800 : 8200;
 
     const gain = ctx.createGain();
-    const dur = open ? 0.22 : 0.055;
-    gain.gain.setValueAtTime(level * 1.05, time);
+    const dur = open ? 0.20 : 0.048;
+    gain.gain.setValueAtTime(level * 0.72, time);
     gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
 
     src.connect(hp);
