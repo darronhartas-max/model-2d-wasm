@@ -106,8 +106,8 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
           onClick={() => void handleToggleDrums()}
           className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
             drumsOn
-              ? 'bg-rose-600 text-white shadow-[0_0_12px_rgba(225,29,72,0.55)]'
-              : 'bg-[#15181D] text-white ring-1 ring-white/20 hover:bg-black/60'
+              ? 'bg-rose-600 text-white shadow-[0_0_12px_rgba(225,29,72,0.55)] ring-1 ring-rose-300/60'
+              : 'bg-[#53356E]/90 text-purple-100 ring-1 ring-purple-300/35 hover:bg-[#654185] hover:text-white'
           }`}
         >
           {drumsOn ? (
