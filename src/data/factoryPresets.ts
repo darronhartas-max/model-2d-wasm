@@ -732,35 +732,32 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       masterVol: 0.82,
     },
     auditionPattern: [
-      // Exact 16-step Confusion / Blade 303 pattern in C# minor @ 136 BPM (110ms / 16th)
-      // Steps 1-3: C#3 held & slid down to C#2 (continuous 3-step phrase)
-      { note: 49, durationMs: 130, delayMs: 0 }, // Step 1: C#3
-      { note: 49, durationMs: 130, delayMs: 110, glide: true }, // Step 2: C#3 tie/slide
-      { note: 37, durationMs: 105, delayMs: 220, glide: true }, // Step 3: C#2 tie
-      { note: 49, durationMs: 80, delayMs: 330 }, // Step 4: C#3
+      // Exact 16-step G2/G1 -> A#1/A#2 pattern @ 136 BPM (110ms / 16th) - Bar 1
+      { note: 43, durationMs: 235, delayMs: 0 }, // Steps 1-2: G2 Note On + Tie/Hold (overlaps into Step 3 slide)
+      { note: 31, durationMs: 105, delayMs: 220, glide: true }, // Step 3: G1 Tie/Hold (glide down -1 oct)
+      { note: 43, durationMs: 80, delayMs: 330 }, // Step 4: G2 Note On
       // Step 5: Rest
-      { note: 40, durationMs: 80, delayMs: 550 }, // Step 6: E2
-      { note: 40, durationMs: 80, delayMs: 660 }, // Step 7: E2
+      { note: 34, durationMs: 80, delayMs: 550 }, // Step 6: A#1 Note On
+      { note: 34, durationMs: 80, delayMs: 660 }, // Step 7: A#1 Note On
       // Step 8: Rest
-      { note: 40, durationMs: 80, delayMs: 880 }, // Step 9: E2
+      { note: 34, durationMs: 80, delayMs: 880 }, // Step 9: A#1 Note On
       // Step 10: Rest
-      { note: 52, durationMs: 205, delayMs: 1100 }, // Steps 11-12: E3 held/tied
-      { note: 52, durationMs: 80, delayMs: 1320 }, // Step 13: E3
-      { note: 52, durationMs: 80, delayMs: 1430 }, // Step 14: E3
+      { note: 46, durationMs: 205, delayMs: 1100 }, // Steps 11-12: A#2 Note On + Tie/Hold
+      { note: 46, durationMs: 80, delayMs: 1320 }, // Step 13: A#2 Note On
+      { note: 46, durationMs: 80, delayMs: 1430 }, // Step 14: A#2 Note On
       // Step 15: Rest
-      { note: 52, durationMs: 80, delayMs: 1650 }, // Step 16: E3
+      { note: 46, durationMs: 80, delayMs: 1650 }, // Step 16: A#2 Note On
       // Bar 2
-      { note: 49, durationMs: 130, delayMs: 1760 },
-      { note: 49, durationMs: 130, delayMs: 1870, glide: true },
-      { note: 37, durationMs: 105, delayMs: 1980, glide: true },
-      { note: 49, durationMs: 80, delayMs: 2090 },
-      { note: 40, durationMs: 80, delayMs: 2310 },
-      { note: 40, durationMs: 80, delayMs: 2420 },
-      { note: 40, durationMs: 80, delayMs: 2640 },
-      { note: 52, durationMs: 205, delayMs: 2860 },
-      { note: 52, durationMs: 80, delayMs: 3080 },
-      { note: 52, durationMs: 80, delayMs: 3190 },
-      { note: 52, durationMs: 80, delayMs: 3410 },
+      { note: 43, durationMs: 235, delayMs: 1760 },
+      { note: 31, durationMs: 105, delayMs: 1980, glide: true },
+      { note: 43, durationMs: 80, delayMs: 2090 },
+      { note: 34, durationMs: 80, delayMs: 2310 },
+      { note: 34, durationMs: 80, delayMs: 2420 },
+      { note: 34, durationMs: 80, delayMs: 2640 },
+      { note: 46, durationMs: 205, delayMs: 2860 },
+      { note: 46, durationMs: 80, delayMs: 3080 },
+      { note: 46, durationMs: 80, delayMs: 3190 },
+      { note: 46, durationMs: 80, delayMs: 3410 },
     ],
   },
 ];
