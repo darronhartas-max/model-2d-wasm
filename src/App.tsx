@@ -60,7 +60,6 @@ import { LegalPage } from './pages/LegalPage';
 import { Model2DArchPage } from './pages/Model2DArchPage';
 import { Model2DManualPage } from './pages/Model2DManualPage';
 import { ResourcesPage } from './pages/ResourcesPage';
-import model2dDebossImg from './assets/model2d-deboss.jpg';
 
 const PATH_TO_ROUTE: Record<string, SiteRoute> = {
   '/': 'home',
@@ -1358,19 +1357,64 @@ export function App() {
                 </div>
               </div>
 
-              {/* Photorealistic Stamped/Debossed Metal Faceplate Graphic */}
+              {/* Deeply Stamped / Debossed Metal Faceplate Branding (100% Transparent Background) */}
               <div className="flex flex-1 items-center justify-center px-2 select-none">
-                <img
-                  src={model2dDebossImg}
-                  alt="MODEL 2D"
-                  draggable={false}
-                  style={{
-                    maskImage: 'radial-gradient(ellipse 94% 88% at 50% 50%, black 60%, transparent 99%)',
-                    WebkitMaskImage:
-                      'radial-gradient(ellipse 94% 88% at 50% 50%, black 60%, transparent 99%)',
-                  }}
-                  className="w-full max-w-[205px] h-auto object-contain opacity-95 pointer-events-none"
-                />
+                <svg
+                  viewBox="0 0 240 52"
+                  className="h-12 w-auto overflow-visible pointer-events-none"
+                  role="img"
+                  aria-label="MODEL 2D"
+                >
+                  <defs>
+                    {/* Recessed floor gradient: darkest at top-left (blocked light), catching subtle bounce at bottom-right */}
+                    <linearGradient id="model2d-recess-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#140108" stopOpacity="0.82" />
+                      <stop offset="55%" stopColor="#2A0412" stopOpacity="0.72" />
+                      <stop offset="100%" stopColor="#5E102C" stopOpacity="0.58" />
+                    </linearGradient>
+
+                    <filter id="model2d-deep-deboss" x="-15%" y="-15%" width="130%" height="130%">
+                      {/* 1. Crisp bottom-right catch-light rim on the metal surface outside the stamp */}
+                      <feOffset in="SourceAlpha" dx="1.4" dy="1.6" result="rimOffset" />
+                      <feFlood floodColor="#FFD6E7" floodOpacity="0.46" result="rimColor" />
+                      <feComposite in="rimColor" in2="rimOffset" operator="in" result="rimLight" />
+
+                      {/* 2. Soft dark ambient lip around the carved edge */}
+                      <feOffset in="SourceAlpha" dx="-0.8" dy="-0.8" result="edgeOffset" />
+                      <feFlood floodColor="#100005" floodOpacity="0.65" result="edgeColor" />
+                      <feComposite in="edgeColor" in2="edgeOffset" operator="in" result="outerEdge" />
+
+                      {/* 3. Deep 3D inner wall shadow inside top-left of every letterform */}
+                      <feOffset in="SourceAlpha" dx="3" dy="3.5" result="innerOffset" />
+                      <feGaussianBlur in="innerOffset" stdDeviation="2.1" result="innerBlur" />
+                      <feComposite in="SourceAlpha" in2="innerBlur" operator="out" result="innerMask" />
+                      <feFlood floodColor="#090003" floodOpacity="0.96" result="innerShadowColor" />
+                      <feComposite in="innerShadowColor" in2="innerMask" operator="in" result="innerShadow" />
+
+                      <feMerge>
+                        <feMergeNode in="rimLight" />
+                        <feMergeNode in="outerEdge" />
+                        <feMergeNode in="SourceGraphic" />
+                        <feMergeNode in="innerShadow" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <text
+                    x="120"
+                    y="40"
+                    textAnchor="middle"
+                    fill="url(#model2d-recess-grad)"
+                    filter="url(#model2d-deep-deboss)"
+                    style={{
+                      fontFamily: "Impact, 'Haettenschweiler', 'Arial Narrow Bold', sans-serif",
+                      fontSize: '42px',
+                      fontWeight: 900,
+                      letterSpacing: '1.5px',
+                    }}
+                  >
+                    MODEL 2D
+                  </text>
+                </svg>
               </div>
             </ModuleRail>
 
