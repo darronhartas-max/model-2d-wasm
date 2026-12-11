@@ -11,6 +11,7 @@ import {
   Save,
   Sparkles,
   Square,
+  Trash2,
   Upload,
   Video,
   Waves,
@@ -357,6 +358,21 @@ export function App() {
     }));
   };
 
+  const isUserPresetSelected = userPresets.some((p) => p.id === selectedPresetId);
+
+  const handleDeleteLocalPreset = () => {
+    if (!isUserPresetSelected) return;
+    if (!window.confirm(`Delete saved preset "${currentPreset.name}"?`)) return;
+    const next = userPresets.filter((p) => p.id !== selectedPresetId);
+    setUserPresets(next);
+    try {
+      localStorage.setItem(LOCAL_PRESETS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+    loadPreset(FACTORY_PRESETS[0]);
+  };
+
   const handleVotePatch = async (patchId: string) => {
     try {
       await patchRepository.votePatch(patchId);
@@ -520,6 +536,18 @@ export function App() {
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
+
+                {isUserPresetSelected && (
+                  <button
+                    type="button"
+                    aria-label="Delete Saved Preset"
+                    title={`Delete "${currentPreset.name}"`}
+                    onClick={handleDeleteLocalPreset}
+                    className="rounded-lg p-1.5 text-rose-400 hover:bg-rose-500/15 hover:text-rose-300 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
 
               <div className="hidden sm:block h-4 w-px bg-white/10 mx-0.5" />
