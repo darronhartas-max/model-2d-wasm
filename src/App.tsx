@@ -1256,71 +1256,79 @@ export function App() {
                   onLearnHover={setLearnHover}
                 />
 
-                <div className="grid grid-cols-2 gap-x-2 gap-y-2 items-center justify-items-center">
+                <div className="grid grid-cols-2 gap-x-2 gap-y-2 items-center">
                   {/* Row 1 Left: Cutoff (XL) */}
-                  <RotaryKnob
-                    label="Cutoff"
-                    value={params.cutoff}
-                    defaultValue={DEFAULT_SYNTH_PARAMS.cutoff}
-                    min={20}
-                    max={20000}
-                    scale="log"
-                    accent="crimson"
-                    size="xl"
-                    coloredCap
-                    formatValue={(v) => (v >= 1000 ? `${(v / 1000).toFixed(2)}kHz` : `${Math.round(v)}Hz`)}
-                    onChange={(v) => updateParam('cutoff', v)}
-                    learnInfo={LEARN_TOOLTIPS.cutoff}
-                    learnMode={learnMode}
-                    onLearnHover={setLearnHover}
-                  />
+                  <div className="justify-self-start">
+                    <RotaryKnob
+                      label="Cutoff"
+                      value={params.cutoff}
+                      defaultValue={DEFAULT_SYNTH_PARAMS.cutoff}
+                      min={20}
+                      max={20000}
+                      scale="log"
+                      accent="crimson"
+                      size="xl"
+                      coloredCap
+                      formatValue={(v) => (v >= 1000 ? `${(v / 1000).toFixed(2)}kHz` : `${Math.round(v)}Hz`)}
+                      onChange={(v) => updateParam('cutoff', v)}
+                      learnInfo={LEARN_TOOLTIPS.cutoff}
+                      learnMode={learnMode}
+                      onLearnHover={setLearnHover}
+                    />
+                  </div>
                   {/* Row 1 Right: Resonance */}
-                  <RotaryKnob
-                    label="Resonance"
-                    value={params.resonance}
-                    defaultValue={DEFAULT_SYNTH_PARAMS.resonance}
-                    min={0}
-                    max={1}
-                    accent="crimson"
-                    size="sm"
-                    formatValue={(v) => `${Math.round(v * 100)}%`}
-                    onChange={(v) => updateParam('resonance', v)}
-                    learnInfo={LEARN_TOOLTIPS.resonance}
-                    learnMode={learnMode}
-                    onLearnHover={setLearnHover}
-                  />
+                  <div className="justify-self-end">
+                    <RotaryKnob
+                      label="Resonance"
+                      value={params.resonance}
+                      defaultValue={DEFAULT_SYNTH_PARAMS.resonance}
+                      min={0}
+                      max={1}
+                      accent="crimson"
+                      size="sm"
+                      formatValue={(v) => `${Math.round(v * 100)}%`}
+                      onChange={(v) => updateParam('resonance', v)}
+                      learnInfo={LEARN_TOOLTIPS.resonance}
+                      learnMode={learnMode}
+                      onLearnHover={setLearnHover}
+                    />
+                  </div>
 
                   {/* Row 2 Left: Filter Type */}
-                  <RockerSwitch
-                    label="Filter Type"
-                    offLabel="24dB"
-                    onLabel="303"
-                    checked={params.filterMode > 0.5}
-                    accent="crimson"
-                    onChange={(v) => updateParam('filterMode', v ? 1 : 0)}
-                    learnInfo={LEARN_TOOLTIPS.filterMode}
-                    learnMode={learnMode}
-                    onLearnHover={setLearnHover}
-                  />
+                  <div className="justify-self-start">
+                    <RockerSwitch
+                      label="Filter Type"
+                      offLabel="24dB"
+                      onLabel="303"
+                      checked={params.filterMode > 0.5}
+                      accent="crimson"
+                      onChange={(v) => updateParam('filterMode', v ? 1 : 0)}
+                      learnInfo={LEARN_TOOLTIPS.filterMode}
+                      learnMode={learnMode}
+                      onLearnHover={setLearnHover}
+                    />
+                  </div>
                   {/* Row 2 Right: Contour */}
-                  <RotaryKnob
-                    label="Contour"
-                    value={params.filterContour}
-                    defaultValue={DEFAULT_SYNTH_PARAMS.filterContour}
-                    min={-1}
-                    max={1}
-                    bipolar
-                    accent="crimson"
-                    size="sm"
-                    formatValue={(v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`}
-                    onChange={(v) => updateParam('filterContour', v)}
-                    learnInfo={LEARN_TOOLTIPS.filterContour}
-                    learnMode={learnMode}
-                    onLearnHover={setLearnHover}
-                  />
+                  <div className="justify-self-end">
+                    <RotaryKnob
+                      label="Contour"
+                      value={params.filterContour}
+                      defaultValue={DEFAULT_SYNTH_PARAMS.filterContour}
+                      min={-1}
+                      max={1}
+                      bipolar
+                      accent="crimson"
+                      size="sm"
+                      formatValue={(v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`}
+                      onChange={(v) => updateParam('filterContour', v)}
+                      learnInfo={LEARN_TOOLTIPS.filterContour}
+                      learnMode={learnMode}
+                      onLearnHover={setLearnHover}
+                    />
+                  </div>
 
                   {/* Row 3 Left: Key Track (label below to align with Vel→Filt) */}
-                  <div className="flex flex-col items-center self-end">
+                  <div className="flex flex-col items-center self-end justify-self-start">
                     <div className="w-24">
                       <SegmentedSelector
                         label=""
@@ -1338,7 +1346,7 @@ export function App() {
                     </span>
                   </div>
                   {/* Row 3 Right: Vel→Filt */}
-                  <div className="self-end">
+                  <div className="self-end justify-self-end">
                     <RotaryKnob
                       label="Vel→Filt"
                       value={params.velFilterAmt}
@@ -1358,10 +1366,10 @@ export function App() {
               </div>
 
               {/* Deeply Stamped / Debossed Metal Faceplate Branding (100% Transparent Background) */}
-              <div className="flex flex-1 items-center justify-center px-2 select-none">
+              <div className="flex flex-1 items-center justify-start select-none">
                 <svg
-                  viewBox="0 0 240 52"
-                  className="h-12 w-auto overflow-visible pointer-events-none"
+                  viewBox="0 0 185 48"
+                  className="w-full h-auto max-h-[76px] overflow-visible pointer-events-none"
                   role="img"
                   aria-label="MODEL 2D"
                 >
@@ -1400,16 +1408,16 @@ export function App() {
                     </filter>
                   </defs>
                   <text
-                    x="120"
-                    y="40"
-                    textAnchor="middle"
+                    x="2"
+                    y="38"
+                    textAnchor="start"
                     fill="url(#model2d-recess-grad)"
                     filter="url(#model2d-deep-deboss)"
                     style={{
                       fontFamily: "Impact, 'Haettenschweiler', 'Arial Narrow Bold', sans-serif",
-                      fontSize: '42px',
+                      fontSize: '44px',
                       fontWeight: 900,
-                      letterSpacing: '1.5px',
+                      letterSpacing: '1.2px',
                     }}
                   >
                     MODEL 2D
