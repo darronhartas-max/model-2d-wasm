@@ -34,14 +34,14 @@ const ADVANTAGES = [
   {
     title: 'Hardware WebMIDI & Playability',
     description:
-      'Plug in any USB MIDI controller (Pitch Bend, Mod Wheel CC1, Cutoff CC74, velocity-driven 303 Accent), or jam immediately with QWERTY keys and touch glissando.',
+      'Plug in any USB MIDI controller (Pitch Bend, Mod Wheel CC1, Cutoff CC74, continuous Velocity → Filter/Amp, velocity 100+ Accent), or play across the 3.5-octave keybed with QWERTY and touch glissando.',
     accent: '#A82E5B',
     icon: <Radio className="h-4 w-4 text-white" />,
   },
   {
-    title: 'Built-In Drums, Seq & Social Video',
+    title: 'Groove Clock, Swing, .WAV & Video',
     description:
-      'Layer a live Synth 2 lead over Synth 1\'s 16-step sequencer and 909/808 drums, then export a 9:16 TikTok/YouTube Short or 16:9 clip in one click.',
+      'Layer Synth 2 over Synth 1\'s 16-step sequencer and drums with 50%–72% UKG Shuffle/Swing, then export 2/4-bar 16-bit .WAV loops for your DAW or 9:16 / 16:9 social videos.',
     accent: '#CF8A1E',
     icon: <Video className="h-4 w-4 text-white" />,
   },

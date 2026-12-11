@@ -1,8 +1,8 @@
 {
   "name": "web-synth",
   "private": true,
-  "version": "1.0.0",
-  "versionBaseCommit": 79,
+  "version": "1.1.0",
+  "versionBaseCommit": 104,
   "type": "module",
   "browserslist": [
     "defaults"

@@ -27,22 +27,22 @@ export const SYNTHDEPOT_PRODUCTS: SynthDepotProduct[] = [
     name: 'MODEL 2D WASM',
     tagline: 'Dual-Synth Analog-Style & Acid-Style Hybrid',
     description:
-      'Two independent Faust WebAssembly AudioWorklet synthesizers with switchable 24dB 4-pole ladder & 18dB 3-pole diode filters, hard-clipping fuzz, 16-step sequencer, EDM drum machine, WebMIDI, and 9:16 social video export.',
+      'Two independent Faust WebAssembly AudioWorklet synthesizers with switchable 24dB 4-pole ladder & 18dB 3-pole diode filters, hard-clipping fuzz, 16-step sequencer, Groove Clock drums with UKG Swing, WebMIDI velocity sensitivity, DAW .WAV loop export, and 9:16 social video.',
     status: 'live',
     accent: '#1976D2',
     route: 'model-2d',
-    badges: ['Faust WASM', 'Dual Synth', 'WebMIDI', 'Free & Open Source'],
+    badges: ['Faust WASM', 'Dual Synth', 'WAV + Video Export', 'Free & Open Source'],
   },
   {
     id: 'preset-vault',
-    name: 'Community Patch Vault',
-    tagline: 'Shareable URL Patches & Creator Leaderboards',
+    name: 'Cloud Patch Vault & Remix Trees',
+    tagline: 'Short /p/<id> Links, Live Audition & Creator Leaderboards',
     description:
-      'Dial in a bass, lead, or acid sequence, share it via a compact URL, or publish directly to the Top Sound Designers leaderboard inside MODEL 2D WASM.',
+      'Dial in a bass, lead, or acid sequence, share it via a short /p/<id> link, audition community patches before loading, and explore parent-to-child Remix Trees.',
     status: 'live',
     accent: '#CF8A1E',
     route: 'model-2d',
-    badges: ['URL Serialization', 'Leaderboards', '18+ Factory Presets'],
+    badges: ['Short /p/ URLs', 'Remix Trees', 'Live Audition'],
   },
   {
     id: 'future-poly-lab',

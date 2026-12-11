@@ -41,11 +41,11 @@ const DSP_STAGES = [
   },
   {
     stage: '05',
-    title: 'Sample-Accurate AudioParam Sequencer & WebMIDI Bridge',
-    badge: 'Timing',
+    title: 'Swung Groove Clock, .WAV Export & Cloud Patch API',
+    badge: 'Timing & I/O',
     color: '#E09F3E',
     detail:
-      'Lookahead Web Audio scheduling aligns 16-step Synth 1 patterns, synthesized drum hits, and LFO/delay clocks to the hardware audio clock—staying rock-solid even while rendering 9:16 or 16:9 social video exports in the browser.',
+      'Lookahead Web Audio scheduling aligns 16-step Synth 1 patterns, synthesized drum hits, BPM-synced LFO/delay, and 50%–72% UKG swing to the hardware audio clock—while supporting bar-accurate 16-bit stereo .WAV loop export, 9:16/16:9 video capture, and a rate-limited Node.js Cloud Patch API with /p/<id> remix trees.',
   },
 ];
 

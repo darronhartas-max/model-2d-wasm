@@ -21,50 +21,50 @@ const SIGNAL_RAILS = [
     name: '02 // Ladder & Diode Filters',
     accent: '#4F9EE8',
     summary:
-      'Switchable 24dB/oct 4-pole ladder filter and 18dB/oct 3-pole acid-style diode ladder filter with self-oscillating resonance, key tracking, and dedicated ADSR envelope.',
+      'Switchable 24dB/oct 4-pole ladder filter and 18dB/oct 3-pole acid-style diode ladder filter with self-oscillating resonance, key tracking, Vel→Filt dynamics, and dedicated ADSR envelope.',
     tips: [
       'Choose the Diode 18dB mode for squelchy acid lines and vocal-like midrange resonance.',
-      'High MIDI velocity (100+) triggers 303 Accent: boosting filter envelope depth and shortening decay.',
+      'Use Vel→Filt to scale filter envelope opening continuously from MIDI velocity, while velocity 100+ triggers Accent.',
     ],
   },
   {
     name: '03 // Envelopes & Modulation',
     accent: '#E09F3E',
     summary:
-      'Snappy exponential Filter and Amp ADSR envelopes alongside a multi-shape LFO (Sine, Triangle, Square, Sample & Hold) routable to pitch, filter cutoff, and pulse width.',
+      'Snappy Filter and Amp ADSR envelopes with Vel→Amp dynamics, alongside a phase-resettable LFO (Tri, Square, S&H) with FREE/SYNC Key-Reset and BPM-synced rates (1/1 to 1/16).',
     tips: [
-      'Keep Amp Attack near 0ms and Filter Decay tight for punchy funk and house basslines.',
-      'Route Mod Wheel (CC1) or LFO Depth to Cutoff for expressive live phrasing.',
+      'Enable LFO Key-Reset (SYNC) to lock LFO sweeps and S&H steps to every new note-on.',
+      'Use LFO Sync to lock vibrato or filter wobble to musical divisions of the Master BPM.',
     ],
   },
   {
-    name: '04 // Drive & Analog FX',
+    name: '04 // Drive, FX & Presets',
     accent: '#B565D9',
     summary:
-      'Pre-HPF hard-clipping fuzz, stereo analog-style BBD chorus, tempo-synced ping-pong delay, algorithmic hall reverb, and a mastering FET-style peak limiter.',
+      'Pre-HPF hard-clipping fuzz, stereo analog-style BBD chorus, BPM-synced tape delay (DLY Sync), algorithmic hall reverb, FET-style limiter, plus the mustard Presets & Riff audition panel.',
     tips: [
       'Keep Delay dry on Synth 1 (Sequencer Bass) so low-end grooves stay tight, and add stereo delay/chorus on Synth 2 (Lead).',
-      'Engage Drive after the 18dB Diode filter to get the classic screaming rave acid bite.',
+      'Save custom patches locally (with 1-click delete) or preview them instantly using the Play Riff & Loop controls.',
     ],
   },
   {
-    name: '05 // 16-Step Sequencer & Drums',
+    name: '05 // 16-Step Sequencer & Groove Clock',
     accent: '#38B2AC',
     summary:
-      'Sample-accurate 16-step sequencer with Tie/Hold, Glide, Accent, 10 curated house/disco/EDM patterns with root keys, and a synced 10-pattern punchy drum machine.',
+      'Sample-accurate 16-step sequencer with Tie/Hold, Glide, Accent, 10 curated house/disco/EDM patterns, 10 synced drum grooves, and a toggleable SWG Shuffle/Swing slider (50% straight to 72% UKG).',
     tips: [
+      'Toggle SWG ON/OFF in the Groove Clock rail to A/B straight 16ths against triplet shuffle or heavy UKG swing.',
       'Use the live key-shift buttons (I / IV / V / VI) next to the octave controls to transpose progressions on the fly.',
-      'Save your own custom 16-step patterns locally or share the entire patch via URL.',
     ],
   },
   {
-    name: '06 // Social Video Recorder',
+    name: '06 // .WAV Loop & Social Video Export',
     accent: '#E5486D',
     summary:
-      'Built-in 9:16 Vertical Shorts (TikTok / YouTube Shorts) and 16:9 Landscape recorder capturing live audio + automated camera pans, zooms, and safe-zone overlays.',
+      'Inside the Rec modal, export uncompressed 2-bar or 4-bar 16-bit stereo .WAV loops synced to Master BPM for your DAW, or record 9:16 Vertical Shorts and 16:9 Landscape videos.',
     tips: [
-      'Tweak filter cutoff and resonance live while recording—all dial movements are captured in sync.',
-      'Export directly as a ready-to-post video file with zero external screen-recording software.',
+      'Use DAW .WAV Loop Export to bounce clean 2-bar or 4-bar stems ready to drop into Ableton, Logic, or FL Studio.',
+      'For social clips, tweak filter cutoff and resonance live while recording—all dial movements are captured in sync.',
     ],
   },
 ];
@@ -137,16 +137,17 @@ export const Model2DManualPage: React.FC<Model2DManualPageProps> = ({ onNavigate
 
           <div className="rounded-xl border border-[#383F4B] bg-[#191D24]/90 p-6">
             <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#E09F3E] mb-2">
-              Instant Patch Sharing
+              Cloud Patch Vault &amp; Remix Trees
             </div>
             <h2 className="text-xl font-semibold text-[#F5EFE6] mb-2">
-              Zero-Account URL Presets
+              Short /p/&lt;id&gt; Links &amp; Live Audition
             </h2>
             <p className="text-sm text-[#A8B0BD] leading-relaxed mb-4">
-              Every dial position on MODEL 2D WASM serializes directly into the browser URL via{' '}
-              <code className="text-[#EDE6D8] bg-[#12151A] px-1.5 py-0.5 rounded">?patch=...</code>. Copy the address
-              bar at any time to bookmark a sound or send it to another producer—opening the link boots straight into
-              the synth with your exact patch loaded.
+              Publish tweaked patches to <strong>Community Patches</strong> to get a short{' '}
+              <code className="text-[#EDE6D8] bg-[#12151A] px-1.5 py-0.5 rounded">/p/&lt;id&gt;</code> share link and
+              join the public <strong>Remix Trees</strong>. Preview any community sound directly in the drawer before
+              loading it, or use <code className="text-[#EDE6D8] bg-[#12151A] px-1.5 py-0.5 rounded">?patch=...</code>{' '}
+              URLs for private sharing.
             </p>
             <div className="text-xs font-mono text-[#8E96A4] border-t border-[#2B313B] pt-3">
               Local user presets and custom 16-step sequences are also persisted automatically in browser storage.
