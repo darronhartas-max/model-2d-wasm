@@ -5,7 +5,25 @@ export interface LearnTooltipInfo {
   description: string;
 }
 
-export const LEARN_TOOLTIPS: Record<SynthParamKey | 'pitchBend' | 'modWheel' | 'oscilloscope' | 'filterDisplay', LearnTooltipInfo> = {
+export type LearnTooltipKey =
+  | SynthParamKey
+  | 'pitchBend'
+  | 'modWheel'
+  | 'oscilloscope'
+  | 'filterDisplay'
+  | 'lfoBpmSync'
+  | 'delayBpmSync'
+  | 'synthChannel'
+  | 'presetsRiff'
+  | 'grooveDrums'
+  | 'grooveBpm'
+  | 'grooveSwing'
+  | 'grooveSeq'
+  | 'seqPatterns'
+  | 'seqSteps'
+  | 'octaveShift';
+
+export const LEARN_TOOLTIPS: Record<LearnTooltipKey, LearnTooltipInfo> = {
   duophonic: {
     title: 'Mono / Duo Mode',
     description: 'Mono plays one note at a time for classic bass and leads. Duo splits Osc 1 and Osc 2 to play two-note intervals simultaneously.',
@@ -205,5 +223,49 @@ export const LEARN_TOOLTIPS: Record<SynthParamKey | 'pitchBend' | 'modWheel' | '
   filterDisplay: {
     title: 'Ladder Filter Curve',
     description: 'Visualizes the 24dB/oct low-pass frequency response and the resonant peak at the current cutoff.',
+  },
+  lfoBpmSync: {
+    title: 'LFO BPM Sync',
+    description: 'Locks the LFO rate to musical subdivisions (1/1 to 1/16) of the Master Clock BPM for tempo-tight wobbles and sweeps.',
+  },
+  delayBpmSync: {
+    title: 'Delay BPM Sync',
+    description: 'Locks the stereo tape delay time to musical subdivisions (1/2 to 1/16) of the Master Clock BPM.',
+  },
+  synthChannel: {
+    title: 'Dual-Synth Channel Toggle',
+    description: 'Switches the front panel between Synth 1 (driven by the 16-Step Sequencer) and Synth 2 (independent live lead channel).',
+  },
+  presetsRiff: {
+    title: 'Presets & Riff Audition',
+    description: 'Browse factory or saved user presets, save/delete your own patches, and preview them with Play Riff, Loop, and Speed.',
+  },
+  grooveDrums: {
+    title: 'Groove Clock Drums & Level',
+    description: 'Starts or stops the synthesized 10-pattern EDM/house drum machine locked to Master BPM, with dedicated LVL mix.',
+  },
+  grooveBpm: {
+    title: 'Master Clock BPM',
+    description: 'Sets the global tempo (80–180 BPM) shared by the Drum Machine, 16-Step Sequencer, LFO Sync, and Delay Sync.',
+  },
+  grooveSwing: {
+    title: 'Shuffle / Swing (50%–72% UKG)',
+    description: 'Toggle SWG ON/OFF and dial off-beat 16th-note swing from straight 50% up to triplet shuffle (66%) and full UKG (72%).',
+  },
+  grooveSeq: {
+    title: '16-Step Sequencer & Steps',
+    description: 'Starts or stops the Synth 1 16-step sequencer and expands or collapses the step editor below.',
+  },
+  seqPatterns: {
+    title: 'Sequencer Patterns & Harmonic Shift',
+    description: 'Load curated 16-step grooves, save your own, shift octaves, transpose live to I / IV / V / VI, or generate a new pattern with Rand.',
+  },
+  seqSteps: {
+    title: '16-Step Pads (Note / ON / ACC / SLD)',
+    description: 'Set each step’s pitch (or click a note to step-record from MIDI/keys), toggle Gate ON, Acid Accent (ACC), or Legato Slide (SLD).',
+  },
+  octaveShift: {
+    title: 'Keyboard Octave Shift (Z / X)',
+    description: 'Shifts the 3.5-octave on-screen keyboard and QWERTY keys up or down by octaves.',
   },
 };

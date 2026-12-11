@@ -7,6 +7,7 @@ import {
   loadUserSequences,
   saveUserSequence,
 } from '../../data/sequencerPresets';
+import { LEARN_TOOLTIPS, LearnTooltipInfo } from '../../data/learnTooltips';
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
@@ -25,6 +26,8 @@ interface SequencerRailProps {
   selectedStepIdx: number | null;
   onSelectStep: (idx: number | null) => void;
   onChangeSteps: (next: SeqStep[]) => void;
+  learnMode?: boolean;
+  onLearnHover?: (info: LearnTooltipInfo | null) => void;
 }
 
 export const SequencerRail: React.FC<SequencerRailProps> = ({
@@ -34,6 +37,8 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
   selectedStepIdx,
   onSelectStep,
   onChangeSteps,
+  learnMode,
+  onLearnHover,
 }) => {
   const [userSequences, setUserSequences] = useState<SequencerPreset[]>(() =>
     loadUserSequences()
@@ -131,7 +136,11 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div
+          onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.seqPatterns)}
+          onMouseLeave={() => learnMode && onLearnHover?.(null)}
+          className="flex flex-wrap items-center gap-1.5"
+        >
           {/* Preset & Saved Sequences Dropdown */}
           <select
             value={selectedSeqId}
@@ -232,7 +241,11 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
       </div>
 
       {/* 16-Step Grid (8 columns on mobile, 16 columns on desktop) */}
-      <div className="grid grid-cols-4 sm:grid-cols-8 lg:grid-cols-16 gap-1.5">
+      <div
+        onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.seqSteps)}
+        onMouseLeave={() => learnMode && onLearnHover?.(null)}
+        className="grid grid-cols-4 sm:grid-cols-8 lg:grid-cols-16 gap-1.5"
+      >
         {steps.map((step, idx) => {
           const isPlayhead = isPlaying && currentStep === idx;
           const isSelected = selectedStepIdx === idx;

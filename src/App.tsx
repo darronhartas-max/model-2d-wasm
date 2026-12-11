@@ -786,7 +786,11 @@ export function App() {
                 />
               </div>
 
-              <div className="flex items-center justify-between gap-1.5 rounded-lg bg-[#0F1216] px-2 py-1 ring-1 ring-white/10">
+              <div
+                onMouseEnter={() => learnMode && setLearnHover(LEARN_TOOLTIPS.lfoBpmSync)}
+                onMouseLeave={() => learnMode && setLearnHover(null)}
+                className="flex items-center justify-between gap-1.5 rounded-lg bg-[#0F1216] px-2 py-1 ring-1 ring-white/10"
+              >
                 <button
                   type="button"
                   onClick={() => setLfoBpmSync((s) => !s)}
@@ -1025,6 +1029,11 @@ export function App() {
                 badge="AUDITION"
                 className="flex"
               >
+                <div
+                  onMouseEnter={() => learnMode && setLearnHover(LEARN_TOOLTIPS.presetsRiff)}
+                  onMouseLeave={() => learnMode && setLearnHover(null)}
+                  className="flex flex-col gap-2"
+                >
                 <div className="flex items-center gap-1 rounded-lg bg-[#14171A] p-1 ring-1 ring-white/15">
                   <button
                     type="button"
@@ -1157,6 +1166,7 @@ export function App() {
                       {audition.speed.toFixed(2)}×
                     </span>
                   </div>
+                </div>
                 </div>
               </ModuleRail>
             </div>
@@ -1596,7 +1606,11 @@ export function App() {
               className={`xl:col-span-2 ${mobileModule === 'fx' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
             >
               {/* Dual-Synth Selector Toggle (S1 = Sequencer/Bass, S2 = Live Lead) */}
-              <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#0F1216] p-0.5 ring-1 ring-white/15">
+              <div
+                onMouseEnter={() => learnMode && setLearnHover(LEARN_TOOLTIPS.synthChannel)}
+                onMouseLeave={() => learnMode && setLearnHover(null)}
+                className="grid grid-cols-2 gap-1 rounded-lg bg-[#0F1216] p-0.5 ring-1 ring-white/15"
+              >
                 <button
                   type="button"
                   onClick={() => handleSwitchSynth(1)}
@@ -1623,7 +1637,11 @@ export function App() {
 
               <Oscilloscope learnMode={learnMode} onLearnHover={setLearnHover} />
 
-              <div className="flex items-center justify-between gap-1.5 rounded-lg bg-[#0F1216] px-2 py-1 ring-1 ring-white/10">
+              <div
+                onMouseEnter={() => learnMode && setLearnHover(LEARN_TOOLTIPS.delayBpmSync)}
+                onMouseLeave={() => learnMode && setLearnHover(null)}
+                className="flex items-center justify-between gap-1.5 rounded-lg bg-[#0F1216] px-2 py-1 ring-1 ring-white/10"
+              >
                 <button
                   type="button"
                   onClick={() => setDelayBpmSync((s) => !s)}
@@ -1781,6 +1799,8 @@ export function App() {
             onBpmChange={setBpm}
             showSequencer={showSequencer}
             onToggleShowSequencer={() => setShowSequencer((s) => !s)}
+            learnMode={learnMode}
+            onLearnHover={setLearnHover}
           />
 
           {/* COLLAPSIBLE 16-STEP SEQUENCER RAIL */}
@@ -1792,6 +1812,8 @@ export function App() {
               selectedStepIdx={selectedSeqStep}
               onSelectStep={setSelectedSeqStep}
               onChangeSteps={setSeqSteps}
+              learnMode={learnMode}
+              onLearnHover={setLearnHover}
             />
           )}
 

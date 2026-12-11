@@ -238,7 +238,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
                 className="pointer-events-none absolute left-1 right-1 h-3 -translate-y-1/2 rounded-sm bg-gradient-to-b from-[#64B5F6] to-[#1976D2] shadow-[0_2px_6px_rgba(25,118,210,0.85),inset_0_1px_0_rgba(255,255,255,0.5)]"
               />
             </div>
-            <span className="font-mono text-[9px] font-semibold uppercase text-[#8E96A3]">
+            <span className="font-mono text-[9px] font-semibold uppercase text-[#CBD2DC]">
               PITCH [C]
             </span>
           </div>
@@ -277,7 +277,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
                 className="pointer-events-none absolute left-1 right-1 h-3 -translate-y-1/2 rounded-sm bg-gradient-to-b from-[#FFD166] to-[#C6831E] shadow-[0_2px_6px_rgba(198,131,30,0.85),inset_0_1px_0_rgba(255,255,255,0.5)]"
               />
             </div>
-            <span className="font-mono text-[9px] font-semibold uppercase text-[#8E96A3]">
+            <span className="font-mono text-[9px] font-semibold uppercase text-[#CBD2DC]">
               MOD [V]
             </span>
           </div>
@@ -303,7 +303,13 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
         </div>
 
         {/* Octave Shift Z/X */}
-        <div className="flex flex-col items-center gap-1">
+        <div
+          className={`flex flex-col items-center gap-1 rounded-lg p-1 ${
+            learnMode ? 'ring-1 ring-amber-300/50 hover:ring-amber-300' : ''
+          }`}
+          onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.octaveShift)}
+          onMouseLeave={() => learnMode && onLearnHover?.(null)}
+        >
           <div className="flex items-center gap-1 rounded bg-[#111316] p-0.5 ring-1 ring-white/10">
             <button
               type="button"
@@ -323,7 +329,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
               + X
             </button>
           </div>
-          <span className="font-mono text-[8px] uppercase tracking-wider text-[#6E7785]">
+          <span className="font-mono text-[8px] uppercase tracking-wider text-[#B5BDC8]">
             OCTAVE SHIFT
           </span>
         </div>

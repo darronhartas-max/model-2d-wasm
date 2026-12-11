@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp, Drum, ListMusic, Play, Square } from 'lucide-react';
 import { DrumPattern, EDM_DRUM_PATTERNS, drumMachine } from '../../audio/DrumMachineEngine';
+import { LEARN_TOOLTIPS, LearnTooltipInfo } from '../../data/learnTooltips';
 
 interface DrumClockRailProps {
   bpm: number;
   onBpmChange: (bpm: number) => void;
   showSequencer: boolean;
   onToggleShowSequencer: () => void;
+  learnMode?: boolean;
+  onLearnHover?: (info: LearnTooltipInfo | null) => void;
 }
 
 export const DrumClockRail: React.FC<DrumClockRailProps> = ({
@@ -14,6 +17,8 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
   onBpmChange,
   showSequencer,
   onToggleShowSequencer,
+  learnMode,
+  onLearnHover,
 }) => {
   const [drumsOn, setDrumsOn] = useState(false);
   const [seqOn, setSeqOn] = useState(false);
@@ -106,6 +111,8 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
         <button
           type="button"
           onClick={() => void handleToggleDrums()}
+          onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.grooveDrums)}
+          onMouseLeave={() => learnMode && onLearnHover?.(null)}
           className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
             drumsOn
               ? 'bg-rose-600 text-white shadow-[0_0_12px_rgba(225,29,72,0.55)] ring-1 ring-rose-300/60'
@@ -130,6 +137,8 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
             handlePatternChange(e.target.value);
             e.currentTarget.blur();
           }}
+          onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.grooveDrums)}
+          onMouseLeave={() => learnMode && onLearnHover?.(null)}
           aria-label="Drum Pattern"
           className="rounded-lg bg-[#15181D] px-2.5 py-1.5 font-mono text-xs font-semibold text-[#F3E9D2] ring-1 ring-white/15 focus:outline-none cursor-pointer"
         >
@@ -141,7 +150,11 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
         </select>
 
         {/* Master BPM Stepper */}
-        <div className="flex items-center gap-1.5 rounded-lg bg-[#15181D] px-2 py-1 ring-1 ring-white/15">
+        <div
+          onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.grooveBpm)}
+          onMouseLeave={() => learnMode && onLearnHover?.(null)}
+          className="flex items-center gap-1.5 rounded-lg bg-[#15181D] px-2 py-1 ring-1 ring-white/15"
+        >
           <button
             type="button"
             onClick={() => handleBpmInput(bpm - 1)}
@@ -164,6 +177,8 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
         {/* Compact Linear Shuffle / Swing Toggle + Slider (50% Straight -> 72% Full UKG) */}
         <div
           title="Toggle Shuffle / Swing ON/OFF (50% Straight → 66% Triplet → 72% Full UKG)"
+          onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.grooveSwing)}
+          onMouseLeave={() => learnMode && onLearnHover?.(null)}
           className="flex items-center gap-1.5 rounded-lg bg-[#15181D] px-2 py-1 ring-1 ring-white/15"
         >
           <button
@@ -212,7 +227,11 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
 
       {/* Right Controls: Drum Level + Seq + Expand/Collapse Step Grid */}
       <div className="flex items-center gap-2">
-        <div className="flex items-center gap-1.5 rounded-lg bg-[#15181D] px-2.5 py-1 ring-1 ring-white/15">
+        <div
+          onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.grooveDrums)}
+          onMouseLeave={() => learnMode && onLearnHover?.(null)}
+          className="flex items-center gap-1.5 rounded-lg bg-[#15181D] px-2.5 py-1 ring-1 ring-white/15"
+        >
           <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-white/75">
             LVL
           </span>
@@ -236,6 +255,8 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
         <button
           type="button"
           onClick={() => void handleToggleSeq()}
+          onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.grooveSeq)}
+          onMouseLeave={() => learnMode && onLearnHover?.(null)}
           className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
             seqOn
               ? 'bg-[#1976D2] text-white shadow-[0_0_12px_rgba(25,118,210,0.65)] ring-1 ring-[#64B5F6]/70'
@@ -256,6 +277,8 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
         <button
           type="button"
           onClick={onToggleShowSequencer}
+          onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.grooveSeq)}
+          onMouseLeave={() => learnMode && onLearnHover?.(null)}
           className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
             showSequencer
               ? 'bg-[#174B63] text-white ring-1 ring-sky-400/40'

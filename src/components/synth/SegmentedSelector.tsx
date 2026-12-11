@@ -58,7 +58,7 @@ export function SegmentedSelector<T extends number>({
               className={`flex flex-1 items-center justify-center rounded-md px-1.5 py-1.5 font-mono text-[10px] font-bold transition-all cursor-pointer ${
                 active
                   ? 'text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_2px_4px_rgba(0,0,0,0.5)]'
-                  : 'text-white/55 hover:text-white/95'
+                  : 'text-white/75 hover:text-white'
               }`}
             >
               {opt.icon ?? opt.label}
@@ -67,7 +67,7 @@ export function SegmentedSelector<T extends number>({
         })}
       </div>
       {label && (
-        <span className="text-[9px] font-bold uppercase tracking-[0.09em] text-white/85">
+        <span className="text-[9px] font-bold uppercase tracking-[0.09em] text-white/95 drop-shadow-sm">
           {label}
         </span>
       )}

@@ -50,10 +50,10 @@ export const RockerSwitch: React.FC<RockerSwitchProps> = ({
           learnMode ? 'hover:ring-amber-400/70' : ''
         }`}
       >
-        <span className={checked ? 'text-[#5A6270]' : 'text-[#E6E8EB]'}>{offLabel}</span>
-        <span className={checked ? 'text-amber-300' : 'text-[#5A6270]'}>{onLabel}</span>
+        <span className={checked ? 'text-[#8E96A3]' : 'text-[#F3F4F6]'}>{offLabel}</span>
+        <span className={checked ? 'text-amber-300' : 'text-[#8E96A3]'}>{onLabel}</span>
       </button>
-      <span className="text-[9px] font-semibold uppercase tracking-[0.08em] text-[#9AA2AE]">
+      <span className="text-[9px] font-bold uppercase tracking-[0.08em] text-white/95 drop-shadow-sm">
         {label}
       </span>
     </div>
