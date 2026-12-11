@@ -17,15 +17,15 @@ const DSP_STAGES = [
   },
   {
     stage: '02',
-    title: 'Dual Filter Topology: 24dB Moog Ladder vs 18dB Diode Ladder',
+    title: 'Dual Filter Topology: 24dB 4-Pole Ladder vs 18dB 3-Pole Diode Ladder',
     badge: 'Faust DSP',
     color: '#4F9EE8',
     detail:
-      'Compiled from Faust DSP into WebAssembly: choose between a classic 4-pole 24dB/oct ladder (ve.moogLadder) for warm, rounded subtractive bass and a 3-pole 18dB/oct diode ladder (ve.diodeLadder) for hollow, screaming 303-style resonance with fixed-time slide and accent coupling.',
+      'Compiled from Faust DSP into WebAssembly: choose between a classic 4-pole 24dB/oct ladder filter for warm, rounded subtractive bass and a 3-pole 18dB/oct diode ladder filter for hollow, screaming acid-style resonance with fixed-time slide and accent coupling.',
   },
   {
     stage: '03',
-    title: 'Pre-HPF Hard-Clipping Fuzz (DS-1 / Big Muff Character)',
+    title: 'Pre-HPF Hard-Clipping Fuzz Stage',
     badge: 'Saturation',
     color: '#B565D9',
     detail:
@@ -33,11 +33,11 @@ const DSP_STAGES = [
   },
   {
     stage: '04',
-    title: 'Stereo Analog BBD Chorus, Synced Delay & 1176 FET Limiter',
+    title: 'Stereo Analog-Style BBD Chorus, Synced Delay & FET Limiter',
     badge: 'Master Bus',
     color: '#38B2AC',
     detail:
-      'Dual-channel outputs sum into a stereo modulation & space bus featuring an analog-voiced chorus, tempo-locked ping-pong delay, algorithmic hall reverb, and a mastering co.limiter_1176_R4_mono stage to protect headphones and monitors during extreme resonance sweeps.',
+      'Dual-channel outputs sum into a stereo modulation & space bus featuring an analog-voiced chorus, tempo-locked ping-pong delay, algorithmic hall reverb, and a mastering FET-style peak limiter stage to protect headphones and monitors during extreme resonance sweeps.',
   },
   {
     stage: '05',

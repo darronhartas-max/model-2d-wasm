@@ -24,9 +24,9 @@ export const SYNTHDEPOT_PRODUCTS: SynthDepotProduct[] = [
   {
     id: 'model-2d-wasm',
     name: 'MODEL 2D WASM',
-    tagline: 'Dual-Synth Minimoog + TB-303 Hybrid',
+    tagline: 'Dual-Synth Analog-Style & Acid-Style Hybrid',
     description:
-      'Two independent Faust WebAssembly AudioWorklet synthesizers with switchable 24dB Moog & 303 Diode filters, DS-1 fuzz, 16-step sequencer, EDM drum machine, WebMIDI, and 9:16 social video export.',
+      'Two independent Faust WebAssembly AudioWorklet synthesizers with switchable 24dB 4-pole ladder & 18dB 3-pole diode filters, hard-clipping fuzz, 16-step sequencer, EDM drum machine, WebMIDI, and 9:16 social video export.',
     status: 'live',
     accent: '#1976D2',
     route: 'model-2d',
@@ -80,7 +80,7 @@ export const PRODUCER_RESOURCES: ProducerResource[] = [
     title: 'Faust DSP & WebAssembly Architecture',
     category: 'Engineering',
     description:
-      'Technical deep dive into PolyBLEP anti-aliasing, Moog vs. 303 Diode ladder filters, sample-accurate AudioParam sequencing, and client-side video capture.',
+      'Technical deep dive into PolyBLEP anti-aliasing, 24dB 4-pole vs. 18dB 3-pole diode ladder filters, sample-accurate AudioParam sequencing, and client-side video capture.',
     accent: '#A82E5B',
     actionLabel: 'View Architecture',
     route: 'model-2d-architecture',

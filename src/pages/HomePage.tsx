@@ -20,7 +20,7 @@ const ADVANTAGES = [
   {
     title: 'Zero-Compromise WebAssembly DSP',
     description:
-      'Compiled from Faust DSP straight into a real-time AudioWorkletNode—anti-aliased PolyBLEP oscillators, tanh saturation, Moog 24dB & 303 Diode ladder filters, and 1176 limiting.',
+      'Compiled from Faust DSP straight into a real-time AudioWorkletNode—anti-aliased PolyBLEP oscillators, tanh saturation, 24dB ladder & 18dB diode filters, and FET-style limiting.',
     accent: '#1B6B85',
     icon: <Cpu className="h-4 w-4 text-white" />,
   },
@@ -68,7 +68,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#B5BDC8] sm:text-base">
               Built by music producer &amp; developer <strong className="text-white">Darron H Lee</strong>.
               Play our flagship <strong className="text-white">MODEL 2D WASM</strong> dual-synth—a
-              Minimoog Model D &amp; TB-303 hybrid powered by Faust WebAssembly—with zero installation,
+              classic analog-style &amp; acid-style hybrid powered by Faust WebAssembly—with zero installation,
               plug-and-play WebMIDI, and instant social video export.
             </p>
 

@@ -21,7 +21,7 @@ const SIGNAL_RAILS = [
     name: '02 // Ladder & Diode Filters',
     accent: '#4F9EE8',
     summary:
-      'Switchable 24dB/oct Moog-style ladder filter and 18dB/oct 303-style diode ladder filter with self-oscillating resonance, key tracking, and dedicated ADSR envelope.',
+      'Switchable 24dB/oct 4-pole ladder filter and 18dB/oct 3-pole acid-style diode ladder filter with self-oscillating resonance, key tracking, and dedicated ADSR envelope.',
     tips: [
       'Choose the Diode 18dB mode for squelchy acid lines and vocal-like midrange resonance.',
       'High MIDI velocity (100+) triggers 303 Accent: boosting filter envelope depth and shortening decay.',
@@ -41,7 +41,7 @@ const SIGNAL_RAILS = [
     name: '04 // Drive & Analog FX',
     accent: '#B565D9',
     summary:
-      'Pre-HPF Big Muff / DS-1 style hard-clipping fuzz, stereo analog BBD chorus, tempo-synced ping-pong delay, algorithmic hall reverb, and a mastering 1176-style FET limiter.',
+      'Pre-HPF hard-clipping fuzz, stereo analog-style BBD chorus, tempo-synced ping-pong delay, algorithmic hall reverb, and a mastering FET-style peak limiter.',
     tips: [
       'Keep Delay dry on Synth 1 (Sequencer Bass) so low-end grooves stay tight, and add stereo delay/chorus on Synth 2 (Lead).',
       'Engage Drive after the 18dB Diode filter to get the classic screaming rave acid bite.',
