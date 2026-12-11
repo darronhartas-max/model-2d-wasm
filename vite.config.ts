@@ -7,6 +7,12 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['@grame/faustwasm'],
   },
+  esbuild: {
+    minifyIdentifiers: false,
+  },
+  build: {
+    target: 'es2022',
+  },
   server: {
     headers: {
       'Cross-Origin-Opener-Policy': 'same-origin',
