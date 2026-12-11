@@ -1594,7 +1594,7 @@ export function App() {
                   onClick={() => handleSwitchSynth(1)}
                   className={`rounded-md py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
                     activeSynthId === 1
-                      ? 'bg-[#C6831E] text-white shadow'
+                      ? 'bg-[#C4A623] text-[#111316] shadow-[0_0_10px_rgba(196,166,35,0.45)] ring-1 ring-[#FFE66D]/60'
                       : 'text-white/55 hover:text-white'
                   }`}
                 >
@@ -1605,7 +1605,7 @@ export function App() {
                   onClick={() => handleSwitchSynth(2)}
                   className={`rounded-md py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
                     activeSynthId === 2
-                      ? 'bg-[#1976D2] text-white shadow'
+                      ? 'bg-[#C4A623] text-[#111316] shadow-[0_0_10px_rgba(196,166,35,0.45)] ring-1 ring-[#FFE66D]/60'
                       : 'text-white/55 hover:text-white'
                   }`}
                 >
