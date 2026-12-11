@@ -25,10 +25,12 @@ jobs:
       - name: Build project
         run: npm run build
 
-      - name: Deploy via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./dist/
+      - name: Deploy to VPS
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p 9947 51.195.136.55 >> ~/.ssh/known_hosts
+          tar -C ./dist -czf - . | ssh -i ~/.ssh/deploy_key -p 9947 debian@51.195.136.55 "rm -rf /srv/sites/synthdepot/html/* && tar -xzf - -C /srv/sites/synthdepot/html"
