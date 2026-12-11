@@ -600,138 +600,7 @@ export function App() {
               )}
             </div>
 
-            {/* PRESET BAR + AUDITION RIFF */}
-            <div className="flex w-full sm:w-auto flex-wrap items-center justify-between gap-1.5 rounded-xl bg-[#14171A] p-1 shadow-inner ring-1 ring-white/10">
-              <div className="basis-full sm:basis-auto flex min-w-0 flex-1 sm:flex-initial items-center gap-1">
-                <button
-                  type="button"
-                  aria-label="Previous Preset"
-                  onClick={() => stepPreset(-1)}
-                  className="rounded-lg p-1.5 text-[#9AA2AE] hover:bg-white/10 hover:text-white cursor-pointer"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-
-                <select
-                  value={selectedPresetId}
-                  onChange={(e) => {
-                    const found = allPresets.find((p) => p.id === e.target.value);
-                    if (found) loadPreset(found);
-                    e.currentTarget.blur();
-                  }}
-                  aria-label="Select Factory Preset"
-                  className="min-w-0 flex-1 sm:flex-initial sm:max-w-none truncate bg-transparent px-1 py-1 font-mono text-xs font-semibold text-[#F3E9D2] focus:outline-none cursor-pointer"
-                >
-                  {(['Bass', 'Lead', 'Brass', 'Synth', 'FX'] as const).map((cat) => (
-                    <optgroup key={cat} label={`── ${cat} ──`} className="bg-[#1B1F24] text-amber-300">
-                      {FACTORY_PRESETS.filter((p) => p.category === cat).map((p) => (
-                        <option key={p.id} value={p.id} className="bg-[#1B1F24] text-white">
-                          [{p.category}] {p.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                  {userPresets.length > 0 && (
-                    <optgroup label="Saved User Presets" className="bg-[#1B1F24] text-white">
-                      {userPresets.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          ★ {p.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                  )}
-                </select>
-
-                <button
-                  type="button"
-                  aria-label="Next Preset"
-                  onClick={() => stepPreset(1)}
-                  className="rounded-lg p-1.5 text-[#9AA2AE] hover:bg-white/10 hover:text-white cursor-pointer"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-
-                {isUserPresetSelected && (
-                  <button
-                    type="button"
-                    aria-label="Delete Saved Preset"
-                    title={`Delete "${currentPreset.name}"`}
-                    onClick={handleDeleteLocalPreset}
-                    className="rounded-lg p-1.5 text-rose-400 hover:bg-rose-500/15 hover:text-rose-300 cursor-pointer"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
-
-              <div className="hidden sm:block h-4 w-px bg-white/10 mx-0.5" />
-
-              {/* Play Riff / Stop Audition Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  if (audition.isPlaying) {
-                    audition.stop();
-                  } else {
-                    void audition.play(currentPreset.auditionPattern, currentPreset.auditionLengthMs);
-                  }
-                }}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                  audition.isPlaying
-                    ? 'bg-rose-600 text-white shadow-[0_0_12px_rgba(225,29,72,0.5)]'
-                    : 'bg-[#C6831E] text-white hover:bg-[#D99124] shadow'
-                }`}
-              >
-                {audition.isPlaying ? (
-                  <>
-                    <Square className="h-3 w-3 fill-current" /> Stop
-                  </>
-                ) : (
-                  <>
-                    <Play className="h-3 w-3 fill-current" /> Play Riff
-                  </>
-                )}
-              </button>
-
-              {/* Loop / Lock Toggle */}
-              <button
-                type="button"
-                title={audition.loop ? 'Loop Locked ON (click to disable)' : 'Loop Riff Continuously'}
-                aria-pressed={audition.loop}
-                onClick={() => audition.setLoop(!audition.loop)}
-                className={`flex items-center gap-1 rounded-lg px-2 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                  audition.loop
-                    ? 'bg-[#1976D2] text-white shadow-[0_0_10px_rgba(25,118,210,0.55)] ring-1 ring-[#64B5F6]/50'
-                    : 'bg-[#1D2127] text-[#8E96A3] ring-1 ring-white/10 hover:text-white'
-                }`}
-              >
-                <Repeat className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Loop</span>
-              </button>
-
-              {/* Compact Riff Speed Control (0.5x - 2.0x) */}
-              <div
-                title="Riff Speed (double-click to reset 1.0x)"
-                onDoubleClick={() => audition.setSpeed(1.0)}
-                className="flex items-center gap-1.5 rounded-lg bg-[#1D2127] px-2 py-1 ring-1 ring-white/10"
-              >
-                <input
-                  type="range"
-                  min={0.5}
-                  max={2.0}
-                  step={0.05}
-                  value={audition.speed}
-                  onChange={(e) => audition.setSpeed(Number(e.target.value))}
-                  aria-label="Riff Speed"
-                  className="w-14 sm:w-16 accent-[#C6831E] cursor-pointer"
-                />
-                <span className="w-8 text-right font-mono text-[10px] font-bold text-[#F3E9D2]">
-                  {audition.speed.toFixed(2)}×
-                </span>
-              </div>
-            </div>
-
-            {/* RIGHT ACTION CONTROLS: Share, Save, Submit, Community, Learn Mode */}
+            {/* RIGHT ACTION CONTROLS: Share, Rec, Submit, Community, Learn Mode, Version */}
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
@@ -741,16 +610,6 @@ export function App() {
               >
                 <Link2 className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">{copiedLink ? 'Copied!' : 'Share'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleSaveLocalPreset}
-                title="Save preset to browser"
-                className="flex items-center gap-1 rounded-lg bg-[#252A30] px-2.5 py-1.5 text-xs font-semibold text-[#C5CCD6] ring-1 ring-white/10 hover:bg-white/10 hover:text-white cursor-pointer"
-              >
-                <Save className="h-3.5 w-3.5" />
-                <span className="hidden xl:inline">Save</span>
               </button>
 
               <button
@@ -1010,152 +869,297 @@ export function App() {
               </div>
             </ModuleRail>
 
-            {/* 2. OSCILLATORS 1 & 2 (Teal #1B6B85) */}
-            <ModuleRail
-              title="Oscillators"
-              accent="teal"
-              icon={<SawGlyph className="h-4 w-6" />}
-              badge="POLYBLEP"
-              className={`xl:col-span-3 ${mobileModule === 'osc' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
-            >
-              {/* OSC 1 */}
-              <div className="rounded-lg bg-black/20 p-2 ring-1 ring-white/15 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-bold tracking-widest text-sky-400">
-                    OSC 1
-                  </span>
-                  <div className="w-40">
-                    <SegmentedSelector
-                      label=""
-                      value={Math.round(params.osc1Wave)}
-                      options={WAVE_OPTIONS}
+            {/* 2. OSCILLATORS 1 & 2 (Teal #1B6B85) + PRESETS & RIFF (Mustard #C6831E) */}
+            <div className="xl:col-span-3 flex flex-col gap-2">
+              <ModuleRail
+                title="Oscillators"
+                accent="teal"
+                icon={<SawGlyph className="h-4 w-6" />}
+                badge="POLYBLEP"
+                className={`${mobileModule === 'osc' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
+              >
+                {/* OSC 1 */}
+                <div className="rounded-lg bg-black/20 p-1.5 ring-1 ring-white/15 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] font-bold tracking-widest text-sky-400">
+                      OSC 1
+                    </span>
+                    <div className="w-40">
+                      <SegmentedSelector
+                        label=""
+                        value={Math.round(params.osc1Wave)}
+                        options={WAVE_OPTIONS}
+                        accent="teal"
+                        onChange={(v) => updateParam('osc1Wave', v)}
+                        learnInfo={LEARN_TOOLTIPS.osc1Wave}
+                        learnMode={learnMode}
+                        onLearnHover={setLearnHover}
+                      />
+                    </div>
+                  </div>
+                  <SegmentedSelector
+                    label=""
+                    value={Math.round(params.osc1Range)}
+                    options={RANGE_OPTIONS}
+                    accent="teal"
+                    onChange={(v) => updateParam('osc1Range', v)}
+                    learnInfo={LEARN_TOOLTIPS.osc1Range}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                  <div className="grid grid-cols-3 gap-1 place-items-center">
+                    <RotaryKnob
+                      label="Tune"
+                      value={params.osc1Tune}
+                      defaultValue={DEFAULT_SYNTH_PARAMS.osc1Tune}
+                      min={-7}
+                      max={7}
+                      step={0.01}
+                      bipolar
                       accent="teal"
-                      onChange={(v) => updateParam('osc1Wave', v)}
-                      learnInfo={LEARN_TOOLTIPS.osc1Wave}
+                      size="sm"
+                      formatValue={(v) => `${v >= 0 ? '+' : ''}${v.toFixed(2)}st`}
+                      onChange={(v) => updateParam('osc1Tune', v)}
+                      learnInfo={LEARN_TOOLTIPS.osc1Tune}
                       learnMode={learnMode}
                       onLearnHover={setLearnHover}
                     />
+                    <RotaryKnob
+                      label="Pulse Width"
+                      value={params.osc1PW}
+                      defaultValue={DEFAULT_SYNTH_PARAMS.osc1PW}
+                      min={0.05}
+                      max={0.95}
+                      accent="teal"
+                      size="sm"
+                      formatValue={(v) => `${Math.round(v * 100)}%`}
+                      onChange={(v) => updateParam('osc1PW', v)}
+                      learnInfo={LEARN_TOOLTIPS.osc1PW}
+                      learnMode={learnMode}
+                      onLearnHover={setLearnHover}
+                    />
+                    <div aria-hidden="true" />
                   </div>
                 </div>
-                <SegmentedSelector
-                  label="Range"
-                  value={Math.round(params.osc1Range)}
-                  options={RANGE_OPTIONS}
-                  accent="teal"
-                  onChange={(v) => updateParam('osc1Range', v)}
-                  learnInfo={LEARN_TOOLTIPS.osc1Range}
-                  learnMode={learnMode}
-                  onLearnHover={setLearnHover}
-                />
-                <div className="grid grid-cols-3 gap-1 place-items-center">
-                  <RotaryKnob
-                    label="Tune"
-                    value={params.osc1Tune}
-                    defaultValue={DEFAULT_SYNTH_PARAMS.osc1Tune}
-                    min={-7}
-                    max={7}
-                    step={0.01}
-                    bipolar
-                    accent="teal"
-                    size="sm"
-                    formatValue={(v) => `${v >= 0 ? '+' : ''}${v.toFixed(2)}st`}
-                    onChange={(v) => updateParam('osc1Tune', v)}
-                    learnInfo={LEARN_TOOLTIPS.osc1Tune}
-                    learnMode={learnMode}
-                    onLearnHover={setLearnHover}
-                  />
-                  <RotaryKnob
-                    label="Pulse Width"
-                    value={params.osc1PW}
-                    defaultValue={DEFAULT_SYNTH_PARAMS.osc1PW}
-                    min={0.05}
-                    max={0.95}
-                    accent="teal"
-                    size="sm"
-                    formatValue={(v) => `${Math.round(v * 100)}%`}
-                    onChange={(v) => updateParam('osc1PW', v)}
-                    learnInfo={LEARN_TOOLTIPS.osc1PW}
-                    learnMode={learnMode}
-                    onLearnHover={setLearnHover}
-                  />
-                  <div aria-hidden="true" />
-                </div>
-              </div>
 
-              {/* OSC 2 */}
-              <div className="rounded-lg bg-black/20 p-2 ring-1 ring-white/15 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-bold tracking-widest text-sky-400">
-                    OSC 2
-                  </span>
-                  <div className="w-40">
-                    <SegmentedSelector
-                      label=""
-                      value={Math.round(params.osc2Wave)}
-                      options={WAVE_OPTIONS}
+                {/* OSC 2 */}
+                <div className="rounded-lg bg-black/20 p-1.5 ring-1 ring-white/15 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] font-bold tracking-widest text-sky-400">
+                      OSC 2
+                    </span>
+                    <div className="w-40">
+                      <SegmentedSelector
+                        label=""
+                        value={Math.round(params.osc2Wave)}
+                        options={WAVE_OPTIONS}
+                        accent="teal"
+                        onChange={(v) => updateParam('osc2Wave', v)}
+                        learnInfo={LEARN_TOOLTIPS.osc2Wave}
+                        learnMode={learnMode}
+                        onLearnHover={setLearnHover}
+                      />
+                    </div>
+                  </div>
+                  <SegmentedSelector
+                    label=""
+                    value={Math.round(params.osc2Range)}
+                    options={RANGE_OPTIONS}
+                    accent="teal"
+                    onChange={(v) => updateParam('osc2Range', v)}
+                    learnInfo={LEARN_TOOLTIPS.osc2Range}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                  <div className="grid grid-cols-3 gap-1 place-items-center">
+                    <RotaryKnob
+                      label="Fine Tune"
+                      value={params.osc2Tune}
+                      defaultValue={DEFAULT_SYNTH_PARAMS.osc2Tune}
+                      min={-7}
+                      max={7}
+                      step={0.01}
+                      bipolar
                       accent="teal"
-                      onChange={(v) => updateParam('osc2Wave', v)}
-                      learnInfo={LEARN_TOOLTIPS.osc2Wave}
+                      size="sm"
+                      formatValue={(v) => `${v >= 0 ? '+' : ''}${v.toFixed(2)}st`}
+                      onChange={(v) => updateParam('osc2Tune', v)}
+                      learnInfo={LEARN_TOOLTIPS.osc2Tune}
+                      learnMode={learnMode}
+                      onLearnHover={setLearnHover}
+                    />
+                    <RotaryKnob
+                      label="Pulse Width"
+                      value={params.osc2PW}
+                      defaultValue={DEFAULT_SYNTH_PARAMS.osc2PW}
+                      min={0.05}
+                      max={0.95}
+                      accent="teal"
+                      size="sm"
+                      formatValue={(v) => `${Math.round(v * 100)}%`}
+                      onChange={(v) => updateParam('osc2PW', v)}
+                      learnInfo={LEARN_TOOLTIPS.osc2PW}
+                      learnMode={learnMode}
+                      onLearnHover={setLearnHover}
+                    />
+                    <RockerSwitch
+                      label="Hard Sync"
+                      offLabel="OFF"
+                      onLabel="SYNC"
+                      checked={params.oscSync > 0.5}
+                      accent="teal"
+                      onChange={(v) => updateParam('oscSync', v ? 1 : 0)}
+                      learnInfo={LEARN_TOOLTIPS.oscSync}
                       learnMode={learnMode}
                       onLearnHover={setLearnHover}
                     />
                   </div>
                 </div>
-                <SegmentedSelector
-                  label="Range"
-                  value={Math.round(params.osc2Range)}
-                  options={RANGE_OPTIONS}
-                  accent="teal"
-                  onChange={(v) => updateParam('osc2Range', v)}
-                  learnInfo={LEARN_TOOLTIPS.osc2Range}
-                  learnMode={learnMode}
-                  onLearnHover={setLearnHover}
-                />
-                <div className="grid grid-cols-3 gap-1 place-items-center">
-                  <RotaryKnob
-                    label="Fine Tune"
-                    value={params.osc2Tune}
-                    defaultValue={DEFAULT_SYNTH_PARAMS.osc2Tune}
-                    min={-7}
-                    max={7}
-                    step={0.01}
-                    bipolar
-                    accent="teal"
-                    size="sm"
-                    formatValue={(v) => `${v >= 0 ? '+' : ''}${v.toFixed(2)}st`}
-                    onChange={(v) => updateParam('osc2Tune', v)}
-                    learnInfo={LEARN_TOOLTIPS.osc2Tune}
-                    learnMode={learnMode}
-                    onLearnHover={setLearnHover}
-                  />
-                  <RotaryKnob
-                    label="Pulse Width"
-                    value={params.osc2PW}
-                    defaultValue={DEFAULT_SYNTH_PARAMS.osc2PW}
-                    min={0.05}
-                    max={0.95}
-                    accent="teal"
-                    size="sm"
-                    formatValue={(v) => `${Math.round(v * 100)}%`}
-                    onChange={(v) => updateParam('osc2PW', v)}
-                    learnInfo={LEARN_TOOLTIPS.osc2PW}
-                    learnMode={learnMode}
-                    onLearnHover={setLearnHover}
-                  />
-                  <RockerSwitch
-                    label="Hard Sync"
-                    offLabel="OFF"
-                    onLabel="SYNC"
-                    checked={params.oscSync > 0.5}
-                    accent="teal"
-                    onChange={(v) => updateParam('oscSync', v ? 1 : 0)}
-                    learnInfo={LEARN_TOOLTIPS.oscSync}
-                    learnMode={learnMode}
-                    onLearnHover={setLearnHover}
-                  />
+              </ModuleRail>
+
+              {/* MUSTARD YELLOW PRESETS & AUDITION RIFF PANEL */}
+              <ModuleRail
+                title="Presets & Riff"
+                accent="amber"
+                icon={<Play className="h-3.5 w-3.5" />}
+                badge="AUDITION"
+                className="flex-1 flex"
+              >
+                <div className="flex items-center gap-1 rounded-lg bg-[#14171A] p-1 ring-1 ring-white/15">
+                  <button
+                    type="button"
+                    aria-label="Previous Preset"
+                    onClick={() => stepPreset(-1)}
+                    className="rounded p-1 text-[#9AA2AE] hover:bg-white/10 hover:text-white cursor-pointer"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                  </button>
+
+                  <select
+                    value={selectedPresetId}
+                    onChange={(e) => {
+                      const found = allPresets.find((p) => p.id === e.target.value);
+                      if (found) loadPreset(found);
+                      e.currentTarget.blur();
+                    }}
+                    aria-label="Select Factory Preset"
+                    className="min-w-0 flex-1 truncate bg-transparent px-1 py-0.5 font-mono text-[11px] font-semibold text-[#F3E9D2] focus:outline-none cursor-pointer"
+                  >
+                    {(['Bass', 'Lead', 'Brass', 'Synth', 'FX'] as const).map((cat) => (
+                      <optgroup key={cat} label={`── ${cat} ──`} className="bg-[#1B1F24] text-amber-300">
+                        {FACTORY_PRESETS.filter((p) => p.category === cat).map((p) => (
+                          <option key={p.id} value={p.id} className="bg-[#1B1F24] text-white">
+                            [{p.category}] {p.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                    {userPresets.length > 0 && (
+                      <optgroup label="Saved User Presets" className="bg-[#1B1F24] text-white">
+                        {userPresets.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            ★ {p.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                  </select>
+
+                  <button
+                    type="button"
+                    aria-label="Next Preset"
+                    onClick={() => stepPreset(1)}
+                    className="rounded p-1 text-[#9AA2AE] hover:bg-white/10 hover:text-white cursor-pointer"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleSaveLocalPreset}
+                    title="Save preset to browser"
+                    className="rounded p-1 text-[#C5CCD6] hover:bg-white/10 hover:text-white cursor-pointer"
+                  >
+                    <Save className="h-3.5 w-3.5" />
+                  </button>
+
+                  {isUserPresetSelected && (
+                    <button
+                      type="button"
+                      aria-label="Delete Saved Preset"
+                      title={`Delete "${currentPreset.name}"`}
+                      onClick={handleDeleteLocalPreset}
+                      className="rounded p-1 text-rose-400 hover:bg-rose-500/15 hover:text-rose-300 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
-              </div>
-            </ModuleRail>
+
+                <div className="flex items-center justify-between gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (audition.isPlaying) {
+                        audition.stop();
+                      } else {
+                        void audition.play(currentPreset.auditionPattern, currentPreset.auditionLengthMs);
+                      }
+                    }}
+                    className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                      audition.isPlaying
+                        ? 'bg-rose-600 text-white shadow-[0_0_12px_rgba(225,29,72,0.5)]'
+                        : 'bg-[#14171A] text-amber-200 ring-1 ring-white/20 hover:bg-black/60 hover:text-white'
+                    }`}
+                  >
+                    {audition.isPlaying ? (
+                      <>
+                        <Square className="h-3 w-3 fill-current" /> Stop
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-3 w-3 fill-current" /> Play Riff
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    title={audition.loop ? 'Loop Locked ON (click to disable)' : 'Loop Riff Continuously'}
+                    aria-pressed={audition.loop}
+                    onClick={() => audition.setLoop(!audition.loop)}
+                    className={`flex items-center gap-1 rounded-lg px-2 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                      audition.loop
+                        ? 'bg-[#1976D2] text-white shadow-[0_0_10px_rgba(25,118,210,0.55)] ring-1 ring-[#64B5F6]/50'
+                        : 'bg-[#14171A] text-[#9AA2AE] ring-1 ring-white/15 hover:text-white'
+                    }`}
+                  >
+                    <Repeat className="h-3 w-3" />
+                    <span>Loop</span>
+                  </button>
+
+                  <div
+                    title="Riff Speed (double-click to reset 1.0x)"
+                    onDoubleClick={() => audition.setSpeed(1.0)}
+                    className="flex flex-1 items-center justify-end gap-1 rounded-lg bg-[#14171A] px-2 py-1 ring-1 ring-white/15"
+                  >
+                    <input
+                      type="range"
+                      min={0.5}
+                      max={2.0}
+                      step={0.05}
+                      value={audition.speed}
+                      onChange={(e) => audition.setSpeed(Number(e.target.value))}
+                      aria-label="Riff Speed"
+                      className="w-12 accent-amber-400 cursor-pointer"
+                    />
+                    <span className="w-8 text-right font-mono text-[10px] font-bold text-[#F3E9D2]">
+                      {audition.speed.toFixed(2)}×
+                    </span>
+                  </div>
+                </div>
+              </ModuleRail>
+            </div>
 
             {/* 3. MIXER (Olive #5D872C) */}
             <ModuleRail
