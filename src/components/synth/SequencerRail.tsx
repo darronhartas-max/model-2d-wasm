@@ -148,6 +148,7 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
               handleSelectSequence(e.target.value);
               e.currentTarget.blur();
             }}
+            onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.seqPreset)}
             aria-label="Select 16-Step Sequence"
             className="rounded-lg bg-[#0E1115] px-2 py-1 font-mono text-[10px] font-semibold text-[#F3E9D2] ring-1 ring-white/15 focus:outline-none cursor-pointer"
           >
@@ -172,6 +173,7 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
           <button
             type="button"
             onClick={handleSaveSequence}
+            onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.seqSave)}
             title="Save current 16-step sequence"
             className="flex items-center gap-1 rounded-lg bg-[#121519] px-2 py-1 font-mono text-[10px] font-bold uppercase text-sky-300 ring-1 ring-white/15 hover:bg-sky-500/20 cursor-pointer"
           >
@@ -181,6 +183,7 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
           <button
             type="button"
             onClick={() => handleTranspose(-12)}
+            onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.seqOctave)}
             title="Transpose -1 Octave"
             className="flex items-center gap-0.5 rounded-lg bg-[#121519] px-2 py-1 font-mono text-[10px] font-bold text-[#C5CCD6] ring-1 ring-white/15 hover:text-white cursor-pointer"
           >
@@ -189,6 +192,7 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
           <button
             type="button"
             onClick={() => handleTranspose(12)}
+            onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.seqOctave)}
             title="Transpose +1 Octave"
             className="flex items-center gap-0.5 rounded-lg bg-[#121519] px-2 py-1 font-mono text-[10px] font-bold text-[#C5CCD6] ring-1 ring-white/15 hover:text-white cursor-pointer"
           >
@@ -196,7 +200,10 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
           </button>
 
           {/* Live EDM Key/Interval Shift: Root (I), 4th (IV), 5th (V), Minor 6th (VI) */}
-          <div className="flex items-center rounded-lg bg-[#0E1115] p-0.5 ring-1 ring-white/15">
+          <div
+            onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.seqHarmonic)}
+            className="flex items-center rounded-lg bg-[#0E1115] p-0.5 ring-1 ring-white/15"
+          >
             {[
               { shift: 0, label: 'I', title: 'Root Key (0 st)' },
               { shift: 5, label: 'IV', title: '4th (+5 st)' },
@@ -224,6 +231,7 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
           <button
             type="button"
             onClick={handleRandomize}
+            onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.seqRand)}
             title="Generate C-minor EDM/Acid sequence"
             className="flex items-center gap-1 rounded-lg bg-[#2596BE] px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] hover:bg-[#2DAAD6] cursor-pointer"
           >
@@ -232,6 +240,7 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
           <button
             type="button"
             onClick={handleClear}
+            onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.seqClear)}
             title="Clear all steps"
             className="flex items-center gap-1 rounded-lg bg-[#121519] px-2 py-1 font-mono text-[10px] font-bold uppercase text-rose-300 ring-1 ring-white/15 hover:bg-rose-500/20 cursor-pointer"
           >
@@ -275,7 +284,10 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
               </div>
 
               {/* Note Pitch Selector (click to arm MIDI/keyboard entry, +/- to nudge) */}
-              <div className="flex w-full items-center justify-between rounded bg-[#0E1115] px-0.5 py-0.5 ring-1 ring-white/10">
+              <div
+                onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.seqNote)}
+                className="flex w-full items-center justify-between rounded bg-[#0E1115] px-0.5 py-0.5 ring-1 ring-white/10"
+              >
                 <button
                   type="button"
                   onClick={() => updateStep(idx, { note: Math.max(24, step.note - 1) })}
@@ -306,6 +318,7 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
               <button
                 type="button"
                 onClick={() => updateStep(idx, { active: !step.active })}
+                onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.seqGate)}
                 className={`h-5 w-full rounded font-mono text-[9px] font-extrabold uppercase transition-all cursor-pointer ${
                   step.active
                     ? isPlayhead
@@ -323,6 +336,7 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
                   type="button"
                   title="303 Accent"
                   onClick={() => updateStep(idx, { accent: !step.accent })}
+                  onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.seqAccent)}
                   className={`rounded py-0.5 font-mono text-[8px] font-bold uppercase cursor-pointer ${
                     step.accent
                       ? 'bg-amber-400 text-[#111316]'
@@ -335,6 +349,7 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
                   type="button"
                   title="Legato Slide"
                   onClick={() => updateStep(idx, { slide: !step.slide })}
+                  onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.seqSlide)}
                   className={`rounded py-0.5 font-mono text-[8px] font-bold uppercase cursor-pointer ${
                     step.slide
                       ? 'bg-sky-400 text-[#111316]'

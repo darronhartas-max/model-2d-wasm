@@ -21,6 +21,16 @@ export type LearnTooltipKey =
   | 'grooveSeq'
   | 'seqPatterns'
   | 'seqSteps'
+  | 'seqPreset'
+  | 'seqSave'
+  | 'seqOctave'
+  | 'seqHarmonic'
+  | 'seqRand'
+  | 'seqClear'
+  | 'seqNote'
+  | 'seqGate'
+  | 'seqAccent'
+  | 'seqSlide'
   | 'octaveShift';
 
 export const LEARN_TOOLTIPS: Record<LearnTooltipKey, LearnTooltipInfo> = {
@@ -263,6 +273,46 @@ export const LEARN_TOOLTIPS: Record<LearnTooltipKey, LearnTooltipInfo> = {
   seqSteps: {
     title: '16-Step Pads (Note / ON / ACC / SLD)',
     description: 'Set each step’s pitch (or click a note to step-record from MIDI/keys), toggle Gate ON, Acid Accent (ACC), or Legato Slide (SLD).',
+  },
+  seqPreset: {
+    title: 'Sequencer Pattern Selector',
+    description: 'Choose from 10 factory house, disco, and EDM basslines (with root keys) or load your own saved patterns.',
+  },
+  seqSave: {
+    title: 'Save Custom Sequence',
+    description: 'Saves your current 16-step groove into browser storage so it appears under Saved Sequences in the dropdown.',
+  },
+  seqOctave: {
+    title: 'Sequencer Octave Shift',
+    description: 'Transposes all 16 steps down or up by a full octave (12 semitones) without changing the pattern rhythm.',
+  },
+  seqHarmonic: {
+    title: 'Harmonic Key Shift (I / IV / V / VI)',
+    description: 'Transposes the entire sequence live to the Root (I), 4th (IV), 5th (V), or Minor 6th (VI) to build instant song progressions.',
+  },
+  seqRand: {
+    title: 'Randomize Groove (Rand)',
+    description: 'Generates a fresh, musically quantized C-minor EDM/acid 16-step pattern with random accents and slides.',
+  },
+  seqClear: {
+    title: 'Clear Sequence',
+    description: 'Turns off all 16 step gates, accents, and slides so you can program a new rhythm from scratch.',
+  },
+  seqNote: {
+    title: 'Step Pitch & Step-Record',
+    description: 'Use − / + to tune this step by semitones, or click the note name to arm it and play a key on your MIDI/QWERTY keyboard.',
+  },
+  seqGate: {
+    title: 'Step Gate (ON / —)',
+    description: 'Toggles whether this 16th-note step triggers a note (ON) or plays as a rest (—).',
+  },
+  seqAccent: {
+    title: 'Acid Accent (ACC)',
+    description: 'Boosts filter envelope punch, resonance, and output drive on this step for classic acid emphasis.',
+  },
+  seqSlide: {
+    title: 'Legato Slide (SLD)',
+    description: 'Holds the gate into the next step so pitch glides smoothly across the note transition instead of re-triggering.',
   },
   octaveShift: {
     title: 'Keyboard Octave Shift (Z / X)',
