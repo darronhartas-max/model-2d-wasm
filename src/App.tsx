@@ -598,7 +598,7 @@ export function App() {
                 type="button"
                 onClick={() => setIsRecordOpen(true)}
                 title="Record 9:16 Short or 16:9 Social Video"
-                className="flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider text-white shadow hover:bg-rose-500 cursor-pointer"
+                className="flex items-center gap-1 rounded-lg bg-[#252A30] px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider text-rose-300 ring-1 ring-rose-500/30 hover:bg-rose-500/15 cursor-pointer"
               >
                 <Video className="h-3.5 w-3.5" />
                 <span>Rec</span>
