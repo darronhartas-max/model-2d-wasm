@@ -23,13 +23,8 @@ export const SiteNavBar: React.FC<SiteNavBarProps> = ({ route, onNavigate }) => 
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1976D2]/20 ring-1 ring-[#1976D2]/60 group-hover:bg-[#1976D2]/30 transition-colors">
             <Waves className="h-4 w-4 text-[#64B5F6]" />
           </div>
-          <div>
-            <div className="text-xs font-extrabold uppercase tracking-[0.16em] text-white">
-              SYNTH<span className="text-[#CF8A1E]">DEPOT</span>
-            </div>
-            <div className="font-mono text-[9px] uppercase tracking-widest text-[#7E8794]">
-              Web Instruments by Darron H Lee
-            </div>
+          <div className="text-lg sm:text-xl font-black uppercase tracking-[0.18em] text-white leading-none">
+            SYNTH<span className="text-[#C4A623]">DEPOT</span>
           </div>
         </button>
 
