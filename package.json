@@ -2,6 +2,7 @@
   "name": "web-synth",
   "private": true,
   "version": "1.0.0",
+  "versionBaseCommit": 79,
   "type": "module",
   "browserslist": [
     "defaults"

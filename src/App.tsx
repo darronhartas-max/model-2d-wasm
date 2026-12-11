@@ -679,6 +679,13 @@ export function App() {
                 <BookOpen className="h-3.5 w-3.5" />
                 <span>Learn Mode</span>
               </button>
+
+              <span
+                title="Current MODEL 2D WASM build version"
+                className="rounded-lg bg-[#14171A] px-2 py-1.5 font-mono text-[10px] font-semibold tracking-wider text-[#8E96A3] ring-1 ring-white/10"
+              >
+                {__APP_VERSION__}
+              </span>
             </div>
           </header>
 
