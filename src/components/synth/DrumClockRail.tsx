@@ -19,7 +19,7 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
   const [seqOn, setSeqOn] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedPatternId, setSelectedPatternId] = useState(EDM_DRUM_PATTERNS[0].id);
-  const [drumVol, setDrumVol] = useState(0.72);
+  const [drumVol, setDrumVol] = useState(0.80);
   const [swing, setSwing] = useState(50);
 
   useEffect(() => {

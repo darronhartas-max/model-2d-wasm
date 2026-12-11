@@ -136,7 +136,7 @@ class DrumMachineEngine {
   private isRunning = false;
   private bpm = 128;
   private swing = 50; // 50 = straight 16ths, 66 = triplet shuffle, 72 = full UKG swing
-  private volume = 0.72;
+  private volume = 0.80;
   private pattern: DrumPattern = EDM_DRUM_PATTERNS[0];
   private seqSteps: SeqStep[] = DEFAULT_SEQ_STEPS.map((s) => ({ ...s }));
   private currentStep = 0;

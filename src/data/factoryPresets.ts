@@ -37,7 +37,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       delayMix: 0.0,
       reverbDecay: 0.20,
       reverbMix: 0.06,
-      masterVol: 0.80,
+      masterVol: 0.72,
     },
     auditionPattern: [
       { note: 48, durationMs: 170, delayMs: 0 },
@@ -551,7 +551,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
       delayMix: 0.14,
       reverbDecay: 0.42,
       reverbMix: 0.16,
-      masterVol: 0.80,
+      masterVol: 0.56,
     },
     auditionPattern: [
       { note: 67, durationMs: 220, delayMs: 0 },
