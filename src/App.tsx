@@ -1571,20 +1571,6 @@ export function App() {
 
               <Oscilloscope learnMode={learnMode} onLearnHover={setLearnHover} />
 
-              <div className="flex items-center justify-center py-0.5">
-                <RockerSwitch
-                  label="Stereo Chorus"
-                  offLabel="OFF"
-                  onLabel="ON"
-                  checked={params.chorusOn > 0.5}
-                  accent="blue"
-                  onChange={(v) => updateParam('chorusOn', v ? 1 : 0)}
-                  learnInfo={LEARN_TOOLTIPS.chorusOn}
-                  learnMode={learnMode}
-                  onLearnHover={setLearnHover}
-                />
-              </div>
-
               <div className="flex items-center justify-between gap-1.5 rounded-lg bg-[#0F1216] px-2 py-1 ring-1 ring-white/10">
                 <button
                   type="button"
@@ -1677,7 +1663,7 @@ export function App() {
                 />
               </div>
 
-              <div className="flex items-start justify-around gap-1 pt-1 border-t border-white/8">
+              <div className="grid grid-cols-2 gap-y-2 place-items-center pt-1.5 border-t border-white/8">
                 <RotaryKnob
                   label={'Rev\nDecay'}
                   value={params.reverbDecay}
@@ -1718,6 +1704,17 @@ export function App() {
                   formatValue={(v) => `${Math.round(v * 100)}%`}
                   onChange={(v) => updateParam('postDrive', v)}
                   learnInfo={LEARN_TOOLTIPS.postDrive}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
+                <RockerSwitch
+                  label="Chorus"
+                  offLabel="OFF"
+                  onLabel="ON"
+                  checked={params.chorusOn > 0.5}
+                  accent="blue"
+                  onChange={(v) => updateParam('chorusOn', v ? 1 : 0)}
+                  learnInfo={LEARN_TOOLTIPS.chorusOn}
                   learnMode={learnMode}
                   onLearnHover={setLearnHover}
                 />
