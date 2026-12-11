@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Award, Check, Flame, ThumbsUp, Upload, Users, X } from 'lucide-react';
+import { Award, Check, Flame, GitBranch, Link2, ThumbsUp, Upload, Users, X } from 'lucide-react';
 import {
   getSavedCreatorHandle,
+  getShortShareUrl,
   patchRepository,
   saveCreatorHandle,
 } from '../../services/PatchRepository';
@@ -24,6 +25,7 @@ interface SubmitPatchModalProps {
   currentParams: SynthParams;
   loadedBaselineParams: SynthParams;
   loadedPresetName: string;
+  parentPatch?: { id: string; name: string; author: string } | null;
   onSubmitted: (patch: CommunityPatch) => void;
 }
 
@@ -33,6 +35,7 @@ export const SubmitPatchModal: React.FC<SubmitPatchModalProps> = ({
   currentParams,
   loadedBaselineParams,
   loadedPresetName,
+  parentPatch,
   onSubmitted,
 }) => {
   const [name, setName] = useState('');
@@ -72,6 +75,13 @@ export const SubmitPatchModal: React.FC<SubmitPatchModalProps> = ({
         category,
         params: currentParams,
         description,
+        ...(parentPatch
+          ? {
+              parentPatchId: parentPatch.id,
+              parentPatchName: parentPatch.name,
+              parentAuthor: parentPatch.author,
+            }
+          : {}),
       });
       setName('');
       setDescription('');
@@ -102,6 +112,15 @@ export const SubmitPatchModal: React.FC<SubmitPatchModalProps> = ({
             <X className="h-4 w-4" />
           </button>
         </div>
+
+        {parentPatch && (
+          <div className="mb-3 flex items-center gap-2 rounded-lg bg-[#15607A]/25 px-3 py-2 text-xs text-sky-300 ring-1 ring-[#15607A]/60">
+            <GitBranch className="h-3.5 w-3.5 shrink-0" />
+            <span>
+              Remixing <strong>{parentPatch.name}</strong> by <strong>{parentPatch.author}</strong>
+            </span>
+          </div>
+        )}
 
         {isUnchanged && (
           <div className="mb-3 rounded-lg bg-amber-500/15 px-3 py-2 text-xs text-amber-300 ring-1 ring-amber-400/30">
@@ -215,7 +234,36 @@ export const CommunityDrawer: React.FC<CommunityDrawerProps> = ({
   onVote,
   onLoadPatch,
 }) => {
-  const [activeTab, setActiveTab] = useState<'sounds' | 'designers'>('sounds');
+  const [activeTab, setActiveTab] = useState<'sounds' | 'trees' | 'designers'>('sounds');
+  const [copiedPatchId, setCopiedPatchId] = useState<string | null>(null);
+
+  const handleCopyShortUrl = async (patchId: string) => {
+    try {
+      await navigator.clipboard.writeText(getShortShareUrl(patchId));
+      setCopiedPatchId(patchId);
+      window.setTimeout(() => setCopiedPatchId((cur) => (cur === patchId ? null : cur)), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const { childrenByParent, rootPatches, remixCountById } = useMemo(() => {
+    const byId = new Set(patches.map((p) => p.id));
+    const children = new Map<string, CommunityPatch[]>();
+    const counts = new Map<string, number>();
+
+    patches.forEach((p) => {
+      if (p.parentPatchId && byId.has(p.parentPatchId)) {
+        const list = children.get(p.parentPatchId) || [];
+        list.push(p);
+        children.set(p.parentPatchId, list);
+        counts.set(p.parentPatchId, (counts.get(p.parentPatchId) || 0) + 1);
+      }
+    });
+
+    const roots = patches.filter((p) => !p.parentPatchId || !byId.has(p.parentPatchId));
+    return { childrenByParent: children, rootPatches: roots, remixCountById: counts };
+  }, [patches]);
 
   const designersLeaderboard = useMemo(() => {
     const map = new Map<string, { author: string; totalVotes: number; patchCount: number }>();
@@ -254,31 +302,43 @@ export const CommunityDrawer: React.FC<CommunityDrawerProps> = ({
           </button>
         </div>
 
-        {/* Dual Leaderboard Tabs */}
-        <div className="grid grid-cols-2 gap-1.5 border-b border-white/10 bg-[#15181C] p-2">
+        {/* Triple Leaderboard & Remix Tree Tabs */}
+        <div className="grid grid-cols-3 gap-1.5 border-b border-white/10 bg-[#15181C] p-2">
           <button
             type="button"
             onClick={() => setActiveTab('sounds')}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-1 rounded-lg py-2 text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
               activeTab === 'sounds'
                 ? 'bg-[#1976D2] text-white shadow'
                 : 'text-[#8E96A3] hover:text-white'
             }`}
           >
             <Flame className="h-3.5 w-3.5" />
-            Top Voted Sounds
+            Top Sounds
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('trees')}
+            className={`flex items-center justify-center gap-1 rounded-lg py-2 text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+              activeTab === 'trees'
+                ? 'bg-[#15607A] text-white shadow'
+                : 'text-[#8E96A3] hover:text-white'
+            }`}
+          >
+            <GitBranch className="h-3.5 w-3.5" />
+            Remix Trees
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('designers')}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-1 rounded-lg py-2 text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
               activeTab === 'designers'
                 ? 'bg-[#C6831E] text-white shadow'
                 : 'text-[#8E96A3] hover:text-white'
             }`}
           >
             <Users className="h-3.5 w-3.5" />
-            Top Sound Designers
+            Designers
           </button>
         </div>
 
@@ -306,17 +366,37 @@ export const CommunityDrawer: React.FC<CommunityDrawerProps> = ({
                         {patch.category}
                       </span>
                     </div>
-                    <div className="mt-1 flex items-center gap-2 text-xs text-[#9AA2AE]">
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#9AA2AE]">
                       <span>
                         by <strong className="text-[#E6E8EB]">{patch.author}</strong>
                       </span>
+                      {patch.parentPatchName && (
+                        <span className="inline-flex items-center gap-1 text-[11px] text-sky-300">
+                          <GitBranch className="h-3 w-3" />
+                          from {patch.parentPatchName}
+                        </span>
+                      )}
+                      {(remixCountById.get(patch.id) || 0) > 0 && (
+                        <span className="text-[11px] font-mono text-emerald-300">
+                          • {remixCountById.get(patch.id)} {remixCountById.get(patch.id) === 1 ? 'remix' : 'remixes'}
+                        </span>
+                      )}
                       {patch.description && (
                         <span className="truncate text-[#6E7785]">• {patch.description}</span>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      title={`Copy short share URL (/p/${patch.id})`}
+                      onClick={() => void handleCopyShortUrl(patch.id)}
+                      className="flex items-center gap-1 rounded-lg bg-[#14171A] px-2 py-1.5 font-mono text-[11px] text-[#9AA2AE] ring-1 ring-white/10 hover:bg-white/10 hover:text-white cursor-pointer"
+                    >
+                      <Link2 className="h-3 w-3" />
+                      {copiedPatchId === patch.id ? 'Copied' : ''}
+                    </button>
                     <button
                       type="button"
                       disabled={voted}
@@ -344,6 +424,69 @@ export const CommunityDrawer: React.FC<CommunityDrawerProps> = ({
                 </div>
               );
             })
+          ) : activeTab === 'trees' ? (
+            (() => {
+              const renderTreeNode = (patch: CommunityPatch, depth: number): React.ReactNode => {
+                const children = childrenByParent.get(patch.id) || [];
+                const voted = patchRepository.hasVoted(patch.id);
+                return (
+                  <div key={patch.id} className={depth > 0 ? 'ml-4 border-l border-[#15607A]/50 pl-3 mt-2' : ''}>
+                    <div className="flex items-center justify-between gap-2 rounded-xl bg-[#22262B] p-2.5 ring-1 ring-white/8">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          {depth > 0 && <GitBranch className="h-3 w-3 shrink-0 text-sky-400" />}
+                          <span className="truncate text-xs font-bold text-white">{patch.name}</span>
+                          <span
+                            className={`rounded px-1.5 py-0.5 text-[9px] font-semibold ${
+                              CATEGORY_BADGE_CLASSES[patch.category]
+                            }`}
+                          >
+                            {patch.category}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[#8E96A3]">
+                          <span>by {patch.author}</span>
+                          <span className="font-mono text-[#6E7785]">/p/{patch.id}</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          title={`Copy short share URL (/p/${patch.id})`}
+                          onClick={() => void handleCopyShortUrl(patch.id)}
+                          className="rounded-lg bg-[#14171A] px-2 py-1 font-mono text-[10px] text-[#9AA2AE] ring-1 ring-white/10 hover:text-white cursor-pointer"
+                        >
+                          {copiedPatchId === patch.id ? 'Copied' : <Link2 className="h-3 w-3" />}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={voted}
+                          onClick={() => onVote(patch.id)}
+                          className={`flex items-center gap-1 rounded-lg px-2 py-1 font-mono text-[11px] font-bold cursor-pointer ${
+                            voted ? 'bg-amber-500/20 text-amber-300' : 'bg-[#14171A] text-[#C5CCD6]'
+                          }`}
+                        >
+                          <ThumbsUp className="h-3 w-3" />
+                          {patch.votes}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onLoadPatch(patch);
+                            onClose();
+                          }}
+                          className="rounded-lg bg-[#1976D2] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#1E88E5] cursor-pointer"
+                        >
+                          Load
+                        </button>
+                      </div>
+                    </div>
+                    {children.map((child) => renderTreeNode(child, depth + 1))}
+                  </div>
+                );
+              };
+              return rootPatches.map((root) => renderTreeNode(root, 0));
+            })()
           ) : (
             designersLeaderboard.map((creator, idx) => (
               <div

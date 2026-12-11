@@ -88,8 +88,14 @@ const HASH_TO_ROUTE: Record<string, SiteRoute> = {
   '#/legal': 'legal',
 };
 
+function getShortPatchIdFromLocation(): string | null {
+  const match = window.location.pathname.match(/^\/p\/([^/]+)\/?$/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
 function getRouteFromLocation(): SiteRoute {
   if (
+    getShortPatchIdFromLocation() ||
     new URLSearchParams(window.location.search).has('patch') ||
     window.location.hash.startsWith('#patch=')
   ) {
@@ -219,6 +225,11 @@ export function App() {
   const [selectedSeqStep, setSelectedSeqStep] = useState<number | null>(null);
 
   const [communityPatches, setCommunityPatches] = useState<CommunityPatch[]>([]);
+  const [sourceCommunityPatch, setSourceCommunityPatch] = useState<{
+    id: string;
+    name: string;
+    author: string;
+  } | null>(null);
   const [isSubmitOpen, setIsSubmitOpen] = useState(false);
   const [isCommunityOpen, setIsCommunityOpen] = useState(false);
   const [isRecordOpen, setIsRecordOpen] = useState(false);
@@ -313,6 +324,7 @@ export function App() {
   const loadPreset = useCallback(
     (preset: SynthPreset) => {
       audition.stop();
+      setSourceCommunityPatch(null);
       setSynthSlots((prev) => ({
         ...prev,
         [activeSynthId]: {
@@ -405,18 +417,36 @@ export function App() {
     }
   };
 
-  const handleLoadCommunityPatch = (patch: CommunityPatch) => {
-    audition.stop();
-    setSynthSlots((prev) => ({
-      ...prev,
-      [activeSynthId]: {
-        ...prev[activeSynthId],
-        params: { ...patch.params },
-        baseline: { ...patch.params },
-      },
-    }));
-    synthEngine.applyParams(patch.params, true, activeSynthId);
-  };
+  const handleLoadCommunityPatch = useCallback(
+    (patch: CommunityPatch) => {
+      audition.stop();
+      setSourceCommunityPatch({ id: patch.id, name: patch.name, author: patch.author });
+      setSynthSlots((prev) => ({
+        ...prev,
+        [activeSynthId]: {
+          ...prev[activeSynthId],
+          params: { ...patch.params },
+          baseline: { ...patch.params },
+        },
+      }));
+      synthEngine.applyParams(patch.params, true, activeSynthId);
+    },
+    [audition, activeSynthId]
+  );
+
+  useEffect(() => {
+    const shortId = getShortPatchIdFromLocation();
+    if (!shortId) return;
+    let cancelled = false;
+    void patchRepository.getPatchById(shortId).then((patch) => {
+      if (!cancelled && patch) {
+        handleLoadCommunityPatch(patch);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const isMidiActiveRecently = Date.now() - midiStatus.lastActivityAt < 350;
 
@@ -1544,9 +1574,11 @@ export function App() {
         onClose={() => setIsSubmitOpen(false)}
         currentParams={params}
         loadedBaselineParams={baselineParams}
-        loadedPresetName={currentPreset.name}
+        loadedPresetName={sourceCommunityPatch ? sourceCommunityPatch.name : currentPreset.name}
+        parentPatch={sourceCommunityPatch}
         onSubmitted={(created) => {
           setCommunityPatches((prev) => [created, ...prev]);
+          setSourceCommunityPatch({ id: created.id, name: created.name, author: created.author });
           setSynthSlots((prev) => ({
             ...prev,
             [activeSynthId]: {

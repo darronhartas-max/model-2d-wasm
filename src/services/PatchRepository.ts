@@ -7,10 +7,14 @@ export interface SubmitPatchInput {
   category: SynthCategory;
   params: SynthParams;
   description?: string;
+  parentPatchId?: string;
+  parentPatchName?: string;
+  parentAuthor?: string;
 }
 
 export interface PatchRepository {
   getPatches(): Promise<CommunityPatch[]>;
+  getPatchById(patchId: string): Promise<CommunityPatch | null>;
   submitPatch(input: SubmitPatchInput): Promise<CommunityPatch>;
   votePatch(patchId: string): Promise<CommunityPatch>;
   hasVoted(patchId: string): boolean;
@@ -19,10 +23,11 @@ export interface PatchRepository {
 const STORAGE_PATCHES_KEY = 'modeld_community_patches_v1';
 const STORAGE_VOTES_KEY = 'modeld_community_votes_v1';
 const STORAGE_HANDLE_KEY = 'modeld_creator_handle_v1';
+const STORAGE_VOTER_ID_KEY = 'modeld_voter_id_v1';
 
 const SEED_PATCHES: CommunityPatch[] = [
   {
-    id: 'seed-1',
+    id: 'detroit',
     name: 'Detroit Electro Sub',
     author: 'Dre_909',
     category: 'Bass',
@@ -39,7 +44,7 @@ const SEED_PATCHES: CommunityPatch[] = [
     createdAt: '2026-11-18T14:20:00Z',
   },
   {
-    id: 'seed-2',
+    id: 'solina1',
     name: 'Solina Warmth Lead',
     author: 'AnalogKate',
     category: 'Lead',
@@ -55,7 +60,7 @@ const SEED_PATCHES: CommunityPatch[] = [
     createdAt: '2026-11-22T09:15:00Z',
   },
   {
-    id: 'seed-3',
+    id: 'rainpad',
     name: 'Vangelis Rain Swell',
     author: 'AnalogKate',
     category: 'Brass',
@@ -71,7 +76,7 @@ const SEED_PATCHES: CommunityPatch[] = [
     createdAt: '2026-11-28T19:40:00Z',
   },
   {
-    id: 'seed-4',
+    id: 'kraut01',
     name: 'Krautrock Clockwork',
     author: 'MoogWizard',
     category: 'Synth',
@@ -86,11 +91,11 @@ const SEED_PATCHES: CommunityPatch[] = [
     createdAt: '2026-12-01T11:05:00Z',
   },
   {
-    id: 'seed-5',
+    id: 'acid303',
     name: 'Liquid Resonance 303',
     author: 'Dre_909',
     category: 'Bass',
-    description: 'High-Q acid squelch pushed into ladder overdrive.',
+    description: 'High-Q acid squelch pushed into diode overdrive.',
     params: {
       ...FACTORY_PRESETS[3].params,
       cutoff: 290,
@@ -98,12 +103,28 @@ const SEED_PATCHES: CommunityPatch[] = [
       filterD: 0.19,
     },
     votes: 19,
+    parentPatchId: 'detroit',
+    parentPatchName: 'Detroit Electro Sub',
+    parentAuthor: 'Dre_909',
     createdAt: '2026-12-04T16:30:00Z',
   },
 ];
 
+function getOrCreateVoterId(): string {
+  try {
+    let id = localStorage.getItem(STORAGE_VOTER_ID_KEY);
+    if (!id) {
+      id = `v-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+      localStorage.setItem(STORAGE_VOTER_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return 'anon-voter';
+  }
+}
+
 class LocalPatchRepository implements PatchRepository {
-  private readPatches(): CommunityPatch[] {
+  public readPatches(): CommunityPatch[] {
     try {
       const raw = localStorage.getItem(STORAGE_PATCHES_KEY);
       if (!raw) {
@@ -117,7 +138,7 @@ class LocalPatchRepository implements PatchRepository {
     }
   }
 
-  private writePatches(patches: CommunityPatch[]) {
+  public writePatches(patches: CommunityPatch[]) {
     try {
       localStorage.setItem(STORAGE_PATCHES_KEY, JSON.stringify(patches));
     } catch {
@@ -125,7 +146,7 @@ class LocalPatchRepository implements PatchRepository {
     }
   }
 
-  private readVotedIds(): Set<string> {
+  public readVotedIds(): Set<string> {
     try {
       const raw = localStorage.getItem(STORAGE_VOTES_KEY);
       if (!raw) return new Set();
@@ -135,7 +156,7 @@ class LocalPatchRepository implements PatchRepository {
     }
   }
 
-  private writeVotedIds(ids: Set<string>) {
+  public writeVotedIds(ids: Set<string>) {
     try {
       localStorage.setItem(STORAGE_VOTES_KEY, JSON.stringify([...ids]));
     } catch {
@@ -151,15 +172,26 @@ class LocalPatchRepository implements PatchRepository {
     return this.readPatches().sort((a, b) => b.votes - a.votes);
   }
 
+  public async getPatchById(patchId: string): Promise<CommunityPatch | null> {
+    return this.readPatches().find((p) => p.id === patchId) ?? null;
+  }
+
   public async submitPatch(input: SubmitPatchInput): Promise<CommunityPatch> {
     const patches = this.readPatches();
     const newPatch: CommunityPatch = {
-      id: `patch-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      id: Math.random().toString(36).slice(2, 9),
       name: input.name.trim(),
       author: input.author.trim(),
       category: input.category,
       params: { ...input.params },
       description: input.description?.trim(),
+      ...(input.parentPatchId
+        ? {
+            parentPatchId: input.parentPatchId,
+            parentPatchName: input.parentPatchName,
+            parentAuthor: input.parentAuthor,
+          }
+        : {}),
       votes: 1,
       createdAt: new Date().toISOString(),
     };
@@ -190,7 +222,96 @@ class LocalPatchRepository implements PatchRepository {
   }
 }
 
-export const patchRepository: PatchRepository = new LocalPatchRepository();
+class CloudPatchRepository implements PatchRepository {
+  private fallback = new LocalPatchRepository();
+
+  public hasVoted(patchId: string): boolean {
+    return this.fallback.hasVoted(patchId);
+  }
+
+  public async getPatches(): Promise<CommunityPatch[]> {
+    try {
+      const res = await fetch('/api/patches', { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const patches = (await res.json()) as CommunityPatch[];
+      if (Array.isArray(patches)) {
+        this.fallback.writePatches(patches);
+        return patches;
+      }
+      throw new Error('Invalid response');
+    } catch {
+      return this.fallback.getPatches();
+    }
+  }
+
+  public async getPatchById(patchId: string): Promise<CommunityPatch | null> {
+    try {
+      const res = await fetch(`/api/patches/${encodeURIComponent(patchId)}`, {
+        headers: { Accept: 'application/json' },
+      });
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()) as CommunityPatch;
+    } catch {
+      return this.fallback.getPatchById(patchId);
+    }
+  }
+
+  public async submitPatch(input: SubmitPatchInput): Promise<CommunityPatch> {
+    const voterId = getOrCreateVoterId();
+    try {
+      const res = await fetch('/api/patches', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          name: input.name.trim(),
+          author: input.author.trim(),
+          category: input.category,
+          description: input.description?.trim(),
+          params: input.params,
+          parentPatchId: input.parentPatchId,
+          voterId,
+        }),
+      });
+      if (!res.ok) {
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(err.error || `Failed to publish (${res.status})`);
+      }
+      const created = (await res.json()) as CommunityPatch;
+      const voted = this.fallback.readVotedIds();
+      voted.add(created.id);
+      this.fallback.writeVotedIds(voted);
+      return created;
+    } catch {
+      return this.fallback.submitPatch(input);
+    }
+  }
+
+  public async votePatch(patchId: string): Promise<CommunityPatch> {
+    const voterId = getOrCreateVoterId();
+    try {
+      const res = await fetch(`/api/patches/${encodeURIComponent(patchId)}/vote`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ voterId }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const updated = (await res.json()) as CommunityPatch;
+      const voted = this.fallback.readVotedIds();
+      voted.add(patchId);
+      this.fallback.writeVotedIds(voted);
+      return updated;
+    } catch {
+      return this.fallback.votePatch(patchId);
+    }
+  }
+}
+
+export const patchRepository: PatchRepository = new CloudPatchRepository();
+
+export function getShortShareUrl(patchId: string): string {
+  return `${window.location.origin}/p/${encodeURIComponent(patchId)}`;
+}
 
 export function getSavedCreatorHandle(): string {
   try {

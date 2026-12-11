@@ -210,4 +210,7 @@ export interface CommunityPatch {
   votes: number;
   createdAt: string;
   description?: string;
+  parentPatchId?: string;
+  parentPatchName?: string;
+  parentAuthor?: string;
 }
