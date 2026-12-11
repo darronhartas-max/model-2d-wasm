@@ -626,8 +626,8 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
         ctx.font = '600 16px Inter, sans-serif';
         ctx.fillText(
           handle.trim()
-            ? `Patch by ${handle.trim()}  •  Play in browser`
-            : 'Play this exact synth in your browser',
+            ? `Patch by ${handle.trim()}  •  synthdepot.com`
+            : 'Play this synth free at synthdepot.com',
           42,
           footerY + 62
         );
