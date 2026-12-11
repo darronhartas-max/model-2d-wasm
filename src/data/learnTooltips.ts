@@ -114,6 +114,10 @@ export const LEARN_TOOLTIPS: Record<SynthParamKey | 'pitchBend' | 'modWheel' | '
     title: 'Post-Filter Fuzz Drive',
     description: 'Applies Big-Muff-style asymmetric distortion AFTER the ladder filter. Combine with high Resonance for screaming nasal 303 acid and vowel formants.',
   },
+  velFilterAmt: {
+    title: 'Velocity → Filter Sensitivity',
+    description: 'Controls how strongly MIDI key velocity opens the filter envelope. Turn up for expressive soft-to-bright playing dynamics on a MIDI keyboard.',
+  },
   filterA: {
     title: 'Filter Attack',
     description: 'Time it takes for the filter to sweep open after pressing a key. 0ms gives a snappy pluck; 200ms+ gives a lush brass swell.',
@@ -141,6 +145,10 @@ export const LEARN_TOOLTIPS: Record<SynthParamKey | 'pitchBend' | 'modWheel' | '
   ampS: {
     title: 'Loudness Sustain',
     description: 'Volume held while a key is kept pressed. Set to 0% for percussive plucks that fade out even while held.',
+  },
+  velAmpAmt: {
+    title: 'Velocity → Amp Sensitivity',
+    description: 'Controls how strongly MIDI key velocity scales note loudness. At 0%, every note plays at full volume regardless of how hard you strike the key.',
   },
   ampR: {
     title: 'Loudness Release',

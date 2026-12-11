@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   ChevronLeft,
@@ -457,11 +457,14 @@ export function App() {
     [audition, auditioningCommunityPatchId, params, activeSynthId]
   );
 
+  const wasAuditionPlayingRef = useRef(false);
+
   useEffect(() => {
-    if (!audition.isPlaying && auditioningCommunityPatchId !== null) {
+    if (wasAuditionPlayingRef.current && !audition.isPlaying && auditioningCommunityPatchId !== null) {
       setAuditioningCommunityPatchId(null);
       synthEngine.applyParams(params, true, activeSynthId);
     }
+    wasAuditionPlayingRef.current = audition.isPlaying;
   }, [audition.isPlaying, auditioningCommunityPatchId, params, activeSynthId]);
 
   useEffect(() => {
@@ -1210,21 +1213,37 @@ export function App() {
               </div>
 
               <div className="flex items-center justify-around gap-1.5">
-                <RotaryKnob
-                  label="Contour"
-                  value={params.filterContour}
-                  defaultValue={DEFAULT_SYNTH_PARAMS.filterContour}
-                  min={-1}
-                  max={1}
-                  bipolar
-                  accent="crimson"
-                  size="sm"
-                  formatValue={(v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`}
-                  onChange={(v) => updateParam('filterContour', v)}
-                  learnInfo={LEARN_TOOLTIPS.filterContour}
-                  learnMode={learnMode}
-                  onLearnHover={setLearnHover}
-                />
+                <div className="flex flex-col items-center gap-2">
+                  <RotaryKnob
+                    label="Contour"
+                    value={params.filterContour}
+                    defaultValue={DEFAULT_SYNTH_PARAMS.filterContour}
+                    min={-1}
+                    max={1}
+                    bipolar
+                    accent="crimson"
+                    size="sm"
+                    formatValue={(v) => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`}
+                    onChange={(v) => updateParam('filterContour', v)}
+                    learnInfo={LEARN_TOOLTIPS.filterContour}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                  <RotaryKnob
+                    label="Vel→Filt"
+                    value={params.velFilterAmt}
+                    defaultValue={DEFAULT_SYNTH_PARAMS.velFilterAmt}
+                    min={0}
+                    max={1}
+                    accent="crimson"
+                    size="sm"
+                    formatValue={(v) => `${Math.round(v * 100)}%`}
+                    onChange={(v) => updateParam('velFilterAmt', v)}
+                    learnInfo={LEARN_TOOLTIPS.velFilterAmt}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                </div>
                 <div className="flex flex-col items-center gap-2">
                   <RockerSwitch
                     label="Filter Type"
@@ -1391,6 +1410,22 @@ export function App() {
                     formatValue={(v) => (v < 0.1 ? `${Math.round(v * 1000)}ms` : `${v.toFixed(2)}s`)}
                     onChange={(v) => updateParam('ampR', v)}
                     learnInfo={LEARN_TOOLTIPS.ampR}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                </div>
+                <div className="mt-2 pt-2 border-t border-white/10 flex justify-center">
+                  <RotaryKnob
+                    label="Vel→Amp"
+                    value={params.velAmpAmt}
+                    defaultValue={DEFAULT_SYNTH_PARAMS.velAmpAmt}
+                    min={0}
+                    max={1}
+                    accent="amber"
+                    size="sm"
+                    formatValue={(v) => `${Math.round(v * 100)}%`}
+                    onChange={(v) => updateParam('velAmpAmt', v)}
+                    learnInfo={LEARN_TOOLTIPS.velAmpAmt}
                     learnMode={learnMode}
                     onLearnHover={setLearnHover}
                   />

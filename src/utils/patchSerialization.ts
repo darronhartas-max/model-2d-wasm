@@ -13,11 +13,12 @@ export function deserializeParamsFromQuery(encoded: string): SynthParams | null 
   try {
     const json = atob(encoded);
     const arr = JSON.parse(json) as unknown;
-    if (!Array.isArray(arr) || arr.length !== PARAM_KEYS.length) {
+    if (!Array.isArray(arr) || arr.length < 40) {
       return null;
     }
     const result = { ...DEFAULT_SYNTH_PARAMS };
     PARAM_KEYS.forEach((key, idx) => {
+      if (idx >= arr.length) return;
       const val = Number(arr[idx]);
       if (Number.isFinite(val)) {
         result[key] = val;

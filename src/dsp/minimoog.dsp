@@ -19,6 +19,7 @@ legato    = checkbox("/v:Synth/v:Voice/legato");
 pitchBend = hslider("/v:Synth/v:Voice/pitchBend", 0.0, -2.0, 2.0, 0.01) : si.smoo;
 modWheel  = hslider("/v:Synth/v:Voice/modWheel", 0.0, 0.0, 1.0, 0.001) : si.smoo;
 accent    = hslider("/v:Synth/v:Voice/accent", 0.0, 0.0, 1.0, 0.01) : si.smoo;
+velocity  = hslider("/v:Synth/v:Voice/velocity", 1.0, 0.0, 1.0, 0.005) : si.smoo;
 
 // ==========================================
 // LFO Controls
@@ -61,6 +62,7 @@ filterContour = hslider("/v:Synth/v:Filter/filterContour", 0.45, -1.0, 1.0, 0.00
 keyTrack      = nentry("/v:Synth/v:Filter/keyTrack", 0.5, 0.0, 1.0, 0.5);
 filterMode    = checkbox("/v:Synth/v:Filter/filterMode");
 postDrive     = hslider("/v:Synth/v:Filter/postDrive", 0.0, 0.0, 1.0, 0.005) : si.smoo;
+velFilterAmt  = hslider("/v:Synth/v:Filter/velFilterAmt", 0.35, 0.0, 1.0, 0.005) : si.smoo;
 
 // ==========================================
 // Envelope Controls
@@ -74,6 +76,7 @@ ampA = hslider("/v:Synth/v:Env/ampA", 0.005, 0.001, 5.0, 0.001);
 ampD = hslider("/v:Synth/v:Env/ampD", 0.30, 0.005, 5.0, 0.001);
 ampS = hslider("/v:Synth/v:Env/ampS", 0.75, 0.0, 1.0, 0.005);
 ampR = hslider("/v:Synth/v:Env/ampR", 0.20, 0.005, 5.0, 0.001);
+velAmpAmt = hslider("/v:Synth/v:Env/velAmpAmt", 0.35, 0.0, 1.0, 0.005) : si.smoo;
 
 // ==========================================
 // Master Effects & Output
@@ -170,9 +173,10 @@ voiceGate = select2(duophonic > 0.5, gate1, max(gate1, gate2));
 filterEnv = en.adsr(filterA, filterD, filterS, filterR, voiceGate);
 ampEnv    = en.adsr(ampA, ampD, ampS, ampR, voiceGate);
 
-// Filter Cutoff Modulation (Envelope Contour + 303 Accent + Key Tracking + LFO + ModWheel)
+// Filter Cutoff Modulation (Envelope Contour + MIDI Velocity + 303 Accent + Key Tracking + LFO + ModWheel)
+velFilterScale = (1.0 - velFilterAmt) + velFilterAmt * velocity;
 ktOctaves = ((smoothNote1 - 60.0) / 12.0) * keyTrack;
-envOctaves = filterEnv * (filterContour * 5.5 + accent * 2.4);
+envOctaves = filterEnv * (filterContour * 5.5 * velFilterScale + accent * 2.4);
 lfoFilterOctaves = lfoSig * (lfoFilterAmt * 3.0 + modWheel * 1.2);
 modCutoff = cutoff * pow(2.0, ktOctaves + envOctaves + lfoFilterOctaves);
 clampedCutoff = max(20.0, min(19500.0, modCutoff));
@@ -195,8 +199,9 @@ ds1Blend = max(0.0, min(1.0, (postDrive - 0.35) / 0.65));
 fuzzWet = softClip * (1.0 - ds1Blend * 0.65) + hardClip * (ds1Blend * 0.65);
 postFilterSig = filtered * (1.0 - postDrive) + fuzzWet * postDrive;
 
-// VCA with 303 Accent punch
-vcaOut = postFilterSig * ampEnv * (1.0 + accent * 0.45);
+// VCA with MIDI Velocity sensitivity & 303 Accent punch
+velAmpScale = (1.0 - velAmpAmt) + velAmpAmt * velocity;
+vcaOut = postFilterSig * ampEnv * velAmpScale * (1.0 + accent * 0.45);
 
 // Stereo Analog BBD Chorus (Juno-style opposite-phase LFO delay lines)
 chorusMixSmooth = chorusOn : si.smoo;

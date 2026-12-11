@@ -41,6 +41,7 @@ export interface SynthParams {
   keyTrack: number; // 0 | 0.5 | 1
   filterMode: number; // 0=24dB Moog, 1=18dB 303 Diode
   postDrive: number; // 0..1 (Post-Filter Fuzz/Drive)
+  velFilterAmt: number; // 0..1 (MIDI Velocity -> Filter Contour)
 
   // Envelopes
   filterA: number; // 0.001..5 s
@@ -51,6 +52,7 @@ export interface SynthParams {
   ampD: number; // 0.005..5 s
   ampS: number; // 0..1
   ampR: number; // 0.005..5 s
+  velAmpAmt: number; // 0..1 (MIDI Velocity -> Amp)
 
   // Effects & Master
   delayTime: number; // 0.02..1.2 s
@@ -99,6 +101,7 @@ export const FAUST_PARAM_PATHS: Record<SynthParamKey, string> = {
   keyTrack: '/Synth/Filter/keyTrack',
   filterMode: '/Synth/Filter/filterMode',
   postDrive: '/Synth/Filter/postDrive',
+  velFilterAmt: '/Synth/Filter/velFilterAmt',
 
   filterA: '/Synth/Env/filterA',
   filterD: '/Synth/Env/filterD',
@@ -108,6 +111,7 @@ export const FAUST_PARAM_PATHS: Record<SynthParamKey, string> = {
   ampD: '/Synth/Env/ampD',
   ampS: '/Synth/Env/ampS',
   ampR: '/Synth/Env/ampR',
+  velAmpAmt: '/Synth/Env/velAmpAmt',
 
   delayTime: '/Synth/FX/delayTime',
   delayFeedback: '/Synth/FX/delayFeedback',
@@ -127,6 +131,7 @@ export const FAUST_RUNTIME_PATHS = {
   pitchBend: '/Synth/Voice/pitchBend',
   modWheel: '/Synth/Voice/modWheel',
   accent: '/Synth/Voice/accent',
+  velocity: '/Synth/Voice/velocity',
 } as const;
 
 export const DEFAULT_SYNTH_PARAMS: SynthParams = {
@@ -163,6 +168,7 @@ export const DEFAULT_SYNTH_PARAMS: SynthParams = {
   keyTrack: 0.5,
   filterMode: 0,
   postDrive: 0.0,
+  velFilterAmt: 0.35,
 
   filterA: 0.01,
   filterD: 0.35,
@@ -172,6 +178,7 @@ export const DEFAULT_SYNTH_PARAMS: SynthParams = {
   ampD: 0.30,
   ampS: 0.75,
   ampR: 0.20,
+  velAmpAmt: 0.35,
 
   delayTime: 0.34,
   delayFeedback: 0.32,

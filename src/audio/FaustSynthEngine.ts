@@ -243,7 +243,8 @@ export class FaustSynthEngine {
   public async noteOn(
     midi: number,
     accentAmount = 0,
-    slotId: SynthId = this.activeSynthId
+    slotId: SynthId = this.activeSynthId,
+    velocity = 1.0
   ) {
     const slot = this.slots[slotId];
     slot.heldNotes = slot.heldNotes.filter((n) => n !== midi);
@@ -254,6 +255,12 @@ export class FaustSynthEngine {
       slotId,
       FAUST_RUNTIME_PATHS.accent,
       Math.max(0, Math.min(1, accentAmount)),
+      true
+    );
+    this.setFaustPathValue(
+      slotId,
+      FAUST_RUNTIME_PATHS.velocity,
+      Math.max(0, Math.min(1, velocity)),
       true
     );
     this.updateVoiceAllocation(slotId);
