@@ -1256,41 +1256,53 @@ export function App() {
                   onLearnHover={setLearnHover}
                 />
 
-                <div className="flex items-center justify-around gap-2">
-                <RotaryKnob
-                  label="Cutoff"
-                  value={params.cutoff}
-                  defaultValue={DEFAULT_SYNTH_PARAMS.cutoff}
-                  min={20}
-                  max={20000}
-                  scale="log"
-                  accent="crimson"
-                  size="xl"
-                  coloredCap
-                  formatValue={(v) => (v >= 1000 ? `${(v / 1000).toFixed(2)}kHz` : `${Math.round(v)}Hz`)}
-                  onChange={(v) => updateParam('cutoff', v)}
-                  learnInfo={LEARN_TOOLTIPS.cutoff}
-                  learnMode={learnMode}
-                  onLearnHover={setLearnHover}
-                />
-                <RotaryKnob
-                  label="Resonance"
-                  value={params.resonance}
-                  defaultValue={DEFAULT_SYNTH_PARAMS.resonance}
-                  min={0}
-                  max={1}
-                  accent="crimson"
-                  size="md"
-                  formatValue={(v) => `${Math.round(v * 100)}%`}
-                  onChange={(v) => updateParam('resonance', v)}
-                  learnInfo={LEARN_TOOLTIPS.resonance}
-                  learnMode={learnMode}
-                  onLearnHover={setLearnHover}
-                />
-              </div>
+                <div className="grid grid-cols-2 gap-x-2 gap-y-2 items-center justify-items-center">
+                  {/* Row 1 Left: Cutoff (XL) */}
+                  <RotaryKnob
+                    label="Cutoff"
+                    value={params.cutoff}
+                    defaultValue={DEFAULT_SYNTH_PARAMS.cutoff}
+                    min={20}
+                    max={20000}
+                    scale="log"
+                    accent="crimson"
+                    size="xl"
+                    coloredCap
+                    formatValue={(v) => (v >= 1000 ? `${(v / 1000).toFixed(2)}kHz` : `${Math.round(v)}Hz`)}
+                    onChange={(v) => updateParam('cutoff', v)}
+                    learnInfo={LEARN_TOOLTIPS.cutoff}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                  {/* Row 1 Right: Resonance */}
+                  <RotaryKnob
+                    label="Resonance"
+                    value={params.resonance}
+                    defaultValue={DEFAULT_SYNTH_PARAMS.resonance}
+                    min={0}
+                    max={1}
+                    accent="crimson"
+                    size="md"
+                    formatValue={(v) => `${Math.round(v * 100)}%`}
+                    onChange={(v) => updateParam('resonance', v)}
+                    learnInfo={LEARN_TOOLTIPS.resonance}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
 
-              <div className="flex items-center justify-around gap-1.5">
-                <div className="flex flex-col items-center gap-2">
+                  {/* Row 2 Left: Filter Type */}
+                  <RockerSwitch
+                    label="Filter Type"
+                    offLabel="24dB"
+                    onLabel="303"
+                    checked={params.filterMode > 0.5}
+                    accent="crimson"
+                    onChange={(v) => updateParam('filterMode', v ? 1 : 0)}
+                    learnInfo={LEARN_TOOLTIPS.filterMode}
+                    learnMode={learnMode}
+                    onLearnHover={setLearnHover}
+                  />
+                  {/* Row 2 Right: Contour */}
                   <RotaryKnob
                     label="Contour"
                     value={params.filterContour}
@@ -1306,47 +1318,43 @@ export function App() {
                     learnMode={learnMode}
                     onLearnHover={setLearnHover}
                   />
-                  <RotaryKnob
-                    label="Vel→Filt"
-                    value={params.velFilterAmt}
-                    defaultValue={DEFAULT_SYNTH_PARAMS.velFilterAmt}
-                    min={0}
-                    max={1}
-                    accent="crimson"
-                    size="sm"
-                    formatValue={(v) => `${Math.round(v * 100)}%`}
-                    onChange={(v) => updateParam('velFilterAmt', v)}
-                    learnInfo={LEARN_TOOLTIPS.velFilterAmt}
-                    learnMode={learnMode}
-                    onLearnHover={setLearnHover}
-                  />
-                </div>
-                <div className="flex flex-col items-center gap-2">
-                  <RockerSwitch
-                    label="Filter Type"
-                    offLabel="24dB"
-                    onLabel="303"
-                    checked={params.filterMode > 0.5}
-                    accent="crimson"
-                    onChange={(v) => updateParam('filterMode', v ? 1 : 0)}
-                    learnInfo={LEARN_TOOLTIPS.filterMode}
-                    learnMode={learnMode}
-                    onLearnHover={setLearnHover}
-                  />
-                  <div className="w-24">
-                    <SegmentedSelector
-                      label="Key Track"
-                      value={params.keyTrack}
-                      options={KEYTRACK_OPTIONS}
+
+                  {/* Row 3 Left: Key Track (label below to align with Vel→Filt) */}
+                  <div className="flex flex-col items-center self-end">
+                    <div className="w-24">
+                      <SegmentedSelector
+                        label=""
+                        value={params.keyTrack}
+                        options={KEYTRACK_OPTIONS}
+                        accent="crimson"
+                        onChange={(v) => updateParam('keyTrack', v)}
+                        learnInfo={LEARN_TOOLTIPS.keyTrack}
+                        learnMode={learnMode}
+                        onLearnHover={setLearnHover}
+                      />
+                    </div>
+                    <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.09em] text-white/90 drop-shadow-sm text-center leading-tight">
+                      Key Track
+                    </span>
+                  </div>
+                  {/* Row 3 Right: Vel→Filt */}
+                  <div className="self-end">
+                    <RotaryKnob
+                      label="Vel→Filt"
+                      value={params.velFilterAmt}
+                      defaultValue={DEFAULT_SYNTH_PARAMS.velFilterAmt}
+                      min={0}
+                      max={1}
                       accent="crimson"
-                      onChange={(v) => updateParam('keyTrack', v)}
-                      learnInfo={LEARN_TOOLTIPS.keyTrack}
+                      size="sm"
+                      formatValue={(v) => `${Math.round(v * 100)}%`}
+                      onChange={(v) => updateParam('velFilterAmt', v)}
+                      learnInfo={LEARN_TOOLTIPS.velFilterAmt}
                       learnMode={learnMode}
                       onLearnHover={setLearnHover}
                     />
                   </div>
                 </div>
-              </div>
               </div>
 
               {/* Deeply Debossed / Stamped Faceplate Branding (True SVG Inner-Shadow Metal Stamp) */}
