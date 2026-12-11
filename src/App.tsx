@@ -420,16 +420,17 @@ export function App() {
   const handleLoadCommunityPatch = useCallback(
     (patch: CommunityPatch) => {
       audition.stop();
+      const normalizedParams: SynthParams = { ...DEFAULT_SYNTH_PARAMS, ...patch.params };
       setSourceCommunityPatch({ id: patch.id, name: patch.name, author: patch.author });
       setSynthSlots((prev) => ({
         ...prev,
         [activeSynthId]: {
           ...prev[activeSynthId],
-          params: { ...patch.params },
-          baseline: { ...patch.params },
+          params: { ...normalizedParams },
+          baseline: { ...normalizedParams },
         },
       }));
-      synthEngine.applyParams(patch.params, true, activeSynthId);
+      synthEngine.applyParams(normalizedParams, true, activeSynthId);
     },
     [audition, activeSynthId]
   );
