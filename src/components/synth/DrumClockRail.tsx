@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp, Drum, ListMusic, Play, Square } from 'lucide-react';
 import { DrumPattern, EDM_DRUM_PATTERNS, drumMachine } from '../../audio/DrumMachineEngine';
+import { RotaryKnob } from './RotaryKnob';
 
 interface DrumClockRailProps {
   bpm: number;
@@ -20,6 +21,7 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedPatternId, setSelectedPatternId] = useState(EDM_DRUM_PATTERNS[0].id);
   const [drumVol, setDrumVol] = useState(0.72);
+  const [swing, setSwing] = useState(50);
 
   useEffect(() => {
     const unsub = drumMachine.onStep((step, dOn, sOn) => {
@@ -157,6 +159,29 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
           >
             +
           </button>
+        </div>
+
+        {/* Shuffle / Swing Knob (50% Straight -> 72% Full UKG) */}
+        <div
+          title="Shuffle / Swing (50% Straight → 66% Triplet → 72% Full UKG)"
+          className="flex items-center rounded-lg bg-[#15181D] px-2 py-0.5 ring-1 ring-white/15"
+        >
+          <RotaryKnob
+            label="Shuffle"
+            value={swing}
+            defaultValue={50}
+            min={50}
+            max={72}
+            step={1}
+            accent="blue"
+            size="sm"
+            formatValue={(v) => (v >= 68 ? `${Math.round(v)}% UKG` : `${Math.round(v)}%`)}
+            onChange={(v) => {
+              const rounded = Math.round(v);
+              setSwing(rounded);
+              drumMachine.setSwing(rounded);
+            }}
+          />
         </div>
       </div>
 

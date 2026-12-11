@@ -135,6 +135,7 @@ class DrumMachineEngine {
   private seqEnabled = false;
   private isRunning = false;
   private bpm = 128;
+  private swing = 50; // 50 = straight 16ths, 66 = triplet shuffle, 72 = full UKG swing
   private volume = 0.72;
   private pattern: DrumPattern = EDM_DRUM_PATTERNS[0];
   private seqSteps: SeqStep[] = DEFAULT_SEQ_STEPS.map((s) => ({ ...s }));
@@ -178,6 +179,14 @@ class DrumMachineEngine {
 
   public setBpm(bpm: number) {
     this.bpm = Math.max(80, Math.min(180, Math.round(bpm)));
+  }
+
+  public getSwing() {
+    return this.swing;
+  }
+
+  public setSwing(swingPct: number) {
+    this.swing = Math.max(50, Math.min(72, Math.round(swingPct)));
   }
 
   public setVolume(vol: number) {
@@ -300,12 +309,16 @@ class DrumMachineEngine {
         const stepIdx = this.currentStep;
         const stepTime = this.nextStepTime;
         const secPer16th = 60 / this.bpm / 4;
+        const pairDuration = secPer16th * 2;
+        const swingRatio = this.swing / 100;
+        const stepDuration =
+          stepIdx % 2 === 0 ? pairDuration * swingRatio : pairDuration * (1 - swingRatio);
 
         if (this.drumsEnabled) {
           this.scheduleDrumStep(audioCtx, stepIdx, stepTime);
         }
         if (this.seqEnabled) {
-          this.scheduleSeqAudioStep(stepIdx, stepTime, secPer16th);
+          this.scheduleSeqAudioStep(stepIdx, stepTime, stepDuration);
         }
 
         const delayMs = Math.max(0, (stepTime - audioCtx.currentTime) * 1000);
@@ -314,7 +327,7 @@ class DrumMachineEngine {
           this.emitStep(stepIdx);
         }, delayMs);
 
-        this.nextStepTime += secPer16th;
+        this.nextStepTime += stepDuration;
         this.currentStep = (this.currentStep + 1) % 16;
       }
       this.timerId = window.setTimeout(scheduler, lookaheadMs);
