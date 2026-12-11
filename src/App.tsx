@@ -1047,7 +1047,7 @@ export function App() {
                   learnMode={learnMode}
                   onLearnHover={setLearnHover}
                 />
-                <div className="flex items-center justify-around">
+                <div className="grid grid-cols-3 gap-1 place-items-center">
                   <RotaryKnob
                     label="Tune"
                     value={params.osc1Tune}
@@ -1078,6 +1078,7 @@ export function App() {
                     learnMode={learnMode}
                     onLearnHover={setLearnHover}
                   />
+                  <div aria-hidden="true" />
                 </div>
               </div>
 
@@ -1110,7 +1111,7 @@ export function App() {
                   learnMode={learnMode}
                   onLearnHover={setLearnHover}
                 />
-                <div className="flex items-center justify-around gap-1">
+                <div className="grid grid-cols-3 gap-1 place-items-center">
                   <RotaryKnob
                     label="Fine Tune"
                     value={params.osc2Tune}
