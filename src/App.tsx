@@ -60,31 +60,42 @@ import { Model2DArchPage } from './pages/Model2DArchPage';
 import { Model2DManualPage } from './pages/Model2DManualPage';
 import { ResourcesPage } from './pages/ResourcesPage';
 
+const PATH_TO_ROUTE: Record<string, SiteRoute> = {
+  '/': 'home',
+  '/model-2d': 'model-2d',
+  '/model-2d/manual': 'model-2d-manual',
+  '/model-2d/architecture': 'model-2d-architecture',
+  '/resources': 'resources',
+};
+
+const ROUTE_TO_PATH: Record<SiteRoute, string> = {
+  home: '/',
+  'model-2d': '/model-2d',
+  'model-2d-manual': '/model-2d/manual',
+  'model-2d-architecture': '/model-2d/architecture',
+  resources: '/resources',
+};
+
 const HASH_TO_ROUTE: Record<string, SiteRoute> = {
   '#/': 'home',
-  '': 'home',
   '#/model-2d': 'model-2d',
   '#/model-2d/manual': 'model-2d-manual',
   '#/model-2d/architecture': 'model-2d-architecture',
   '#/resources': 'resources',
 };
 
-const ROUTE_TO_HASH: Record<SiteRoute, string> = {
-  home: '#/',
-  'model-2d': '#/model-2d',
-  'model-2d-manual': '#/model-2d/manual',
-  'model-2d-architecture': '#/model-2d/architecture',
-  resources: '#/resources',
-};
-
-function getInitialRoute(): SiteRoute {
+function getRouteFromLocation(): SiteRoute {
   if (
     new URLSearchParams(window.location.search).has('patch') ||
     window.location.hash.startsWith('#patch=')
   ) {
     return 'model-2d';
   }
-  return HASH_TO_ROUTE[window.location.hash] ?? 'home';
+  if (window.location.hash && HASH_TO_ROUTE[window.location.hash]) {
+    return HASH_TO_ROUTE[window.location.hash];
+  }
+  const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  return PATH_TO_ROUTE[normalizedPath] ?? 'home';
 }
 
 const LOCAL_PRESETS_KEY = 'modeld_user_presets_v1';
@@ -133,22 +144,29 @@ export function App() {
   const allPresets = useMemo(() => [...FACTORY_PRESETS, ...userPresets], [userPresets]);
 
   const initialUrlPatch = useMemo(() => getPatchFromUrl(), []);
-  const [route, setRoute] = useState<SiteRoute>(() => getInitialRoute());
+  const [route, setRoute] = useState<SiteRoute>(() => getRouteFromLocation());
 
   useEffect(() => {
-    const onHashChange = () => {
-      const next = HASH_TO_ROUTE[window.location.hash];
-      if (next) setRoute(next);
+    const syncFromLocation = () => {
+      setRoute(getRouteFromLocation());
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', syncFromLocation);
+    window.addEventListener('hashchange', syncFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation);
+      window.removeEventListener('hashchange', syncFromLocation);
+    };
   }, []);
 
   const navigate = useCallback((nextRoute: SiteRoute) => {
     setRoute(nextRoute);
-    const targetHash = ROUTE_TO_HASH[nextRoute];
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash;
+    const targetPath = ROUTE_TO_PATH[nextRoute];
+    if (
+      window.location.pathname !== targetPath ||
+      window.location.search !== '' ||
+      window.location.hash !== ''
+    ) {
+      window.history.pushState({ route: nextRoute }, '', targetPath);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
