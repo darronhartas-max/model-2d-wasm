@@ -907,6 +907,18 @@ export function App() {
                 onLearnHover={setLearnHover}
               />
 
+              <RockerSwitch
+                label="LFO Key-Reset"
+                offLabel="FREE"
+                onLabel="SYNC"
+                checked={params.lfoKeyReset > 0.5}
+                accent="blue"
+                onChange={(v) => updateParam('lfoKeyReset', v ? 1 : 0)}
+                learnInfo={LEARN_TOOLTIPS.lfoKeyReset}
+                learnMode={learnMode}
+                onLearnHover={setLearnHover}
+              />
+
               <div className="flex items-center justify-around gap-2">
                 <RotaryKnob
                   label="LFO → Pitch"

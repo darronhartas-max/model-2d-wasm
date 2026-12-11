@@ -217,6 +217,7 @@ export class FaustSynthEngine {
       key === 'duophonic' ||
       key === 'legato' ||
       key === 'lfoWave' ||
+      key === 'lfoKeyReset' ||
       key === 'osc1Wave' ||
       key === 'osc1Range' ||
       key === 'osc2Wave' ||

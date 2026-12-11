@@ -28,6 +28,7 @@ lfoWave      = nentry("/v:Synth/v:LFO/lfoWave", 0, 0, 2, 1);
 lfoRate      = hslider("/v:Synth/v:LFO/lfoRate", 4.5, 0.1, 30.0, 0.01) : si.smoo;
 lfoPitchAmt  = hslider("/v:Synth/v:LFO/lfoPitchAmt", 0.0, 0.0, 1.0, 0.001) : si.smoo;
 lfoFilterAmt = hslider("/v:Synth/v:LFO/lfoFilterAmt", 0.0, 0.0, 1.0, 0.001) : si.smoo;
+lfoKeyReset  = checkbox("/v:Synth/v:LFO/lfoKeyReset");
 
 // ==========================================
 // Oscillator 1 & 2 Controls
@@ -96,10 +97,14 @@ masterVol     = hslider("/v:Synth/v:Master/masterVol", 0.78, 0.0, 1.0, 0.005) : 
 // DSP Implementation
 // ==========================================
 
-// LFO: Triangle (0), Square (1), Sample & Hold (2)
-lfoTri = os.lf_trianglepos(lfoRate) * 2.0 - 1.0;
-lfoSq  = os.lf_squarewave(lfoRate);
-lfoSH  = no.noise : ba.latch(os.lf_imptrain(lfoRate));
+// LFO: Triangle (0), Square (1), Sample & Hold (2) with optional Note-On Key Reset
+voiceGate = select2(duophonic > 0.5, gate1, max(gate1, gate2));
+lfoReset = ((voiceGate > 0.5) : ba.impulsify) * (lfoKeyReset > 0.5);
+lfoStep(p) = ma.frac(p * (1.0 - lfoReset) + (lfoRate / ma.SR));
+lfoPhase = lfoStep ~ _;
+lfoTri = select2(lfoPhase < 0.5, 3.0 - 4.0 * lfoPhase, -1.0 + 4.0 * lfoPhase);
+lfoSq  = select2(lfoPhase < 0.5, -1.0, 1.0);
+lfoSH  = no.noise : ba.latch((lfoPhase < lfoPhase') | (lfoReset > 0.5));
 lfoSig = select3(int(lfoWave), lfoTri, lfoSq, lfoSH);
 
 // Analog pitch drift (subtle uncorrelated micro-drift for each oscillator)
@@ -168,8 +173,7 @@ noiseOsc = select2(int(noiseType), no.noise * 0.5, no.pink_noise * 0.9);
 rawMix = (o1 * osc1Level) + (o2 * osc2Level) + (subOsc * subLevel) + (noiseOsc * noiseLevel);
 drivenMix = ma.tanh(rawMix * 1.25) * 0.85;
 
-// Voice Gate & Dual Envelopes
-voiceGate = select2(duophonic > 0.5, gate1, max(gate1, gate2));
+// Dual Envelopes (voiceGate defined in LFO section above)
 filterEnv = en.adsr(filterA, filterD, filterS, filterR, voiceGate);
 ampEnv    = en.adsr(ampA, ampD, ampS, ampR, voiceGate);
 

@@ -11,6 +11,7 @@ export interface SynthParams {
   lfoRate: number; // 0.1..30 Hz
   lfoPitchAmt: number; // 0..1
   lfoFilterAmt: number; // 0..1
+  lfoKeyReset: number; // 0 | 1 (Retrigger LFO phase on note-on)
 
   // Oscillator 1
   osc1Wave: number; // 0=Saw, 1=Pulse, 2=Tri, 3=Sine
@@ -76,6 +77,7 @@ export const FAUST_PARAM_PATHS: Record<SynthParamKey, string> = {
   lfoRate: '/Synth/LFO/lfoRate',
   lfoPitchAmt: '/Synth/LFO/lfoPitchAmt',
   lfoFilterAmt: '/Synth/LFO/lfoFilterAmt',
+  lfoKeyReset: '/Synth/LFO/lfoKeyReset',
 
   osc1Wave: '/Synth/Osc1/osc1Wave',
   osc1Range: '/Synth/Osc1/osc1Range',
@@ -143,6 +145,7 @@ export const DEFAULT_SYNTH_PARAMS: SynthParams = {
   lfoRate: 4.5,
   lfoPitchAmt: 0.0,
   lfoFilterAmt: 0.0,
+  lfoKeyReset: 0,
 
   osc1Wave: 0,
   osc1Range: 0,

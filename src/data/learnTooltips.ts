@@ -22,6 +22,10 @@ export const LEARN_TOOLTIPS: Record<SynthParamKey | 'pitchBend' | 'modWheel' | '
     title: 'LFO Waveform',
     description: 'Shape of the Low-Frequency Oscillator: Triangle gives smooth vibrato, Square gives rhythmic trills, and S&H creates random sci-fi steps.',
   },
+  lfoKeyReset: {
+    title: 'LFO Key-Reset',
+    description: 'When ON, every new note-on restarts the LFO phase from zero so filter sweeps and S&H steps lock tightly to your phrasing.',
+  },
   lfoRate: {
     title: 'LFO Rate',
     description: 'Speed of the modulation wave in Hertz (cycles per second). Slow rates create evolving sweeps; 5–7 Hz gives natural vibrato.',
