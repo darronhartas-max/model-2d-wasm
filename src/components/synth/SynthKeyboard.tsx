@@ -58,10 +58,10 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
   const pointerNotesRef = useRef<Map<number, number>>(new Map());
   const keyboardRef = useRef<HTMLDivElement>(null);
 
-  // Build 2.5 octaves (30 semitones: C to F)
+  // Build 3.5 octaves (42 semitones: C to F)
   const keys = useMemo(() => {
     const list: { midi: number; isBlack: boolean; label: string; keycap?: string }[] = [];
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 42; i++) {
       const midi = baseMidi + i;
       const pc = ((midi % 12) + 12) % 12;
       const oct = Math.floor(midi / 12) - 1;
@@ -329,7 +329,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
         </div>
       </div>
 
-      {/* 2.5-Octave Interactive Piano Bed */}
+      {/* 3.5-Octave Interactive Piano Bed */}
       <div
         ref={keyboardRef}
         onPointerDown={handlePointerDown}
@@ -337,7 +337,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onLostPointerCapture={handlePointerUp}
-        className="relative flex-1 h-36 sm:h-40 select-none touch-none rounded-xl bg-[#0B0D10] p-1.5 shadow-[inset_0_4px_10px_rgba(0,0,0,0.9)] ring-1 ring-white/10"
+        className="relative flex-1 h-36 sm:h-44 select-none touch-none rounded-xl bg-[#0B0D10] p-1.5 shadow-[inset_0_4px_10px_rgba(0,0,0,0.9)] ring-1 ring-white/10"
       >
         <div className="relative flex h-full w-full gap-[2px]">
           {whiteKeys.map((wk) => {
