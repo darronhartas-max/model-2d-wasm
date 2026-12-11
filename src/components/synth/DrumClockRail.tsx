@@ -20,7 +20,8 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedPatternId, setSelectedPatternId] = useState(EDM_DRUM_PATTERNS[0].id);
   const [drumVol, setDrumVol] = useState(0.80);
-  const [swing, setSwing] = useState(50);
+  const [swing, setSwing] = useState(62);
+  const [swingOn, setSwingOn] = useState(false);
 
   useEffect(() => {
     const unsub = drumMachine.onStep((step, dOn, sOn) => {
@@ -160,18 +161,27 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
           </button>
         </div>
 
-        {/* Compact Linear Shuffle / Swing Slider (50% Straight -> 72% Full UKG) */}
+        {/* Compact Linear Shuffle / Swing Toggle + Slider (50% Straight -> 72% Full UKG) */}
         <div
-          title="Shuffle / Swing (50% Straight → 66% Triplet → 72% Full UKG, double-click to reset)"
-          onDoubleClick={() => {
-            setSwing(50);
-            drumMachine.setSwing(50);
-          }}
-          className="flex items-center gap-1.5 rounded-lg bg-[#15181D] px-2.5 py-1 ring-1 ring-white/15"
+          title="Toggle Shuffle / Swing ON/OFF (50% Straight → 66% Triplet → 72% Full UKG)"
+          className="flex items-center gap-1.5 rounded-lg bg-[#15181D] px-2 py-1 ring-1 ring-white/15"
         >
-          <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-white/75">
+          <button
+            type="button"
+            onClick={() => {
+              const next = !swingOn;
+              setSwingOn(next);
+              drumMachine.setSwingEnabled(next);
+            }}
+            aria-pressed={swingOn}
+            className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+              swingOn
+                ? 'bg-[#1976D2] text-white shadow-[0_0_8px_rgba(25,118,210,0.6)]'
+                : 'bg-[#222730] text-[#8E96A3] hover:text-white'
+            }`}
+          >
             SWG
-          </span>
+          </button>
           <input
             type="range"
             min={50}
@@ -182,12 +192,20 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
               const rounded = Math.round(Number(e.target.value));
               setSwing(rounded);
               drumMachine.setSwing(rounded);
+              if (!swingOn && rounded > 50) {
+                setSwingOn(true);
+                drumMachine.setSwingEnabled(true);
+              }
             }}
             aria-label="Shuffle Swing"
-            className="w-16 accent-[#38BDF8] cursor-pointer"
+            className={`w-16 cursor-pointer ${swingOn ? 'accent-[#38BDF8]' : 'accent-[#64748B] opacity-70'}`}
           />
-          <span className="w-11 text-right font-mono text-[10px] font-bold text-sky-300">
-            {swing >= 68 ? `${swing}% UKG` : `${swing}%`}
+          <span
+            className={`w-11 text-right font-mono text-[10px] font-bold ${
+              swingOn ? 'text-sky-300' : 'text-[#6E7785]'
+            }`}
+          >
+            {!swingOn ? 'OFF' : swing >= 68 ? `${swing}% UKG` : `${swing}%`}
           </span>
         </div>
       </div>

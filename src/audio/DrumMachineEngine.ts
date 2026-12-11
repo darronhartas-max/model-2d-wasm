@@ -135,7 +135,8 @@ class DrumMachineEngine {
   private seqEnabled = false;
   private isRunning = false;
   private bpm = 128;
-  private swing = 50; // 50 = straight 16ths, 66 = triplet shuffle, 72 = full UKG swing
+  private swing = 62; // 50 = straight 16ths, 66 = triplet shuffle, 72 = full UKG swing
+  private swingEnabled = false;
   private volume = 0.80;
   private pattern: DrumPattern = EDM_DRUM_PATTERNS[0];
   private seqSteps: SeqStep[] = DEFAULT_SEQ_STEPS.map((s) => ({ ...s }));
@@ -187,6 +188,14 @@ class DrumMachineEngine {
 
   public setSwing(swingPct: number) {
     this.swing = Math.max(50, Math.min(72, Math.round(swingPct)));
+  }
+
+  public getSwingEnabled() {
+    return this.swingEnabled;
+  }
+
+  public setSwingEnabled(enabled: boolean) {
+    this.swingEnabled = enabled;
   }
 
   public setVolume(vol: number) {
@@ -310,7 +319,7 @@ class DrumMachineEngine {
         const stepTime = this.nextStepTime;
         const secPer16th = 60 / this.bpm / 4;
         const pairDuration = secPer16th * 2;
-        const swingRatio = this.swing / 100;
+        const swingRatio = (this.swingEnabled ? this.swing : 50) / 100;
         const stepDuration =
           stepIdx % 2 === 0 ? pairDuration * swingRatio : pairDuration * (1 - swingRatio);
 
