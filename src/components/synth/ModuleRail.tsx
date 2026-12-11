@@ -25,10 +25,10 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
       style={{
         background: `linear-gradient(180deg, ${bg} 0%, ${bg}EE 70%, ${bg}CC 100%)`,
       }}
-      className={`flex flex-col rounded-2xl p-3.5 shadow-[inset_0_2px_1px_rgba(255,255,255,0.26),inset_0_-4px_8px_rgba(0,0,0,0.42),0_8px_18px_rgba(0,0,0,0.6)] ring-1 ring-black/75 ${className}`}
+      className={`flex flex-col rounded-2xl p-2.5 shadow-[inset_0_2px_1px_rgba(255,255,255,0.26),inset_0_-4px_8px_rgba(0,0,0,0.42),0_8px_18px_rgba(0,0,0,0.6)] ring-1 ring-black/75 ${className}`}
     >
       {/* Colour-coded rail header with white outline glyph + vertical divider */}
-      <div className="mb-3 flex items-center justify-between border-b border-white/20 pb-2">
+      <div className="mb-2 flex items-center justify-between border-b border-white/20 pb-1.5">
         <div className="flex items-center gap-2">
           <span className="text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">{icon}</span>
           <span className="h-4 w-[1.5px] bg-white/45 rounded-full" />
@@ -44,7 +44,7 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
       </div>
 
       {/* Module controls body */}
-      <div className="flex flex-1 flex-col justify-between gap-3">{children}</div>
+      <div className="flex flex-1 flex-col justify-between gap-2">{children}</div>
     </section>
   );
 };

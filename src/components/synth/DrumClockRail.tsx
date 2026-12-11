@@ -68,7 +68,7 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
       style={{
         background: 'linear-gradient(180deg, #3A2A4D 0%, #2C203B 75%, #231930 100%)',
       }}
-      className="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl px-3 py-2 shadow-[inset_0_2px_1px_rgba(255,255,255,0.18),inset_0_-3px_6px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.5)] ring-1 ring-black/75"
+      className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-1.5 shadow-[inset_0_2px_1px_rgba(255,255,255,0.18),inset_0_-3px_6px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.5)] ring-1 ring-black/75"
     >
       {/* Left Label + White Outline Icon + Vertical Divider + Beat LEDs */}
       <div className="flex items-center gap-2.5">

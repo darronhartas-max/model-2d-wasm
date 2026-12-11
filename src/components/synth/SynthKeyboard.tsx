@@ -206,7 +206,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
             onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.pitchBend)}
             onMouseLeave={() => learnMode && onLearnHover?.(null)}
           >
-            <div className="relative h-14 sm:h-32 w-8 rounded-lg bg-[#090B0E] p-1 shadow-[inset_0_3px_8px_rgba(0,0,0,0.95)] ring-1 ring-white/15">
+            <div className="relative h-14 sm:h-24 w-8 rounded-lg bg-[#090B0E] p-1 shadow-[inset_0_3px_8px_rgba(0,0,0,0.95)] ring-1 ring-white/15">
               {/* Ribbed 3D wheel track texture */}
               <div
                 className="pointer-events-none absolute inset-1 rounded opacity-45"
@@ -249,7 +249,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
             onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.modWheel)}
             onMouseLeave={() => learnMode && onLearnHover?.(null)}
           >
-            <div className="relative h-14 sm:h-32 w-8 rounded-lg bg-[#090B0E] p-1 shadow-[inset_0_3px_8px_rgba(0,0,0,0.95)] ring-1 ring-white/15">
+            <div className="relative h-14 sm:h-24 w-8 rounded-lg bg-[#090B0E] p-1 shadow-[inset_0_3px_8px_rgba(0,0,0,0.95)] ring-1 ring-white/15">
               {/* Ribbed 3D wheel track texture */}
               <div
                 className="pointer-events-none absolute inset-1 rounded opacity-45"
@@ -337,7 +337,7 @@ export const SynthKeyboard: React.FC<SynthKeyboardProps> = ({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onLostPointerCapture={handlePointerUp}
-        className="relative flex-1 h-52 sm:h-56 select-none touch-none rounded-xl bg-[#0B0D10] p-1.5 shadow-[inset_0_4px_10px_rgba(0,0,0,0.9)] ring-1 ring-white/10"
+        className="relative flex-1 h-36 sm:h-40 select-none touch-none rounded-xl bg-[#0B0D10] p-1.5 shadow-[inset_0_4px_10px_rgba(0,0,0,0.9)] ring-1 ring-white/10"
       >
         <div className="relative flex h-full w-full gap-[2px]">
           {whiteKeys.map((wk) => {

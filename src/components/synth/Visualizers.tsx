@@ -100,7 +100,7 @@ export const Oscilloscope: React.FC<OscilloscopeProps> = ({ learnMode, onLearnHo
         </span>
         <span className="h-1.5 w-1.5 rounded-full bg-sky-400/80 shadow-[0_0_5px_rgba(56,189,248,0.8)]" />
       </div>
-      <canvas ref={canvasRef} width={220} height={62} className="block h-[54px] w-full rounded" />
+      <canvas ref={canvasRef} width={220} height={62} className="block h-[42px] w-full rounded" />
     </div>
   );
 };
@@ -209,7 +209,7 @@ export const FilterCurveDisplay: React.FC<FilterCurveDisplayProps> = ({
         </span>
         <span className="h-1.5 w-1.5 rounded-full bg-rose-500/85 shadow-[0_0_5px_rgba(244,63,94,0.8)]" />
       </div>
-      <canvas ref={canvasRef} width={220} height={62} className="block h-[54px] w-full rounded" />
+      <canvas ref={canvasRef} width={220} height={62} className="block h-[42px] w-full rounded" />
     </div>
   );
 };

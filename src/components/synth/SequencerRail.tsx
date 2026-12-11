@@ -114,10 +114,10 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
       style={{
         background: 'linear-gradient(180deg, #174B63 0%, #133C50 75%, #0E2F3F 100%)',
       }}
-      className="mt-2.5 rounded-2xl p-3 shadow-[inset_0_2px_1px_rgba(255,255,255,0.2),inset_0_-4px_8px_rgba(0,0,0,0.45),0_8px_18px_rgba(0,0,0,0.55)] ring-1 ring-black/75"
+      className="mt-2 rounded-2xl p-2 shadow-[inset_0_2px_1px_rgba(255,255,255,0.2),inset_0_-4px_8px_rgba(0,0,0,0.45),0_8px_18px_rgba(0,0,0,0.55)] ring-1 ring-black/75"
     >
       {/* Header Toolbar */}
-      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-2">
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-1.5">
         <div className="flex items-center gap-2">
           <ListMusic className="h-4 w-4 text-white" />
           <span className="h-4 w-[1.5px] rounded-full bg-white/40" />
