@@ -1358,10 +1358,10 @@ export function App() {
               </div>
 
               {/* Deeply Debossed / Stamped Faceplate Branding (True SVG Inner-Shadow Metal Stamp) */}
-              <div className="flex items-center justify-center pt-0.5 select-none">
+              <div className="flex flex-1 items-center justify-center select-none">
                 <svg
                   viewBox="0 0 220 38"
-                  className="h-8 w-auto overflow-visible"
+                  className="h-12 w-auto overflow-visible"
                   role="img"
                   aria-label="MODEL 2D"
                 >
