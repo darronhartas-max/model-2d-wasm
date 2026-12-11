@@ -1,6 +1,7 @@
 import React from 'react';
-import { BookOpen, Cpu, ExternalLink, Home, Layers, Play, Waves } from 'lucide-react';
+import { BookOpen, Cpu, ExternalLink, Home, Layers, Play } from 'lucide-react';
 import { SiteRoute } from '../../data/siteProducts';
+import synthDepotLogo from '../../assets/synthdepot-logo.jpg';
 
 interface SiteNavBarProps {
   route: SiteRoute;
@@ -20,9 +21,11 @@ export const SiteNavBar: React.FC<SiteNavBarProps> = ({ route, onNavigate }) => 
           onClick={() => onNavigate('home')}
           className="flex items-center gap-2.5 text-left cursor-pointer group"
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1976D2]/20 ring-1 ring-[#1976D2]/60 group-hover:bg-[#1976D2]/30 transition-colors">
-            <Waves className="h-4 w-4 text-[#64B5F6]" />
-          </div>
+          <img
+            src={synthDepotLogo}
+            alt="SynthDepot Logo"
+            className="h-9 w-9 rounded-lg object-cover ring-1 ring-white/15 shadow-md group-hover:ring-white/35 transition-all"
+          />
           <div className="text-lg sm:text-xl font-black uppercase tracking-[0.18em] text-white leading-none">
             SYNTH<span className="text-[#C4A623]">DEPOT</span>
           </div>
