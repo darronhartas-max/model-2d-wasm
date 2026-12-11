@@ -25,7 +25,7 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
       style={{
         background: `linear-gradient(180deg, ${bg} 0%, ${bg}EE 70%, ${bg}CC 100%)`,
       }}
-      className={`flex flex-col rounded-2xl p-2.5 shadow-[inset_0_2px_1px_rgba(255,255,255,0.26),inset_0_-4px_8px_rgba(0,0,0,0.42),0_8px_18px_rgba(0,0,0,0.6)] ring-1 ring-black/75 ${className}`}
+      className={`flex flex-col rounded-2xl p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.34),inset_0_-3px_8px_rgba(0,0,0,0.48),0_10px_22px_rgba(0,0,0,0.68)] ring-1 ring-black/85 ${className}`}
     >
       {/* Colour-coded rail header with white outline glyph + vertical divider */}
       <div className="mb-2 flex items-center justify-between border-b border-white/20 pb-1.5">

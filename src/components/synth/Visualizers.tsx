@@ -26,8 +26,14 @@ export const Oscilloscope: React.FC<OscilloscopeProps> = ({ learnMode, onLearnHo
         return;
       }
 
-      const w = canvas.width;
-      const h = canvas.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || 220;
+      const h = canvas.clientHeight || 42;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       // Dark CRT phosphor background
       ctx.fillStyle = '#0D1014';
@@ -128,8 +134,14 @@ export const FilterCurveDisplay: React.FC<FilterCurveDisplayProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const w = canvas.width;
-    const h = canvas.height;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = canvas.clientWidth || 220;
+    const h = canvas.clientHeight || 42;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     ctx.fillStyle = '#0D1014';
     ctx.fillRect(0, 0, w, h);
