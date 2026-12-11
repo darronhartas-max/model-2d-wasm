@@ -1668,9 +1668,9 @@ export function App() {
                 />
               </div>
 
-              <div className="flex items-center justify-around gap-1 pt-1 border-t border-white/8">
+              <div className="flex items-start justify-around gap-1 pt-1 border-t border-white/8">
                 <RotaryKnob
-                  label="Rev Decay"
+                  label={'Rev\nDecay'}
                   value={params.reverbDecay}
                   defaultValue={DEFAULT_SYNTH_PARAMS.reverbDecay}
                   min={0.1}
@@ -1684,7 +1684,7 @@ export function App() {
                   onLearnHover={setLearnHover}
                 />
                 <RotaryKnob
-                  label="Rev Mix"
+                  label={'Rev\nMix'}
                   value={params.reverbMix}
                   defaultValue={DEFAULT_SYNTH_PARAMS.reverbMix}
                   min={0}
@@ -1698,7 +1698,7 @@ export function App() {
                   onLearnHover={setLearnHover}
                 />
                 <RotaryKnob
-                  label="Fuzz Drive"
+                  label={'Fuzz\nDrive'}
                   value={params.postDrive}
                   defaultValue={DEFAULT_SYNTH_PARAMS.postDrive}
                   min={0}

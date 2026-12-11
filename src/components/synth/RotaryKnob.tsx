@@ -320,7 +320,7 @@ export const RotaryKnob: React.FC<RotaryKnobProps> = ({
       </div>
 
       {/* Hardware Label */}
-      <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.09em] text-white/90 drop-shadow-sm group-hover:text-white transition-colors text-center">
+      <span className="mt-1 whitespace-pre-line leading-tight text-[10px] font-bold uppercase tracking-[0.09em] text-white/90 drop-shadow-sm group-hover:text-white transition-colors text-center">
         {label}
       </span>
     </div>
