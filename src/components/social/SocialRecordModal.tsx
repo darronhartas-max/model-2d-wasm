@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Download, Film, Link2, Share2, Square, Video, X } from 'lucide-react';
+import { Download, Film, Link2, Music, Share2, Square, Video, X } from 'lucide-react';
 import { synthEngine } from '../../audio/FaustSynthEngine';
 import { drumMachine } from '../../audio/DrumMachineEngine';
 import { getSavedCreatorHandle, saveCreatorHandle } from '../../services/PatchRepository';
 import { SynthParams } from '../../types/synth';
+import { encodeWav16BitStereo } from '../../utils/wavEncoder';
 
 export type VideoAspect = '9:16' | '16:9';
 export type ClipStyle = 'pan' | 'cuts' | 'hero-dial' | 'waterfall';
@@ -158,11 +159,16 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
   const [elapsedSec, setElapsedSec] = useState(0);
   const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
   const [recordedExt, setRecordedExt] = useState<'webm' | 'mp4'>('webm');
+  const [wavBars, setWavBars] = useState<2 | 4>(2);
+  const [isWavRecording, setIsWavRecording] = useState(false);
+  const [wavProgress, setWavProgress] = useState(0);
+  const [wavUrl, setWavUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const wavCleanupRef = useRef<(() => void) | null>(null);
   const activeNotesRef = useRef<number[]>(activeNotes);
   const activeParamsRef = useRef<SynthParams>(activeParams);
   const beatStepRef = useRef(0);
@@ -186,6 +192,91 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
     });
     return unsub;
   }, []);
+
+  useEffect(() => {
+    return () => {
+      wavCleanupRef.current?.();
+    };
+  }, []);
+
+  const handleToggleWavCapture = async () => {
+    if (isWavRecording) {
+      wavCleanupRef.current?.();
+      return;
+    }
+
+    setError(null);
+    await synthEngine.ensureResumed();
+    const ctx = synthEngine.getAudioContext();
+    const mixBus = synthEngine.getMixBus();
+    if (!ctx || !mixBus) {
+      setError('Audio engine is not initialized yet. Click POWER ON first.');
+      return;
+    }
+
+    if (wavUrl) {
+      URL.revokeObjectURL(wavUrl);
+      setWavUrl(null);
+    }
+
+    const targetSamples = Math.round(ctx.sampleRate * (60 / bpm) * (wavBars * 4));
+    const leftChunks: Float32Array[] = [];
+    const rightChunks: Float32Array[] = [];
+    let captured = 0;
+    let finished = false;
+
+    const processor = ctx.createScriptProcessor(4096, 2, 2);
+    const silentGain = ctx.createGain();
+    silentGain.gain.value = 0;
+
+    const finishCapture = () => {
+      if (finished) return;
+      finished = true;
+      try {
+        mixBus.disconnect(processor);
+        processor.disconnect();
+        silentGain.disconnect();
+      } catch {
+        // ignore disconnect errors
+      }
+      wavCleanupRef.current = null;
+      setIsWavRecording(false);
+      setWavProgress(100);
+
+      if (leftChunks.length === 0) return;
+      const blob = encodeWav16BitStereo(leftChunks, rightChunks, ctx.sampleRate, targetSamples);
+      const url = URL.createObjectURL(blob);
+      setWavUrl(url);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `model-2d-${bpm}bpm-${wavBars}bars.wav`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    };
+
+    processor.onaudioprocess = (ev) => {
+      if (finished) return;
+      const inL = ev.inputBuffer.getChannelData(0);
+      const inR =
+        ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : inL;
+      leftChunks.push(new Float32Array(inL));
+      rightChunks.push(new Float32Array(inR));
+      captured += inL.length;
+      setWavProgress(Math.min(100, Math.round((captured / targetSamples) * 100)));
+      if (captured >= targetSamples) {
+        finishCapture();
+      }
+    };
+
+    mixBus.connect(processor);
+    processor.connect(silentGain);
+    silentGain.connect(ctx.destination);
+    wavCleanupRef.current = finishCapture;
+    setWavProgress(0);
+    setIsWavRecording(true);
+  };
 
   useEffect(() => {
     return () => {
@@ -891,6 +982,74 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
               >
                 <Link2 className="h-3.5 w-3.5" /> Copy Patch Link
               </button>
+            </div>
+
+            {/* 1-Click DAW .WAV Loop Export */}
+            <div className="rounded-xl bg-[#14171A] p-3 ring-1 ring-white/10 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Music className="h-4 w-4 text-sky-400" />
+                  <div>
+                    <div className="text-xs font-bold text-white">
+                      DAW .WAV Loop Export
+                    </div>
+                    <div className="text-[10px] text-[#8E96A3]">
+                      Uncompressed 16-bit stereo PCM synced to {bpm} BPM
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <div className="flex rounded-lg bg-[#0F1216] p-0.5 ring-1 ring-white/10">
+                    {([2, 4] as const).map((bars) => (
+                      <button
+                        key={bars}
+                        type="button"
+                        disabled={isWavRecording}
+                        onClick={() => setWavBars(bars)}
+                        className={`rounded-md px-2 py-1 font-mono text-[10px] font-bold cursor-pointer ${
+                          wavBars === bars
+                            ? 'bg-[#1976D2] text-white'
+                            : 'text-[#8E96A3] hover:text-white'
+                        }`}
+                      >
+                        {bars} Bars
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleToggleWavCapture()}
+                    className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                      isWavRecording
+                        ? 'bg-amber-500 text-[#111316] animate-pulse'
+                        : 'bg-[#15607A] text-white hover:bg-[#1B7898]'
+                    }`}
+                  >
+                    {isWavRecording ? (
+                      <>
+                        <Square className="h-3 w-3 fill-current" /> {wavProgress}%
+                      </>
+                    ) : (
+                      <>
+                        <Download className="h-3.5 w-3.5" /> Export .WAV
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {wavUrl && (
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+                  <audio src={wavUrl} controls className="h-8 flex-1" />
+                  <a
+                    href={wavUrl}
+                    download={`model-2d-${bpm}bpm-${wavBars}bars.wav`}
+                    className="shrink-0 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-500"
+                  >
+                    Save .WAV
+                  </a>
+                </div>
+              )}
             </div>
 
             {recordedUrl && (
