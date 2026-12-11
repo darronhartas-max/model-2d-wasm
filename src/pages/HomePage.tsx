@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { SYNTHDEPOT_PRODUCTS, SiteRoute } from '../data/siteProducts';
 import { SiteFooter } from '../components/site/SiteChrome';
+import model2dHeroImg from '../assets/model2d-hero.jpg';
 
 interface HomePageProps {
   onNavigate: (route: SiteRoute) => void;
@@ -54,42 +55,61 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         {/* HERO HARDWARE CHASSIS */}
         <section className="relative flex items-stretch rounded-2xl shadow-[0_32px_70px_-10px_rgba(0,0,0,0.95),0_2px_0_rgba(255,255,255,0.08)]">
           <div className="hidden md:block w-5 shrink-0 rounded-l-2xl walnut-cheek border-r border-black/80" />
-          <div className="chassis-grain flex-1 rounded-2xl md:rounded-none p-6 sm:p-10 ring-1 ring-white/12">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#1976D2]/20 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#93C5FD] ring-1 ring-[#1976D2]/50">
-              <Sparkles className="h-3.5 w-3.5" />
-              SynthDepot.com // Open-Source Web Audio Lab
-            </div>
+          <div className="chassis-grain flex-1 rounded-2xl md:rounded-none p-6 sm:p-8 lg:p-10 ring-1 ring-white/12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-center">
+              <div className="lg:col-span-6">
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#1976D2]/20 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#93C5FD] ring-1 ring-[#1976D2]/50">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  SynthDepot.com // Open-Source Web Audio Lab
+                </div>
 
-            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-              Studio-Grade Analog Synths,{' '}
-              <span className="text-[#64B5F6]">Straight in Your Browser.</span>
-            </h1>
+                <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl xl:text-5xl">
+                  Studio-Grade Analog Synths,{' '}
+                  <span className="text-[#64B5F6]">Straight in Your Browser.</span>
+                </h1>
 
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#B5BDC8] sm:text-base">
-              Built by music producer &amp; developer <strong className="text-white">Darron H Lee</strong>.
-              Play our flagship <strong className="text-white">MODEL 2D WASM</strong> dual-synth—a
-              classic analog-style &amp; acid-style hybrid powered by Faust WebAssembly—with zero installation,
-              plug-and-play WebMIDI, and instant social video export.
-            </p>
+                <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#B5BDC8] sm:text-base">
+                  Built by music producer &amp; developer <strong className="text-white">Darron H Lee</strong>.
+                  Play our flagship <strong className="text-white">MODEL 2D WASM</strong> dual-synth—a
+                  classic analog-style &amp; acid-style hybrid powered by Faust WebAssembly—with zero installation,
+                  plug-and-play WebMIDI, and instant social video export.
+                </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => onNavigate('model-2d')}
-                className="flex items-center gap-2 rounded-xl bg-[#1976D2] px-6 py-3 text-sm font-extrabold uppercase tracking-wider text-white shadow-[0_8px_24px_rgba(25,118,210,0.45)] hover:bg-[#1E88E5] transition-all cursor-pointer"
-              >
-                <Play className="h-4 w-4 fill-current" />
-                Launch MODEL 2D WASM
-              </button>
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('model-2d')}
+                    className="flex items-center gap-2 rounded-xl bg-[#1976D2] px-6 py-3 text-sm font-extrabold uppercase tracking-wider text-white shadow-[0_8px_24px_rgba(25,118,210,0.45)] hover:bg-[#1E88E5] transition-all cursor-pointer"
+                  >
+                    <Play className="h-4 w-4 fill-current" />
+                    Launch MODEL 2D WASM
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => onNavigate('model-2d-manual')}
-                className="flex items-center gap-2 rounded-xl bg-[#252A30] px-5 py-3 text-sm font-bold text-[#E6E8EB] ring-1 ring-white/15 hover:bg-white/10 transition-all cursor-pointer"
-              >
-                Read Manual &amp; MIDI Guide
-                <ArrowRight className="h-4 w-4" />
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('model-2d-manual')}
+                    className="flex items-center gap-2 rounded-xl bg-[#252A30] px-5 py-3 text-sm font-bold text-[#E6E8EB] ring-1 ring-white/15 hover:bg-white/10 transition-all cursor-pointer"
+                  >
+                    Read Manual &amp; MIDI Guide
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('model-2d')}
+                  title="Click to launch MODEL 2D WASM"
+                  className="group relative block w-full overflow-hidden rounded-xl border border-white/15 bg-[#0D1014] shadow-[0_22px_50px_-10px_rgba(0,0,0,0.9)] ring-1 ring-black/60 hover:border-[#64B5F6]/50 transition-all cursor-pointer"
+                >
+                  <img
+                    src={model2dHeroImg}
+                    alt="MODEL 2D WASM Synthesizer Interface"
+                    className="block w-full h-auto object-cover group-hover:scale-[1.015] transition-transform duration-300"
+                  />
+                </button>
+              </div>
             </div>
           </div>
           <div className="hidden md:block w-5 shrink-0 rounded-r-2xl walnut-cheek border-l border-black/80" />
