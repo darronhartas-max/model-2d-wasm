@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
-export type RailAccent = 'teal' | 'olive' | 'crimson' | 'amber' | 'blue';
+export type RailAccent = 'teal' | 'olive' | 'crimson' | 'amber' | 'mustard' | 'blue';
 
 export const RAIL_COLORS: Record<RailAccent, string> = {
   teal: '#1B6B85',
   olive: '#5D872C',
   crimson: '#A82E5B',
   amber: '#CF8A1E',
+  mustard: '#C4A623',
   blue: '#21679E',
 };
 
@@ -15,6 +16,7 @@ const POINTER_BRIGHT_COLORS: Record<RailAccent, string> = {
   olive: '#B4F056',
   crimson: '#FF6B9D',
   amber: '#FFD166',
+  mustard: '#FFE66D',
   blue: '#64B5F6',
 };
 

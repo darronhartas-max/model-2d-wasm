@@ -1020,7 +1020,7 @@ export function App() {
               {/* MUSTARD YELLOW PRESETS & AUDITION RIFF PANEL */}
               <ModuleRail
                 title="Presets & Riff"
-                accent="amber"
+                accent="mustard"
                 icon={<Play className="h-3.5 w-3.5" />}
                 badge="AUDITION"
                 className="flex-1 flex"
