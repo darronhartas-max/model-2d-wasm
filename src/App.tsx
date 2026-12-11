@@ -1349,15 +1349,17 @@ export function App() {
               </div>
               </div>
 
-              {/* Debossed / Engraved Faceplate Branding */}
+              {/* Deeply Debossed / Stamped Faceplate Branding */}
               <div className="flex items-center justify-center pt-1 pb-0.5 select-none">
                 <span
                   style={{
-                    color: 'rgba(92, 18, 45, 0.92)',
+                    fontFamily: "'Arial Black', 'Inter', system-ui, sans-serif",
+                    fontWeight: 900,
+                    color: 'rgba(58, 8, 26, 0.96)',
                     textShadow:
-                      '-1px -1px 1px rgba(42, 4, 18, 0.8), 1px 1px 0px rgba(255, 190, 215, 0.28)',
+                      '-2px -2px 2px rgba(18, 1, 7, 0.95), -1px -1px 0px rgba(12, 0, 4, 0.95), 1px 1.5px 0px rgba(255, 195, 218, 0.44), 2px 2px 3px rgba(255, 160, 195, 0.2)',
                   }}
-                  className="font-black text-xl sm:text-2xl tracking-[0.22em] uppercase"
+                  className="text-2xl sm:text-[26px] tracking-[0.2em] uppercase leading-none"
                 >
                   MODEL 2D
                 </span>
