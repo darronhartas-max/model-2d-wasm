@@ -14,8 +14,8 @@ import {
   Trash2,
   Upload,
   Video,
-  Waves,
 } from 'lucide-react';
+import synthDepotLogo from './assets/synthdepot-logo.jpg';
 import { DEFAULT_SEQ_STEPS, SeqStep, drumMachine } from './audio/DrumMachineEngine';
 import { EngineStatus, SynthId, synthEngine } from './audio/FaustSynthEngine';
 import { CommunityDrawer, SubmitPatchModal } from './components/community/CommunityModals';
@@ -534,19 +534,11 @@ export function App() {
           <header className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
             {/* Brand + Power / Engine Status */}
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1976D2]/20 ring-1 ring-[#1976D2]/60">
-                  <Waves className="h-4 w-4 text-[#60A5FA]" />
-                </div>
-                <div>
-                  <h1 className="text-sm font-bold tracking-[0.16em] text-white uppercase">
-                    MODEL 2D <span className="text-[#60A5FA]">WASM</span>
-                  </h1>
-                  <p className="font-mono text-[9px] font-semibold uppercase tracking-widest text-[#E2C044]">
-                    By Darron H Lee
-                  </p>
-                </div>
-              </div>
+              <img
+                src={synthDepotLogo}
+                alt="SynthDepot"
+                className="mr-2 h-8 w-8 rounded-lg object-cover ring-1 ring-white/15 shadow-md"
+              />
 
               {/* Audio Engine Power Pill */}
               <button
@@ -655,7 +647,7 @@ export function App() {
 
               <span
                 title="Current MODEL 2D WASM build version"
-                className="rounded-lg bg-[#14171A] px-2 py-1.5 font-mono text-[10px] font-semibold tracking-wider text-[#8E96A3] ring-1 ring-white/10"
+                className="px-1 font-mono text-[10px] font-semibold tracking-wider text-[#8E96A3]"
               >
                 {__APP_VERSION__}
               </span>
