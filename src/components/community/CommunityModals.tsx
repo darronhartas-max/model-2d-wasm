@@ -1,5 +1,17 @@
 import React, { useMemo, useState } from 'react';
-import { Award, Check, Flame, GitBranch, Link2, ThumbsUp, Upload, Users, X } from 'lucide-react';
+import {
+  Award,
+  Check,
+  Flame,
+  GitBranch,
+  Link2,
+  Play,
+  Square,
+  ThumbsUp,
+  Upload,
+  Users,
+  X,
+} from 'lucide-react';
 import {
   getSavedCreatorHandle,
   getShortShareUrl,
@@ -223,6 +235,8 @@ interface CommunityDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   patches: CommunityPatch[];
+  auditioningPatchId?: string | null;
+  onAuditionPatch: (patch: CommunityPatch) => void;
   onVote: (patchId: string) => void;
   onLoadPatch: (patch: CommunityPatch) => void;
 }
@@ -231,6 +245,8 @@ export const CommunityDrawer: React.FC<CommunityDrawerProps> = ({
   isOpen,
   onClose,
   patches,
+  auditioningPatchId,
+  onAuditionPatch,
   onVote,
   onLoadPatch,
 }) => {
@@ -390,6 +406,26 @@ export const CommunityDrawer: React.FC<CommunityDrawerProps> = ({
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
+                      title={
+                        auditioningPatchId === patch.id
+                          ? 'Stop preview'
+                          : `Preview "${patch.name}" without overwriting your current patch`
+                      }
+                      onClick={() => onAuditionPatch(patch)}
+                      className={`flex items-center gap-1 rounded-lg px-2 py-1.5 font-mono text-[11px] font-bold transition-all cursor-pointer ${
+                        auditioningPatchId === patch.id
+                          ? 'bg-rose-600 text-white shadow'
+                          : 'bg-[#C6831E]/20 text-amber-300 ring-1 ring-[#C6831E]/50 hover:bg-[#C6831E]/35'
+                      }`}
+                    >
+                      {auditioningPatchId === patch.id ? (
+                        <Square className="h-3 w-3 fill-current" />
+                      ) : (
+                        <Play className="h-3 w-3 fill-current" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
                       title={`Copy short share URL (/p/${patch.id})`}
                       onClick={() => void handleCopyShortUrl(patch.id)}
                       className="flex items-center gap-1 rounded-lg bg-[#14171A] px-2 py-1.5 font-mono text-[11px] text-[#9AA2AE] ring-1 ring-white/10 hover:bg-white/10 hover:text-white cursor-pointer"
@@ -450,6 +486,26 @@ export const CommunityDrawer: React.FC<CommunityDrawerProps> = ({
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          title={
+                            auditioningPatchId === patch.id
+                              ? 'Stop preview'
+                              : `Preview "${patch.name}"`
+                          }
+                          onClick={() => onAuditionPatch(patch)}
+                          className={`rounded-lg px-2 py-1 text-[10px] font-bold cursor-pointer ${
+                            auditioningPatchId === patch.id
+                              ? 'bg-rose-600 text-white'
+                              : 'bg-[#C6831E]/20 text-amber-300 ring-1 ring-[#C6831E]/50 hover:bg-[#C6831E]/35'
+                          }`}
+                        >
+                          {auditioningPatchId === patch.id ? (
+                            <Square className="h-3 w-3 fill-current" />
+                          ) : (
+                            <Play className="h-3 w-3 fill-current" />
+                          )}
+                        </button>
                         <button
                           type="button"
                           title={`Copy short share URL (/p/${patch.id})`}

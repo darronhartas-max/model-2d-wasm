@@ -232,6 +232,7 @@ export function App() {
   } | null>(null);
   const [isSubmitOpen, setIsSubmitOpen] = useState(false);
   const [isCommunityOpen, setIsCommunityOpen] = useState(false);
+  const [auditioningCommunityPatchId, setAuditioningCommunityPatchId] = useState<string | null>(null);
   const [isRecordOpen, setIsRecordOpen] = useState(false);
 
   const audition = useAuditionPlayer();
@@ -420,6 +421,7 @@ export function App() {
   const handleLoadCommunityPatch = useCallback(
     (patch: CommunityPatch) => {
       audition.stop();
+      setAuditioningCommunityPatchId(null);
       const normalizedParams: SynthParams = { ...DEFAULT_SYNTH_PARAMS, ...patch.params };
       setSourceCommunityPatch({ id: patch.id, name: patch.name, author: patch.author });
       setSynthSlots((prev) => ({
@@ -434,6 +436,33 @@ export function App() {
     },
     [audition, activeSynthId]
   );
+
+  const handleAuditionCommunityPatch = useCallback(
+    async (patch: CommunityPatch) => {
+      if (audition.isPlaying && auditioningCommunityPatchId === patch.id) {
+        audition.stop();
+        setAuditioningCommunityPatchId(null);
+        synthEngine.applyParams(params, true, activeSynthId);
+        return;
+      }
+      audition.stop();
+      setAuditioningCommunityPatchId(patch.id);
+      const normalizedParams: SynthParams = { ...DEFAULT_SYNTH_PARAMS, ...patch.params };
+      await synthEngine.ensureResumed();
+      synthEngine.applyParams(normalizedParams, true, activeSynthId);
+      const catPreset =
+        FACTORY_PRESETS.find((p) => p.category === patch.category) || FACTORY_PRESETS[0];
+      await audition.play(catPreset.auditionPattern, catPreset.auditionLengthMs);
+    },
+    [audition, auditioningCommunityPatchId, params, activeSynthId]
+  );
+
+  useEffect(() => {
+    if (!audition.isPlaying && auditioningCommunityPatchId !== null) {
+      setAuditioningCommunityPatchId(null);
+      synthEngine.applyParams(params, true, activeSynthId);
+    }
+  }, [audition.isPlaying, auditioningCommunityPatchId, params, activeSynthId]);
 
   useEffect(() => {
     const shortId = getShortPatchIdFromLocation();
@@ -1608,8 +1637,17 @@ export function App() {
 
       <CommunityDrawer
         isOpen={isCommunityOpen}
-        onClose={() => setIsCommunityOpen(false)}
+        onClose={() => {
+          if (auditioningCommunityPatchId !== null) {
+            audition.stop();
+            setAuditioningCommunityPatchId(null);
+            synthEngine.applyParams(params, true, activeSynthId);
+          }
+          setIsCommunityOpen(false);
+        }}
         patches={communityPatches}
+        auditioningPatchId={auditioningCommunityPatchId}
+        onAuditionPatch={(patch) => void handleAuditionCommunityPatch(patch)}
         onVote={handleVotePatch}
         onLoadPatch={handleLoadCommunityPatch}
       />

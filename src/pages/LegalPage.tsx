@@ -59,6 +59,15 @@ export const LegalPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
               renders video locally in your browser and downloads the file directly to your device.
             </li>
             <li>
+              <strong className="text-[#EDE6D8]">Community Submissions &amp; Voting:</strong> If you publish a patch via{' '}
+              <em>Submit Your Sound</em>, the patch name, chosen creator handle, category, description, synth
+              parameters, remix lineage, and timestamp are stored on our server and displayed publicly (including via{' '}
+              <code className="text-[#EDE6D8] bg-[#12151A] px-1.5 py-0.5 rounded">/p/&lt;id&gt;</code> share links). Please
+              avoid entering personal contact details in public handle or description fields. An anonymous random token (
+              <code className="text-[#EDE6D8] bg-[#12151A] px-1.5 py-0.5 rounded">modeld_voter_id_v1</code>) is stored
+              in your browser solely to prevent duplicate votes.
+            </li>
+            <li>
               <strong className="text-[#EDE6D8]">Server Logs:</strong> Standard web server access logs (such as IP
               address, timestamp, and requested path) may be processed temporarily by our hosting infrastructure for
               security and uptime monitoring.
