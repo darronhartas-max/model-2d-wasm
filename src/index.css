@@ -24,12 +24,16 @@
   }
 }
 
-/* Matte charcoal anodized aluminum micro-grain texture */
+/* Matte charcoal anodized aluminum micro-grain texture with 3D top-left-to-bottom-right lighting */
 .chassis-grain {
-  background-color: #1f2328;
+  background-color: #262b34;
   background-image:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.035) 0%, transparent 65%),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 14% 10%, rgba(255, 255, 255, 0.14) 0%, transparent 48%),
+    linear-gradient(138deg, #3f4653 0%, #2b303a 42%, #1d2128 76%, #13161b 100%);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.2),
+    inset -2px -3px 10px rgba(0, 0, 0, 0.65);
 }
 
 /* Tactile dark walnut wood side cheeks */

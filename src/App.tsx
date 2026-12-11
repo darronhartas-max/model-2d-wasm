@@ -512,7 +512,7 @@ export function App() {
   const isMidiActiveRecently = Date.now() - midiStatus.lastActivityAt < 350;
 
   return (
-    <div className="min-h-screen w-full bg-[radial-gradient(ellipse_at_38%_28%,#3D4452_0%,#252A33_52%,#14171D_100%)] flex flex-col">
+    <div className="min-h-screen w-full bg-[radial-gradient(ellipse_at_35%_20%,#171A20_0%,#0B0D10_55%,#050608_100%)] flex flex-col">
       <SiteNavBar route={route} onNavigate={navigate} />
 
       {route === 'home' && <HomePage onNavigate={navigate} />}
