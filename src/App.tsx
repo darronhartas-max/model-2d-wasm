@@ -138,6 +138,16 @@ const KEYTRACK_OPTIONS = [
   { value: 1, label: '100%' },
 ];
 
+const SYNC_DIVISIONS = [
+  { label: '1/1', beats: 4 },
+  { label: '1/2', beats: 2 },
+  { label: '1/4.', beats: 1.5 },
+  { label: '1/4', beats: 1 },
+  { label: '1/8.', beats: 0.75 },
+  { label: '1/8', beats: 0.5 },
+  { label: '1/16', beats: 0.25 },
+] as const;
+
 function loadLocalPresets(): SynthPreset[] {
   try {
     const raw = localStorage.getItem(LOCAL_PRESETS_KEY);
@@ -216,6 +226,10 @@ export function App() {
   const [copiedLink, setCopiedLink] = useState(false);
   const [mobileModule, setMobileModule] = useState<'filter' | 'osc' | 'lfo' | 'mix' | 'env' | 'fx' | 'all'>('filter');
   const [bpm, setBpm] = useState(128);
+  const [lfoBpmSync, setLfoBpmSync] = useState(false);
+  const [lfoSyncDiv, setLfoSyncDiv] = useState<string>('1/4');
+  const [delayBpmSync, setDelayBpmSync] = useState(false);
+  const [delaySyncDiv, setDelaySyncDiv] = useState<string>('1/8.');
   const [showSequencer, setShowSequencer] = useState(false);
   const [seqSteps, setSeqSteps] = useState<SeqStep[]>(() =>
     DEFAULT_SEQ_STEPS.map((s) => ({ ...s }))
@@ -321,6 +335,20 @@ export function App() {
     },
     [activeSynthId]
   );
+
+  useEffect(() => {
+    if (!lfoBpmSync) return;
+    const div = SYNC_DIVISIONS.find((d) => d.label === lfoSyncDiv) || SYNC_DIVISIONS[3];
+    const hz = Math.min(30, Math.max(0.1, bpm / (60 * div.beats)));
+    updateParam('lfoRate', Number(hz.toFixed(2)));
+  }, [lfoBpmSync, lfoSyncDiv, bpm, updateParam]);
+
+  useEffect(() => {
+    if (!delayBpmSync) return;
+    const div = SYNC_DIVISIONS.find((d) => d.label === delaySyncDiv) || SYNC_DIVISIONS[4];
+    const sec = Math.min(1.2, Math.max(0.02, (60 / bpm) * div.beats));
+    updateParam('delayTime', Number(sec.toFixed(3)));
+  }, [delayBpmSync, delaySyncDiv, bpm, updateParam]);
 
   const loadPreset = useCallback(
     (preset: SynthPreset) => {
@@ -888,12 +916,43 @@ export function App() {
                   scale="log"
                   accent="blue"
                   size="sm"
-                  formatValue={(v) => `${v.toFixed(1)}Hz`}
-                  onChange={(v) => updateParam('lfoRate', v)}
+                  formatValue={(v) => (lfoBpmSync ? lfoSyncDiv : `${v.toFixed(1)}Hz`)}
+                  onChange={(v) => {
+                    if (lfoBpmSync) setLfoBpmSync(false);
+                    updateParam('lfoRate', v);
+                  }}
                   learnInfo={LEARN_TOOLTIPS.lfoRate}
                   learnMode={learnMode}
                   onLearnHover={setLearnHover}
                 />
+              </div>
+
+              <div className="flex items-center justify-between gap-1.5 rounded-lg bg-[#0F1216] px-2 py-1 ring-1 ring-white/10">
+                <button
+                  type="button"
+                  onClick={() => setLfoBpmSync((s) => !s)}
+                  title="Sync LFO Rate to Master Clock BPM"
+                  className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider cursor-pointer ${
+                    lfoBpmSync ? 'bg-[#1976D2] text-white' : 'bg-[#1C2128] text-[#8E96A3] hover:text-white'
+                  }`}
+                >
+                  {lfoBpmSync ? 'LFO BPM ✓' : 'LFO Sync'}
+                </button>
+                <select
+                  value={lfoSyncDiv}
+                  onChange={(e) => {
+                    setLfoSyncDiv(e.target.value);
+                    setLfoBpmSync(true);
+                  }}
+                  aria-label="LFO BPM Division"
+                  className="bg-transparent font-mono text-[10px] font-bold text-[#93C5FD] focus:outline-none cursor-pointer"
+                >
+                  {SYNC_DIVISIONS.map((d) => (
+                    <option key={d.label} value={d.label} className="bg-[#1B1F24] text-white">
+                      {d.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <SegmentedSelector
@@ -1495,6 +1554,34 @@ export function App() {
                 />
               </div>
 
+              <div className="flex items-center justify-between gap-1.5 rounded-lg bg-[#0F1216] px-2 py-1 ring-1 ring-white/10">
+                <button
+                  type="button"
+                  onClick={() => setDelayBpmSync((s) => !s)}
+                  title="Sync Tape Delay Time to Master Clock BPM"
+                  className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider cursor-pointer ${
+                    delayBpmSync ? 'bg-[#1976D2] text-white' : 'bg-[#1C2128] text-[#8E96A3] hover:text-white'
+                  }`}
+                >
+                  {delayBpmSync ? 'DLY BPM ✓' : 'DLY Sync'}
+                </button>
+                <select
+                  value={delaySyncDiv}
+                  onChange={(e) => {
+                    setDelaySyncDiv(e.target.value);
+                    setDelayBpmSync(true);
+                  }}
+                  aria-label="Delay BPM Division"
+                  className="bg-transparent font-mono text-[10px] font-bold text-[#93C5FD] focus:outline-none cursor-pointer"
+                >
+                  {SYNC_DIVISIONS.slice(1).map((d) => (
+                    <option key={d.label} value={d.label} className="bg-[#1B1F24] text-white">
+                      {d.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div className="grid grid-cols-2 gap-y-2 place-items-center">
                 <RotaryKnob
                   label="Delay Time"
@@ -1504,8 +1591,11 @@ export function App() {
                   max={1.2}
                   accent="blue"
                   size="sm"
-                  formatValue={(v) => `${Math.round(v * 1000)}ms`}
-                  onChange={(v) => updateParam('delayTime', v)}
+                  formatValue={(v) => (delayBpmSync ? delaySyncDiv : `${Math.round(v * 1000)}ms`)}
+                  onChange={(v) => {
+                    if (delayBpmSync) setDelayBpmSync(false);
+                    updateParam('delayTime', v);
+                  }}
                   learnInfo={LEARN_TOOLTIPS.delayTime}
                   learnMode={learnMode}
                   onLearnHover={setLearnHover}

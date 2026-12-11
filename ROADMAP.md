@@ -13,5 +13,5 @@ Open-source Minimoog + TB-303 hybrid web synthesizer built with Faust WASM (`Aud
     3. **3D Hero Dial**: Macro 3D-rendered, knurled, colour-capped Cutoff/Fuzz dial turning live with your actual knob movements + radial LED tick ring.
     4. **Scope & Key Waterfall**: Split-screen macro CRT Oscilloscope + live Piano Keys with rising neon note-trail particles.
 - [x] **4. Oscillator Hard Sync & Stereo Analog Chorus**: Classic screaming sync leads (`oscSync` resetting Osc 2 phase to Osc 1) and wide Juno-style stereo BBD chorus (`chorusOn`).
-- [ ] **5. Expressive Modulation Upgrades**: Continuous MIDI Velocity → Filter/Amp + LFO Key-Reset + BPM-synced Delay/LFO.
+- [x] **5. Expressive Modulation Upgrades**: Continuous MIDI Velocity → Filter/Amp + LFO Key-Reset + BPM-synced Delay/LFO.
 - [x] **6. Cloud Community Backend**: Migrate `PatchRepository` from `localStorage` to a live REST/Node backend on the VPS with short share URLs (`/p/:id`) and patch remix trees.
