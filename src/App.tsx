@@ -542,7 +542,7 @@ export function App() {
                   <h1 className="text-sm font-bold tracking-[0.16em] text-white uppercase">
                     MODEL 2D <span className="text-[#60A5FA]">WASM</span>
                   </h1>
-                  <p className="font-mono text-[9px] uppercase tracking-widest text-[#7E8794]">
+                  <p className="font-mono text-[9px] font-semibold uppercase tracking-widest text-[#E2C044]">
                     By Darron H Lee
                   </p>
                 </div>
@@ -600,18 +600,8 @@ export function App() {
               )}
             </div>
 
-            {/* RIGHT ACTION CONTROLS: Share, Rec, Submit, Community, Learn Mode, Version */}
+            {/* RIGHT ACTION CONTROLS: Rec, Share, Submit, Community, Learn, Version */}
             <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={handleCopyShareLink}
-                title="Copy shareable patch URL"
-                className="flex items-center gap-1 rounded-lg bg-[#252A30] px-2.5 py-1.5 text-xs font-semibold text-[#C5CCD6] ring-1 ring-white/10 hover:bg-white/10 hover:text-white cursor-pointer"
-              >
-                <Link2 className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">{copiedLink ? 'Copied!' : 'Share'}</span>
-              </button>
-
               <button
                 type="button"
                 onClick={() => setIsRecordOpen(true)}
@@ -620,6 +610,16 @@ export function App() {
               >
                 <Video className="h-3.5 w-3.5" />
                 <span>Rec</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopyShareLink}
+                title="Copy shareable patch URL"
+                className="flex items-center gap-1 rounded-lg bg-[#252A30] px-2.5 py-1.5 text-xs font-semibold text-[#C5CCD6] ring-1 ring-white/10 hover:bg-white/10 hover:text-white cursor-pointer"
+              >
+                <Link2 className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{copiedLink ? 'Copied!' : 'Share'}</span>
               </button>
 
               <button
@@ -650,7 +650,7 @@ export function App() {
                 }`}
               >
                 <BookOpen className="h-3.5 w-3.5" />
-                <span>Learn Mode</span>
+                <span>Learn</span>
               </button>
 
               <span
