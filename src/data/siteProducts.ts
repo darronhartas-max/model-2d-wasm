@@ -3,7 +3,8 @@ export type SiteRoute =
   | 'model-2d'
   | 'model-2d-manual'
   | 'model-2d-architecture'
-  | 'resources';
+  | 'resources'
+  | 'legal';
 
 export interface SynthDepotProduct {
   id: string;

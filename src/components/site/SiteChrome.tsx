@@ -157,6 +157,13 @@ export const SiteFooter: React.FC<{ onNavigate: (route: SiteRoute) => void }> = 
         >
           Resources
         </button>
+        <button
+          type="button"
+          onClick={() => onNavigate('legal')}
+          className="hover:text-white cursor-pointer"
+        >
+          Privacy &amp; Terms
+        </button>
         <a
           href="https://github.com/darronhartas-max/model-2d-wasm"
           target="_blank"

@@ -56,6 +56,7 @@ import { getPatchFromUrl, syncUrlWithParams } from './utils/patchSerialization';
 import { SiteNavBar } from './components/site/SiteChrome';
 import type { SiteRoute } from './data/siteProducts';
 import { HomePage } from './pages/HomePage';
+import { LegalPage } from './pages/LegalPage';
 import { Model2DArchPage } from './pages/Model2DArchPage';
 import { Model2DManualPage } from './pages/Model2DManualPage';
 import { ResourcesPage } from './pages/ResourcesPage';
@@ -66,6 +67,7 @@ const PATH_TO_ROUTE: Record<string, SiteRoute> = {
   '/model-2d/manual': 'model-2d-manual',
   '/model-2d/architecture': 'model-2d-architecture',
   '/resources': 'resources',
+  '/legal': 'legal',
 };
 
 const ROUTE_TO_PATH: Record<SiteRoute, string> = {
@@ -74,6 +76,7 @@ const ROUTE_TO_PATH: Record<SiteRoute, string> = {
   'model-2d-manual': '/model-2d/manual',
   'model-2d-architecture': '/model-2d/architecture',
   resources: '/resources',
+  legal: '/legal',
 };
 
 const HASH_TO_ROUTE: Record<string, SiteRoute> = {
@@ -82,6 +85,7 @@ const HASH_TO_ROUTE: Record<string, SiteRoute> = {
   '#/model-2d/manual': 'model-2d-manual',
   '#/model-2d/architecture': 'model-2d-architecture',
   '#/resources': 'resources',
+  '#/legal': 'legal',
 };
 
 function getRouteFromLocation(): SiteRoute {
@@ -424,6 +428,7 @@ export function App() {
       {route === 'model-2d-manual' && <Model2DManualPage onNavigate={navigate} />}
       {route === 'model-2d-architecture' && <Model2DArchPage onNavigate={navigate} />}
       {route === 'resources' && <ResourcesPage onNavigate={navigate} />}
+      {route === 'legal' && <LegalPage onNavigate={navigate} />}
 
       {route === 'model-2d' && (
         <div className="flex-1 px-2 py-4 sm:px-6 sm:py-6 flex flex-col items-center justify-center">
