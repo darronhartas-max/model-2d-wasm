@@ -23,7 +23,8 @@ export const ModuleRail: React.FC<ModuleRailProps> = ({
   return (
     <section
       style={{
-        background: `linear-gradient(180deg, ${bg} 0%, ${bg}EE 70%, ${bg}CC 100%)`,
+        backgroundColor: bg,
+        backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.095'/%3E%3C/svg%3E"), linear-gradient(155deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.02) 38%, rgba(0,0,0,0.18) 100%)`,
       }}
       className={`flex flex-col rounded-2xl p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.34),inset_0_-3px_8px_rgba(0,0,0,0.48),0_10px_22px_rgba(0,0,0,0.68)] ring-1 ring-black/85 ${className}`}
     >
