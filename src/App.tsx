@@ -876,10 +876,10 @@ export function App() {
                 accent="teal"
                 icon={<SawGlyph className="h-4 w-6" />}
                 badge="POLYBLEP"
-                className={`${mobileModule === 'osc' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
+                className={`flex-1 ${mobileModule === 'osc' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
               >
                 {/* OSC 1 */}
-                <div className="rounded-lg bg-black/20 p-1.5 ring-1 ring-white/15 space-y-1.5">
+                <div className="rounded-lg bg-black/20 p-2 ring-1 ring-white/15 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[10px] font-bold tracking-widest text-sky-400">
                       OSC 1
@@ -907,7 +907,7 @@ export function App() {
                     learnMode={learnMode}
                     onLearnHover={setLearnHover}
                   />
-                  <div className="grid grid-cols-3 gap-1 place-items-center">
+                  <div className="pt-1 grid grid-cols-3 gap-1 place-items-center">
                     <RotaryKnob
                       label="Tune"
                       value={params.osc1Tune}
@@ -943,7 +943,7 @@ export function App() {
                 </div>
 
                 {/* OSC 2 */}
-                <div className="rounded-lg bg-black/20 p-1.5 ring-1 ring-white/15 space-y-1.5">
+                <div className="rounded-lg bg-black/20 p-2 ring-1 ring-white/15 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[10px] font-bold tracking-widest text-sky-400">
                       OSC 2
@@ -971,7 +971,7 @@ export function App() {
                     learnMode={learnMode}
                     onLearnHover={setLearnHover}
                   />
-                  <div className="grid grid-cols-3 gap-1 place-items-center">
+                  <div className="pt-1 grid grid-cols-3 gap-1 place-items-center">
                     <RotaryKnob
                       label="Fine Tune"
                       value={params.osc2Tune}
@@ -1023,7 +1023,7 @@ export function App() {
                 accent="mustard"
                 icon={<Play className="h-3.5 w-3.5" />}
                 badge="AUDITION"
-                className="flex-1 flex"
+                className="flex"
               >
                 <div className="flex items-center gap-1 rounded-lg bg-[#14171A] p-1 ring-1 ring-white/15">
                   <button
