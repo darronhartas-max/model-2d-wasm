@@ -1349,20 +1349,49 @@ export function App() {
               </div>
               </div>
 
-              {/* Deeply Debossed / Stamped Faceplate Branding */}
-              <div className="flex items-center justify-center pt-1 pb-0.5 select-none">
-                <span
-                  style={{
-                    fontFamily: "'Arial Black', 'Inter', system-ui, sans-serif",
-                    fontWeight: 900,
-                    color: 'rgba(58, 8, 26, 0.96)',
-                    textShadow:
-                      '-2px -2px 2px rgba(18, 1, 7, 0.95), -1px -1px 0px rgba(12, 0, 4, 0.95), 1px 1.5px 0px rgba(255, 195, 218, 0.44), 2px 2px 3px rgba(255, 160, 195, 0.2)',
-                  }}
-                  className="text-2xl sm:text-[26px] tracking-[0.2em] uppercase leading-none"
+              {/* Deeply Debossed / Stamped Faceplate Branding (True SVG Inner-Shadow Metal Stamp) */}
+              <div className="flex items-center justify-center pt-0.5 select-none">
+                <svg
+                  viewBox="0 0 220 38"
+                  className="h-8 w-auto overflow-visible"
+                  role="img"
+                  aria-label="MODEL 2D"
                 >
-                  MODEL 2D
-                </span>
+                  <defs>
+                    <filter id="model2d-deboss" x="-15%" y="-15%" width="130%" height="130%">
+                      {/* 1. Bottom-right catch-light lip where top-left studio light hits */}
+                      <feOffset in="SourceAlpha" dx="1.2" dy="1.4" result="lipOffset" />
+                      <feFlood floodColor="#FFD0E2" floodOpacity="0.48" result="lipColor" />
+                      <feComposite in="lipColor" in2="lipOffset" operator="in" result="lip" />
+                      {/* 2. True inner shadow carved inside the letterforms */}
+                      <feOffset in="SourceAlpha" dx="2" dy="2.5" result="innerOffset" />
+                      <feGaussianBlur in="innerOffset" stdDeviation="1.5" result="innerBlur" />
+                      <feComposite in="SourceAlpha" in2="innerBlur" operator="out" result="innerCut" />
+                      <feFlood floodColor="#150107" floodOpacity="0.95" result="shadowColor" />
+                      <feComposite in="shadowColor" in2="innerCut" operator="in" result="innerShadow" />
+                      <feMerge>
+                        <feMergeNode in="lip" />
+                        <feMergeNode in="SourceGraphic" />
+                        <feMergeNode in="innerShadow" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <text
+                    x="110"
+                    y="30"
+                    textAnchor="middle"
+                    fill="#5C112B"
+                    filter="url(#model2d-deboss)"
+                    style={{
+                      fontFamily: "Impact, 'Haettenschweiler', 'Arial Narrow Bold', sans-serif",
+                      fontSize: '32px',
+                      fontWeight: 900,
+                      letterSpacing: '1.5px',
+                    }}
+                  >
+                    MODEL 2D
+                  </text>
+                </svg>
               </div>
             </ModuleRail>
 
