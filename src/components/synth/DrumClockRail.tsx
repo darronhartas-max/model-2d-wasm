@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp, Drum, ListMusic, Play, Square } from 'lucide-react';
 import { DrumPattern, EDM_DRUM_PATTERNS, drumMachine } from '../../audio/DrumMachineEngine';
-import { RotaryKnob } from './RotaryKnob';
 
 interface DrumClockRailProps {
   bpm: number;
@@ -161,27 +160,35 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
           </button>
         </div>
 
-        {/* Shuffle / Swing Knob (50% Straight -> 72% Full UKG) */}
+        {/* Compact Linear Shuffle / Swing Slider (50% Straight -> 72% Full UKG) */}
         <div
-          title="Shuffle / Swing (50% Straight → 66% Triplet → 72% Full UKG)"
-          className="flex items-center rounded-lg bg-[#15181D] px-2 py-0.5 ring-1 ring-white/15"
+          title="Shuffle / Swing (50% Straight → 66% Triplet → 72% Full UKG, double-click to reset)"
+          onDoubleClick={() => {
+            setSwing(50);
+            drumMachine.setSwing(50);
+          }}
+          className="flex items-center gap-1.5 rounded-lg bg-[#15181D] px-2.5 py-1 ring-1 ring-white/15"
         >
-          <RotaryKnob
-            label="Shuffle"
-            value={swing}
-            defaultValue={50}
+          <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-white/75">
+            SWG
+          </span>
+          <input
+            type="range"
             min={50}
             max={72}
             step={1}
-            accent="blue"
-            size="sm"
-            formatValue={(v) => (v >= 68 ? `${Math.round(v)}% UKG` : `${Math.round(v)}%`)}
-            onChange={(v) => {
-              const rounded = Math.round(v);
+            value={swing}
+            onChange={(e) => {
+              const rounded = Math.round(Number(e.target.value));
               setSwing(rounded);
               drumMachine.setSwing(rounded);
             }}
+            aria-label="Shuffle Swing"
+            className="w-16 accent-[#38BDF8] cursor-pointer"
           />
+          <span className="w-11 text-right font-mono text-[10px] font-bold text-sky-300">
+            {swing >= 68 ? `${swing}% UKG` : `${swing}%`}
+          </span>
         </div>
       </div>
 
