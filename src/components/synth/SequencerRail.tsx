@@ -216,7 +216,7 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
             type="button"
             onClick={handleRandomize}
             title="Generate C-minor EDM/Acid sequence"
-            className="flex items-center gap-1 rounded-lg bg-[#C6831E] px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-white shadow hover:bg-[#D99124] cursor-pointer"
+            className="flex items-center gap-1 rounded-lg bg-[#2596BE] px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] hover:bg-[#2DAAD6] cursor-pointer"
           >
             <Dices className="h-3 w-3" /> Rand
           </button>
