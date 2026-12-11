@@ -1247,15 +1247,16 @@ export function App() {
               badge={params.filterMode > 0.5 ? '303 DIODE' : '24dB MOOG'}
               className={`xl:col-span-2 ${mobileModule === 'filter' || mobileModule === 'all' ? 'flex' : 'hidden md:flex'}`}
             >
-              <FilterCurveDisplay
-                cutoff={params.cutoff}
-                resonance={params.resonance}
-                contour={params.filterContour}
-                learnMode={learnMode}
-                onLearnHover={setLearnHover}
-              />
+              <div className="flex flex-col gap-2">
+                <FilterCurveDisplay
+                  cutoff={params.cutoff}
+                  resonance={params.resonance}
+                  contour={params.filterContour}
+                  learnMode={learnMode}
+                  onLearnHover={setLearnHover}
+                />
 
-              <div className="flex items-center justify-around gap-2">
+                <div className="flex items-center justify-around gap-2">
                 <RotaryKnob
                   label="Cutoff"
                   value={params.cutoff}
@@ -1345,6 +1346,21 @@ export function App() {
                     />
                   </div>
                 </div>
+              </div>
+              </div>
+
+              {/* Debossed / Engraved Faceplate Branding */}
+              <div className="flex items-center justify-center pt-1 pb-0.5 select-none">
+                <span
+                  style={{
+                    color: 'rgba(92, 18, 45, 0.92)',
+                    textShadow:
+                      '-1px -1px 1px rgba(42, 4, 18, 0.8), 1px 1px 0px rgba(255, 190, 215, 0.28)',
+                  }}
+                  className="font-black text-xl sm:text-2xl tracking-[0.22em] uppercase"
+                >
+                  MODEL 2D
+                </span>
               </div>
             </ModuleRail>
 
