@@ -52,6 +52,39 @@ import {
   SynthPreset,
 } from './types/synth';
 import { getPatchFromUrl, syncUrlWithParams } from './utils/patchSerialization';
+import { SiteNavBar } from './components/site/SiteChrome';
+import type { SiteRoute } from './data/siteProducts';
+import { HomePage } from './pages/HomePage';
+import { Model2DArchPage } from './pages/Model2DArchPage';
+import { Model2DManualPage } from './pages/Model2DManualPage';
+import { ResourcesPage } from './pages/ResourcesPage';
+
+const HASH_TO_ROUTE: Record<string, SiteRoute> = {
+  '#/': 'home',
+  '': 'home',
+  '#/model-2d': 'model-2d',
+  '#/model-2d/manual': 'model-2d-manual',
+  '#/model-2d/architecture': 'model-2d-architecture',
+  '#/resources': 'resources',
+};
+
+const ROUTE_TO_HASH: Record<SiteRoute, string> = {
+  home: '#/',
+  'model-2d': '#/model-2d',
+  'model-2d-manual': '#/model-2d/manual',
+  'model-2d-architecture': '#/model-2d/architecture',
+  resources: '#/resources',
+};
+
+function getInitialRoute(): SiteRoute {
+  if (
+    new URLSearchParams(window.location.search).has('patch') ||
+    window.location.hash.startsWith('#patch=')
+  ) {
+    return 'model-2d';
+  }
+  return HASH_TO_ROUTE[window.location.hash] ?? 'home';
+}
 
 const LOCAL_PRESETS_KEY = 'modeld_user_presets_v1';
 
@@ -99,6 +132,25 @@ export function App() {
   const allPresets = useMemo(() => [...FACTORY_PRESETS, ...userPresets], [userPresets]);
 
   const initialUrlPatch = useMemo(() => getPatchFromUrl(), []);
+  const [route, setRoute] = useState<SiteRoute>(() => getInitialRoute());
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = HASH_TO_ROUTE[window.location.hash];
+      if (next) setRoute(next);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const navigate = useCallback((nextRoute: SiteRoute) => {
+    setRoute(nextRoute);
+    const targetHash = ROUTE_TO_HASH[nextRoute];
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
   const defaultS2Preset = useMemo(
     () => FACTORY_PRESETS.find((p) => p.id === 'studio-cut-lead') || FACTORY_PRESETS[0],
     []
@@ -331,9 +383,18 @@ export function App() {
   const isMidiActiveRecently = Date.now() - midiStatus.lastActivityAt < 350;
 
   return (
-    <div className="min-h-screen w-full bg-[radial-gradient(ellipse_at_38%_28%,#3D4452_0%,#252A33_52%,#14171D_100%)] px-2 py-4 sm:px-6 sm:py-7 flex flex-col items-center justify-center">
-      {/* Hardware Synth Enclosure with Dark Walnut Side Cheeks & 3D Studio Desk Shadow */}
-      <div className="relative flex w-full max-w-[1440px] min-w-0 items-stretch rounded-2xl shadow-[0_42px_90px_-12px_rgba(0,0,0,0.98),24px_34px_55px_rgba(0,0,0,0.88),0_2px_0_rgba(255,255,255,0.1)]">
+    <div className="min-h-screen w-full bg-[radial-gradient(ellipse_at_38%_28%,#3D4452_0%,#252A33_52%,#14171D_100%)] flex flex-col">
+      <SiteNavBar route={route} onNavigate={navigate} />
+
+      {route === 'home' && <HomePage onNavigate={navigate} />}
+      {route === 'model-2d-manual' && <Model2DManualPage onNavigate={navigate} />}
+      {route === 'model-2d-architecture' && <Model2DArchPage onNavigate={navigate} />}
+      {route === 'resources' && <ResourcesPage onNavigate={navigate} />}
+
+      {route === 'model-2d' && (
+        <div className="flex-1 px-2 py-4 sm:px-6 sm:py-6 flex flex-col items-center justify-center">
+          {/* Hardware Synth Enclosure with Dark Walnut Side Cheeks & 3D Studio Desk Shadow */}
+          <div className="relative flex w-full max-w-[1440px] min-w-0 items-stretch rounded-2xl shadow-[0_42px_90px_-12px_rgba(0,0,0,0.98),24px_34px_55px_rgba(0,0,0,0.88),0_2px_0_rgba(255,255,255,0.1)]">
         {/* Left Walnut Wood Cheek */}
         <div className="hidden md:block w-5 lg:w-7 shrink-0 rounded-l-2xl walnut-cheek border-r border-black/80 border-b-[5px] border-b-[#1D1008]" />
 
@@ -411,7 +472,7 @@ export function App() {
 
             {/* PRESET BAR + AUDITION RIFF */}
             <div className="flex w-full sm:w-auto flex-wrap items-center justify-between gap-1.5 rounded-xl bg-[#14171A] p-1 shadow-inner ring-1 ring-white/10">
-              <div className="flex min-w-0 flex-1 sm:flex-initial items-center gap-1">
+              <div className="basis-full sm:basis-auto flex min-w-0 flex-1 sm:flex-initial items-center gap-1">
                 <button
                   type="button"
                   aria-label="Previous Preset"
@@ -429,7 +490,7 @@ export function App() {
                     e.currentTarget.blur();
                   }}
                   aria-label="Select Factory Preset"
-                  className="min-w-0 max-w-[175px] sm:max-w-none truncate bg-transparent px-1 py-1 font-mono text-xs font-semibold text-[#F3E9D2] focus:outline-none cursor-pointer"
+                  className="min-w-0 flex-1 sm:flex-initial sm:max-w-none truncate bg-transparent px-1 py-1 font-mono text-xs font-semibold text-[#F3E9D2] focus:outline-none cursor-pointer"
                 >
                   {(['Bass', 'Lead', 'Brass', 'Synth', 'FX'] as const).map((cat) => (
                     <optgroup key={cat} label={`── ${cat} ──`} className="bg-[#1B1F24] text-amber-300">
@@ -1415,7 +1476,9 @@ export function App() {
 
         {/* Right Walnut Wood Cheek */}
         <div className="hidden md:block w-5 lg:w-7 shrink-0 rounded-r-2xl walnut-cheek border-l border-black/80 border-b-[5px] border-b-[#1D1008]" />
-      </div>
+          </div>
+        </div>
+      )}
 
       {/* Modals / Drawers */}
       <SubmitPatchModal
