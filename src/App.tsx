@@ -60,6 +60,7 @@ import { LegalPage } from './pages/LegalPage';
 import { Model2DArchPage } from './pages/Model2DArchPage';
 import { Model2DManualPage } from './pages/Model2DManualPage';
 import { ResourcesPage } from './pages/ResourcesPage';
+import model2dDebossImg from './assets/model2d-deboss.jpg';
 
 const PATH_TO_ROUTE: Record<string, SiteRoute> = {
   '/': 'home',
@@ -1357,49 +1358,19 @@ export function App() {
                 </div>
               </div>
 
-              {/* Deeply Debossed / Stamped Faceplate Branding (True SVG Inner-Shadow Metal Stamp) */}
-              <div className="flex flex-1 items-center justify-center select-none">
-                <svg
-                  viewBox="0 0 220 38"
-                  className="h-12 w-auto overflow-visible"
-                  role="img"
-                  aria-label="MODEL 2D"
-                >
-                  <defs>
-                    <filter id="model2d-deboss" x="-15%" y="-15%" width="130%" height="130%">
-                      {/* 1. Bottom-right catch-light lip where top-left studio light hits */}
-                      <feOffset in="SourceAlpha" dx="1.2" dy="1.4" result="lipOffset" />
-                      <feFlood floodColor="#FFD0E2" floodOpacity="0.48" result="lipColor" />
-                      <feComposite in="lipColor" in2="lipOffset" operator="in" result="lip" />
-                      {/* 2. True inner shadow carved inside the letterforms */}
-                      <feOffset in="SourceAlpha" dx="2" dy="2.5" result="innerOffset" />
-                      <feGaussianBlur in="innerOffset" stdDeviation="1.5" result="innerBlur" />
-                      <feComposite in="SourceAlpha" in2="innerBlur" operator="out" result="innerCut" />
-                      <feFlood floodColor="#150107" floodOpacity="0.95" result="shadowColor" />
-                      <feComposite in="shadowColor" in2="innerCut" operator="in" result="innerShadow" />
-                      <feMerge>
-                        <feMergeNode in="lip" />
-                        <feMergeNode in="SourceGraphic" />
-                        <feMergeNode in="innerShadow" />
-                      </feMerge>
-                    </filter>
-                  </defs>
-                  <text
-                    x="110"
-                    y="30"
-                    textAnchor="middle"
-                    fill="#5C112B"
-                    filter="url(#model2d-deboss)"
-                    style={{
-                      fontFamily: "Impact, 'Haettenschweiler', 'Arial Narrow Bold', sans-serif",
-                      fontSize: '32px',
-                      fontWeight: 900,
-                      letterSpacing: '1.5px',
-                    }}
-                  >
-                    MODEL 2D
-                  </text>
-                </svg>
+              {/* Photorealistic Stamped/Debossed Metal Faceplate Graphic */}
+              <div className="flex flex-1 items-center justify-center px-2 select-none">
+                <img
+                  src={model2dDebossImg}
+                  alt="MODEL 2D"
+                  draggable={false}
+                  style={{
+                    maskImage: 'radial-gradient(ellipse 94% 88% at 50% 50%, black 60%, transparent 99%)',
+                    WebkitMaskImage:
+                      'radial-gradient(ellipse 94% 88% at 50% 50%, black 60%, transparent 99%)',
+                  }}
+                  className="w-full max-w-[205px] h-auto object-contain opacity-95 pointer-events-none"
+                />
               </div>
             </ModuleRail>
 
