@@ -1282,7 +1282,7 @@ export function App() {
                     min={0}
                     max={1}
                     accent="crimson"
-                    size="md"
+                    size="sm"
                     formatValue={(v) => `${Math.round(v * 100)}%`}
                     onChange={(v) => updateParam('resonance', v)}
                     learnInfo={LEARN_TOOLTIPS.resonance}
@@ -1642,9 +1642,10 @@ export function App() {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-y-2 place-items-center">
-                <RotaryKnob
-                  label="Delay Time"
+              <div className="rounded-lg bg-black/20 p-2 ring-1 ring-white/15 space-y-2 mt-auto">
+                <div className="grid grid-cols-2 gap-y-2 place-items-center">
+                  <RotaryKnob
+                    label="Delay Time"
                   value={params.delayTime}
                   defaultValue={DEFAULT_SYNTH_PARAMS.delayTime}
                   min={0.02}
@@ -1749,6 +1750,7 @@ export function App() {
                   learnMode={learnMode}
                   onLearnHover={setLearnHover}
                 />
+                </div>
               </div>
             </ModuleRail>
           </div>
