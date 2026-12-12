@@ -277,15 +277,23 @@ with {
     rightOut = r * (1.0 - delayMix * 0.5) + wetR * delayMix;
 };
 
-// Algorithmic Reverb (zita_rev1_stereo)
+// Lush Modulated FDN Reverb (Valhalla-style pre-delay + modulated stereo tail, high-passed @ 140Hz)
 reverbStage(l, r) = (outL, outR)
 with {
-    t60 = 0.4 + reverbDecay * 5.6;
-    wet = (l, r) : re.zita_rev1_stereo(0.03, 200.0, 6000.0, t60, t60 * 0.85, ma.SR);
-    wetL = wet : _, !;
-    wetR = wet : !, _;
-    outL = l * (1.0 - reverbMix * 0.4) + wetL * reverbMix;
-    outR = r * (1.0 - reverbMix * 0.4) + wetR * reverbMix;
+    t60 = 0.6 + reverbDecay * 7.4;
+    // Subtle input diffusion & chorus modulation feeding the 8x8 FDN
+    inModL = (0.0045 + os.osc(0.37) * 0.0016) * ma.SR;
+    inModR = (0.0045 + os.osc(0.51) * 0.0016) * ma.SR;
+    diffL = (l * 0.8 + r * 0.2) : de.fdelay(1024, inModL) : fi.highpass(1, 140.0);
+    diffR = (r * 0.8 + l * 0.2) : de.fdelay(1024, inModR) : fi.highpass(1, 140.0);
+    fdnWet = (diffL, diffR) : re.zita_rev1_stereo(0.045, 220.0, 5200.0, t60, t60 * 0.78, ma.SR);
+    // Gentle quadrature tail modulation for lush ambient/warehouse movement
+    tailModL = (0.0030 + os.osc(0.29) * 0.0011) * ma.SR;
+    tailModR = (0.0030 - os.osc(0.41) * 0.0011) * ma.SR;
+    wetL = (fdnWet : _, !) : de.fdelay(1024, tailModL);
+    wetR = (fdnWet : !, _) : de.fdelay(1024, tailModR);
+    outL = l * (1.0 - reverbMix * 0.35) + wetL * reverbMix;
+    outR = r * (1.0 - reverbMix * 0.35) + wetR * reverbMix;
 };
 
 // Master Output + 1176-style Peak Limiter + Calibrated Headroom
