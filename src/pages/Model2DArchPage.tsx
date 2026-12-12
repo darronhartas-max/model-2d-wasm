@@ -21,7 +21,7 @@ const DSP_STAGES = [
     badge: 'Faust DSP',
     color: '#4F9EE8',
     detail:
-      'Compiled from Faust DSP into WebAssembly: choose between a classic 4-pole 24dB/oct ladder filter for warm, rounded subtractive bass and a 3-pole 18dB/oct diode ladder filter for hollow, screaming acid-style resonance with fixed-time slide and accent coupling.',
+      'Compiled from Faust DSP into WebAssembly (WASM): choose between a classic 4-pole 24dB/oct ladder filter for warm, rounded subtractive bass and a 3-pole 18dB/oct diode ladder filter for hollow, screaming acid-style resonance with fixed-time slide and accent coupling.',
   },
   {
     stage: '03',
@@ -57,7 +57,7 @@ export const Model2DArchPage: React.FC<Model2DArchPageProps> = ({ onNavigate }) 
         <section className="rounded-xl border border-[#3E4552] bg-[linear-gradient(180deg,#252A33_0%,#1A1E24_100%)] p-6 sm:p-10 shadow-2xl">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#13161B] border border-[#4F9EE8]/40 text-[11px] font-mono uppercase tracking-[0.18em] text-[#4F9EE8]">
-              MODEL 2D WASM // DSP &amp; WebAssembly Architecture
+              MODEL 2D WASM // DSP &amp; WebAssembly (WASM) Architecture
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -78,7 +78,7 @@ export const Model2DArchPage: React.FC<Model2DArchPageProps> = ({ onNavigate }) 
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#F5EFE6] mb-3">
-            Faust DSP Compiled to WebAssembly AudioWorklet
+            Faust DSP Compiled to WebAssembly (WASM) AudioWorklet
           </h1>
           <p className="text-sm sm:text-base text-[#A8B0BD] max-w-3xl leading-relaxed">
             Built for zero-compromise browser synthesis, MODEL 2D WASM runs its entire dual-voice signal graph inside a
@@ -128,7 +128,7 @@ export const Model2DArchPage: React.FC<Model2DArchPageProps> = ({ onNavigate }) 
               Inspect the Faust DSP &amp; React AudioWorklet Source
             </h2>
             <p className="text-sm text-[#A8B0BD] max-w-2xl leading-relaxed">
-              MODEL 2D WASM is open source by Darron H Lee. Fork the repo, study the WebAssembly AudioWorklet bridge,
+              MODEL 2D WASM is open source by Darron H Lee. Fork the repo, study the WebAssembly (WASM) AudioWorklet bridge,
               or contribute new factory presets and sequencer patterns.
             </p>
           </div>

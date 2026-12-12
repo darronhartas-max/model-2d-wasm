@@ -19,9 +19,9 @@ interface HomePageProps {
 
 const ADVANTAGES = [
   {
-    title: 'Zero-Compromise WebAssembly DSP',
+    title: 'Zero-Compromise WebAssembly (WASM) DSP',
     description:
-      'Compiled from Faust DSP straight into a real-time AudioWorkletNode—anti-aliased PolyBLEP oscillators, tanh saturation, 24dB ladder & 18dB diode filters, and FET-style limiting.',
+      'WASM lets studio-grade audio code run at near-native C++ speed right inside your browser tab—anti-aliased PolyBLEP oscillators, tanh saturation, 24dB ladder & 18dB diode filters, 3-band OTT, and Master Safety Limiting.',
     accent: '#1B6B85',
     icon: <Cpu className="h-4 w-4 text-white" />,
   },
@@ -71,7 +71,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#B5BDC8] sm:text-base">
                   Built by music producer &amp; developer <strong className="text-white">Darron H Lee</strong>.
                   Play our flagship <strong className="text-white">MODEL 2D WASM</strong> dual-synth—a
-                  classic analog-style &amp; acid-style hybrid powered by Faust WebAssembly—with zero installation,
+                  classic analog-style &amp; acid-style hybrid powered by Faust WebAssembly (WASM—near-native
+                  C++ audio speed running directly inside your browser)—with zero installation,
                   plug-and-play WebMIDI, and instant social video export.
                 </p>
 
