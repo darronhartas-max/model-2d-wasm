@@ -42,7 +42,7 @@ const ADVANTAGES = [
   {
     title: 'Groove Clock, Swing, .WAV & Video',
     description:
-      'Layer Synth 2 over Synth 1\'s 16-step sequencer and drums with 50%–72% UKG Shuffle/Swing, then export 2/4-bar 16-bit .WAV loops for your DAW or 9:16 / 16:9 social videos.',
+      'Layer Synth 2 over Synth 1\'s 16-step sequencer and drums with 50%–72% UKG Swing, Beat-Synced Sidechain Pump, 3-band OTT, and Master Safety Limiter, then export 2/4-bar 16-bit .WAV loops for your DAW or 9:16 / 16:9 social videos.',
     accent: '#CF8A1E',
     icon: <Video className="h-4 w-4 text-white" />,
   },

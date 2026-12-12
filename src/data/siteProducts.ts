@@ -27,7 +27,7 @@ export const SYNTHDEPOT_PRODUCTS: SynthDepotProduct[] = [
     name: 'MODEL 2D WASM',
     tagline: 'Dual-Synth Analog-Style & Acid-Style Hybrid',
     description:
-      'Two independent Faust WebAssembly AudioWorklet synthesizers with switchable 24dB 4-pole ladder & 18dB 3-pole diode filters, hard-clipping fuzz, 16-step sequencer, Groove Clock drums with UKG Swing, WebMIDI velocity sensitivity, DAW .WAV loop export, and 9:16 social video.',
+      'Two independent Faust WebAssembly AudioWorklet synthesizers with switchable 24dB 4-pole ladder & 18dB 3-pole diode filters, 110 Hz clean-sub Fuzz Drive, 3-band OTT multiband compression, modulated FDN reverb, 16-step sequencer, Groove Clock drums with UKG Swing & Sidechain Pump, Master Safety Limiter, WebMIDI velocity sensitivity, DAW .WAV loop export, and 9:16 social video.',
     status: 'live',
     accent: '#1976D2',
     route: 'model-2d',

@@ -25,27 +25,27 @@ const DSP_STAGES = [
   },
   {
     stage: '03',
-    title: 'Pre-HPF Hard-Clipping Fuzz Stage',
-    badge: 'Saturation',
+    title: '110 Hz Clean-Sub Crossover Fuzz & 3-Band OTT Multiband',
+    badge: 'Saturation & OTT',
     color: '#B565D9',
     detail:
-      'Before hitting the asymmetrical/hard-clipping distortion stage, a tuned high-pass filter trims sub-bass mud so accented resonant peaks bite cleanly without collapsing into flubby low-end clipping.',
+      'A 4th-order Linkwitz-Riley crossover at 110 Hz keeps sub-bass clean and solid while driving warm tanh and DS-1 diode grit on the mids and highs. Post-chorus, a 3-band Linkwitz-Riley OTT compressor (160 Hz / 2500 Hz) applies stereo-linked upward and downward compression with a -65 dB silence gate.',
   },
   {
     stage: '04',
-    title: 'Stereo Analog-Style BBD Chorus, Synced Delay & FET Limiter',
+    title: 'Stereo BBD Chorus, Synced Delay, Modulated FDN Reverb & Safety Limiter',
     badge: 'Master Bus',
     color: '#38B2AC',
     detail:
-      'Dual-channel outputs sum into a stereo modulation & space bus featuring an analog-voiced chorus, tempo-locked ping-pong delay, algorithmic hall reverb, and a mastering FET-style peak limiter stage to protect headphones and monitors during extreme resonance sweeps.',
+      'Dual-channel outputs sum into an analog-voiced BBD chorus, tempo-locked ping-pong delay, and a modulated Valhalla-style FDN reverb tail (45 ms pre-delay, 140 Hz wet HPF, quadrature tail modulation). Both synths and drums then sum through a -1.0 dBFS Master Safety Limiter before live output and .WAV capture.',
   },
   {
     stage: '05',
-    title: 'Swung Groove Clock, .WAV Export & Cloud Patch API',
+    title: 'Swung Groove Clock, Sidechain Pump, .WAV Export & Cloud Patch API',
     badge: 'Timing & I/O',
     color: '#E09F3E',
     detail:
-      'Lookahead Web Audio scheduling aligns 16-step Synth 1 patterns, synthesized drum hits, BPM-synced LFO/delay, and 50%–72% UKG swing to the hardware audio clock—while supporting bar-accurate 16-bit stereo .WAV loop export, 9:16/16:9 video capture, and a rate-limited Node.js Cloud Patch API with /p/<id> remix trees.',
+      'Lookahead Web Audio scheduling aligns 16-step Synth 1 patterns, synthesized drum hits, BPM-synced LFO/delay, 50%–72% UKG swing, and beat/kick-synced Synth Sidechain Pump to the hardware audio clock—while supporting bar-accurate 16-bit stereo .WAV loop export, 9:16/16:9 video capture, and a rate-limited Node.js Cloud Patch API with /p/<id> remix trees.',
   },
 ];
 

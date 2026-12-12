@@ -38,11 +38,12 @@ const SIGNAL_RAILS = [
     ],
   },
   {
-    name: '04 // Drive, FX & Presets',
+    name: '04 // Drive, OTT, FX & Presets',
     accent: '#B565D9',
     summary:
-      'Pre-HPF hard-clipping fuzz, stereo analog-style BBD chorus, BPM-synced tape delay (DLY Sync), algorithmic hall reverb, FET-style limiter, plus the mustard Presets & Riff audition panel.',
+      '110 Hz clean-sub Fuzz Drive crossover, 3-band Linkwitz-Riley OTT multiband compressor, stereo analog-style BBD chorus, BPM-synced tape delay (DLY Sync), modulated Valhalla-style FDN reverb, FET + Master Safety Limiter, plus the mustard Presets & Riff audition panel.',
     tips: [
+      'Dial in OTT (0%–100%) in FX & MASTER for hyper-present, glued leads and acid lines—sub-bass below 110 Hz stays clean even at full Fuzz Drive.',
       'Keep Delay dry on Synth 1 (Sequencer Bass) so low-end grooves stay tight, and add stereo delay/chorus on Synth 2 (Lead).',
       'Save custom patches locally (with 1-click delete) or preview them instantly using the Play Riff & Loop controls.',
     ],
@@ -51,8 +52,9 @@ const SIGNAL_RAILS = [
     name: '05 // 16-Step Sequencer & Groove Clock',
     accent: '#38B2AC',
     summary:
-      'Sample-accurate 16-step sequencer with Tie/Hold, Glide, Accent, 10 curated house/disco/EDM patterns, 10 synced drum grooves, and a toggleable SWG Shuffle/Swing slider (50% straight to 72% UKG).',
+      'Sample-accurate 16-step sequencer with Tie/Hold, Glide, Accent, 10 curated house/disco/EDM patterns, 10 synced drum grooves, toggleable SWG Shuffle/Swing (50% straight to 72% UKG), and Beat-Synced Sidechain PUMP.',
     tips: [
+      'Toggle PUMP ON/OFF in the Groove Clock rail to duck Synth 1 & Synth 2 around the drum kick (or quarter-note beat) for instant club bounce.',
       'Toggle SWG ON/OFF in the Groove Clock rail to A/B straight 16ths against triplet shuffle or heavy UKG swing.',
       'Use the live key-shift buttons (I / IV / V / VI) next to the octave controls to transpose progressions on the fly.',
     ],
