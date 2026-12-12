@@ -123,7 +123,7 @@ export const SiteFooter: React.FC<{ onNavigate: (route: SiteRoute) => void }> = 
     <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4">
       <div>
         <span className="font-bold uppercase tracking-wider text-white">SYNTHDEPOT.COM</span>{' '}
-        — Free Open-Source Web Instruments &amp; Producer Tools by{' '}
+        - Free Open-Source Web Instruments &amp; Producer Tools by{' '}
         <span className="text-[#F3E9D2]">Darron H Lee</span>.
       </div>
       <div className="flex flex-wrap items-center gap-4">

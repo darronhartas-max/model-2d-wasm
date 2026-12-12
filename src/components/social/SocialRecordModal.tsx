@@ -746,7 +746,7 @@ export const SocialRecordModal: React.FC<SocialRecordModalProps> = ({
     const audioStream = synthEngine.getRecordingStream();
     const canvas = canvasRef.current;
     if (!audioStream || !canvas) {
-      setError('Audio engine not ready yet—click POWER ON first.');
+      setError('Audio engine not ready yet - click POWER ON first.');
       return;
     }
 

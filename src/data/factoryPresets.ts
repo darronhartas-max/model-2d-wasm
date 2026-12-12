@@ -509,7 +509,7 @@ export const FACTORY_PRESETS: SynthPreset[] = [
     id: 'studio-cut-lead',
     name: 'Studio Cut Lead',
     category: 'Lead',
-    description: 'Clean, focused Synth 2 lead pairing 8\' Saw + 4\' Pulse—sits cleanly above bass and cuts hard when sweeping Filter Cutoff & Resonance.',
+    description: 'Clean, focused Synth 2 lead pairing 8\' Saw + 4\' Pulse - sits cleanly above bass and cuts hard when sweeping Filter Cutoff & Resonance.',
     params: {
       ...DEFAULT_SYNTH_PARAMS,
       duophonic: 1,

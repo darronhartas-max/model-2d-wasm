@@ -49,7 +49,7 @@ export const SYNTHDEPOT_PRODUCTS: SynthDepotProduct[] = [
     name: 'Next-Gen SynthDepot Instruments',
     tagline: 'Polyphonic & Sample-Based Web Instruments',
     description:
-      'More zero-install browser instruments, drum tools, and producer utilities by Darron H Lee are in active development—all built for instant desktop & mobile creativity.',
+      'More zero-install browser instruments, drum tools, and producer utilities by Darron H Lee are in active development - all built for instant desktop & mobile creativity.',
     status: 'coming-soon',
     accent: '#1B6B85',
     route: 'resources',
@@ -69,7 +69,7 @@ export interface ProducerResource {
 
 export const PRODUCER_RESOURCES: ProducerResource[] = [
   {
-    title: 'MODEL 2D WASM — User Manual & MIDI Map',
+    title: 'MODEL 2D WASM - User Manual & MIDI Map',
     category: 'Documentation',
     description:
       'Complete walkthrough of the 6 hardware rails, QWERTY shortcuts, Arturia/USB WebMIDI CC mappings, 303 Accent velocity, and Dual-Synth jamming.',

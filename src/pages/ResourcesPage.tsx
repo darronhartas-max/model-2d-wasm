@@ -29,7 +29,7 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ onNavigate }) => {
             Guides, Patch Links &amp; Open-Source Studio Tools
           </h1>
           <p className="text-sm sm:text-base text-[#A8B0BD] max-w-3xl leading-relaxed">
-            Everything you need to get started with browser-native synthesis on SynthDepot.com—curated by{' '}
+            Everything you need to get started with browser-native synthesis on SynthDepot.com - curated by{' '}
             <strong className="text-[#EDE6D8]">Darron H Lee</strong>. Future preset packs, WebMIDI utilities, and new
             web instruments will be added here as the catalog grows.
           </p>

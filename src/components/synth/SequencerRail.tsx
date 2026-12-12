@@ -208,7 +208,7 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
               { shift: 0, label: 'I', title: 'Root Key (0 st)' },
               { shift: 5, label: 'IV', title: '4th (+5 st)' },
               { shift: 7, label: 'V', title: '5th (+7 st)' },
-              { shift: 8, label: 'VI', title: 'Minor 6th (+8 st — EDM turnaround)' },
+              { shift: 8, label: 'VI', title: 'Minor 6th (+8 st - EDM turnaround)' },
             ].map((item) => {
               const active = harmonicShift === item.shift;
               return (
@@ -327,7 +327,7 @@ export const SequencerRail: React.FC<SequencerRailProps> = ({
                     : 'bg-[#121519] text-white/30 ring-1 ring-white/10 hover:text-white/60'
                 }`}
               >
-                {step.active ? 'ON' : '—'}
+                {step.active ? 'ON' : '-'}
               </button>
 
               {/* ACC & SLD Mini Toggles */}

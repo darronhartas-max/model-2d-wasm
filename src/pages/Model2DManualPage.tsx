@@ -43,7 +43,7 @@ const SIGNAL_RAILS = [
     summary:
       '110 Hz clean-sub Fuzz Drive crossover, 3-band Linkwitz-Riley OTT multiband compressor, stereo analog-style BBD chorus, BPM-synced tape delay (DLY Sync), modulated Valhalla-style FDN reverb, FET + Master Safety Limiter, plus the mustard Presets & Riff audition panel.',
     tips: [
-      'Dial in OTT (0%–100%) in FX & MASTER for hyper-present, glued leads and acid lines—sub-bass below 110 Hz stays clean even at full Fuzz Drive.',
+      'Dial in OTT (0%–100%) in FX & MASTER for hyper-present, glued leads and acid lines - sub-bass below 110 Hz stays clean even at full Fuzz Drive.',
       'Keep Delay dry on Synth 1 (Sequencer Bass) so low-end grooves stay tight, and add stereo delay/chorus on Synth 2 (Lead).',
       'Save custom patches locally (with 1-click delete) or preview them instantly using the Play Riff & Loop controls.',
     ],
@@ -66,7 +66,7 @@ const SIGNAL_RAILS = [
       'Inside the Rec modal, export uncompressed 2-bar or 4-bar 16-bit stereo .WAV loops synced to Master BPM for your DAW, or record 9:16 Vertical Shorts and 16:9 Landscape videos.',
     tips: [
       'Use DAW .WAV Loop Export to bounce clean 2-bar or 4-bar stems ready to drop into Ableton, Logic, or FL Studio.',
-      'For social clips, tweak filter cutoff and resonance live while recording—all dial movements are captured in sync.',
+      'For social clips, tweak filter cutoff and resonance live while recording - all dial movements are captured in sync.',
     ],
   },
 ];
@@ -112,8 +112,8 @@ export const Model2DManualPage: React.FC<Model2DManualPageProps> = ({ onNavigate
             Dual-Channel Analog &amp; Acid Performance Guide
           </h1>
           <p className="text-sm sm:text-base text-[#A8B0BD] max-w-3xl leading-relaxed">
-            MODEL 2D WASM pairs two independent synthesizer channels—<strong>Synth 1 (Seq)</strong> for locked
-            basslines and arps, and <strong>Synth 2 (Lead)</strong> for live expressive solos—inside a single
+            MODEL 2D WASM pairs two independent synthesizer channels - <strong>Synth 1 (Seq)</strong> for locked
+            basslines and arps, and <strong>Synth 2 (Lead)</strong> for live expressive solos - inside a single
             colour-coded signal-flow console.
           </p>
         </section>

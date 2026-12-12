@@ -45,7 +45,7 @@ const DSP_STAGES = [
     badge: 'Timing & I/O',
     color: '#E09F3E',
     detail:
-      'Lookahead Web Audio scheduling aligns 16-step Synth 1 patterns, synthesized drum hits, BPM-synced LFO/delay, 50%–72% UKG swing, and beat/kick-synced Synth Sidechain Pump to the hardware audio clock—while supporting bar-accurate 16-bit stereo .WAV loop export, 9:16/16:9 video capture, and a rate-limited Node.js Cloud Patch API with /p/<id> remix trees.',
+      'Lookahead Web Audio scheduling aligns 16-step Synth 1 patterns, synthesized drum hits, BPM-synced LFO/delay, 50%–72% UKG swing, and beat/kick-synced Synth Sidechain Pump to the hardware audio clock - while supporting bar-accurate 16-bit stereo .WAV loop export, 9:16/16:9 video capture, and a rate-limited Node.js Cloud Patch API with /p/<id> remix trees.',
   },
 ];
 
@@ -82,7 +82,7 @@ export const Model2DArchPage: React.FC<Model2DArchPageProps> = ({ onNavigate }) 
           </h1>
           <p className="text-sm sm:text-base text-[#A8B0BD] max-w-3xl leading-relaxed">
             Built for zero-compromise browser synthesis, MODEL 2D WASM runs its entire dual-voice signal graph inside a
-            dedicated real-time audio thread—eliminating main-thread UI jitter and plugin installation overhead.
+            dedicated real-time audio thread - eliminating main-thread UI jitter and plugin installation overhead.
           </p>
         </section>
 

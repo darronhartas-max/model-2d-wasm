@@ -41,7 +41,7 @@ export const LEARN_TOOLTIPS: Record<LearnTooltipKey, LearnTooltipInfo> = {
   },
   glide: {
     title: 'Glide (Portamento)',
-    description: 'Controls how long it takes for pitch to slide smoothly from one note to the next—essential for singing G-funk and prog leads.',
+    description: 'Controls how long it takes for pitch to slide smoothly from one note to the next - essential for singing G-funk and prog leads.',
   },
   legato: {
     title: 'Legato Glide',
@@ -117,7 +117,7 @@ export const LEARN_TOOLTIPS: Record<LearnTooltipKey, LearnTooltipInfo> = {
   },
   subLevel: {
     title: 'Sub-Oscillator Level',
-    description: 'Adds a pure square wave locked one octave below Osc 1—instant low-end weight for earth-shaking bass.',
+    description: 'Adds a pure square wave locked one octave below Osc 1 - instant low-end weight for earth-shaking bass.',
   },
   noiseLevel: {
     title: 'Noise Level',
@@ -129,7 +129,7 @@ export const LEARN_TOOLTIPS: Record<LearnTooltipKey, LearnTooltipInfo> = {
   },
   resonance: {
     title: 'Resonance (Emphasis)',
-    description: 'Boosts frequencies right at the cutoff point—turn up for classic acidic squelch or pure sine-like self-oscillation.',
+    description: 'Boosts frequencies right at the cutoff point - turn up for classic acidic squelch or pure sine-like self-oscillation.',
   },
   filterContour: {
     title: 'Filter Contour Amount',
@@ -233,7 +233,7 @@ export const LEARN_TOOLTIPS: Record<LearnTooltipKey, LearnTooltipInfo> = {
   },
   oscilloscope: {
     title: 'Real-Time Oscilloscope',
-    description: 'Shows the live audio waveform coming out of the synth—watch how waveshapes, detuning, and filtering sculpt the sound.',
+    description: 'Shows the live audio waveform coming out of the synth - watch how waveshapes, detuning, and filtering sculpt the sound.',
   },
   filterDisplay: {
     title: 'Ladder Filter Curve',
@@ -312,8 +312,8 @@ export const LEARN_TOOLTIPS: Record<LearnTooltipKey, LearnTooltipInfo> = {
     description: 'Use − / + to tune this step by semitones, or click the note name to arm it and play a key on your MIDI/QWERTY keyboard.',
   },
   seqGate: {
-    title: 'Step Gate (ON / —)',
-    description: 'Toggles whether this 16th-note step triggers a note (ON) or plays as a rest (—).',
+    title: 'Step Gate (ON / -)',
+    description: 'Toggles whether this 16th-note step triggers a note (ON) or plays as a rest (-).',
   },
   seqAccent: {
     title: 'Acid Accent (ACC)',
