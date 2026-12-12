@@ -195,14 +195,18 @@ moogFiltered  = drivenMix : ve.moogLadder(normCutoff, qMoog);
 diodeFiltered = drivenMix : ve.diodeLadder(normCutoff, qDiode);
 filtered = select2(filterMode > 0.5, moogFiltered, diodeFiltered);
 
-// Post-Filter Fuzz/Drive: blends warm tanh fuzz into Boss DS-1 hard diode clipping
-fuzzPre = filtered * (1.0 + accent * 0.45) : fi.highpass(1, 160.0 + postDrive * 160.0);
+// Post-Filter Fuzz/Drive (Saturn-style clean-sub crossover @ 110 Hz):
+// Keeps sub-bass (<110Hz) clean and tight while driving warm tanh -> DS-1 diode grit on mids/highs
+fuzzLowClean = filtered : fi.lowpass(2, 110.0) : fi.lowpass(2, 110.0);
+fuzzHighBand = filtered : fi.highpass(2, 110.0) : fi.highpass(2, 110.0);
+fuzzPre = fuzzHighBand * (1.0 + accent * 0.45);
 driveGain = 1.0 + postDrive * 26.0;
 softClip = (ma.tanh(fuzzPre * driveGain + 0.30 * postDrive) - ma.tanh(0.30 * postDrive)) * 0.78;
 hardClip = max(-0.78, min(0.78, fuzzPre * (1.5 + postDrive * 18.0))) * 0.92;
 ds1Blend = max(0.0, min(1.0, (postDrive - 0.35) / 0.65));
 fuzzWet = softClip * (1.0 - ds1Blend * 0.65) + hardClip * (ds1Blend * 0.65);
-postFilterSig = filtered * (1.0 - postDrive) + fuzzWet * postDrive;
+fuzzHighOut = fuzzHighBand * (1.0 - postDrive) + fuzzWet * postDrive;
+postFilterSig = fuzzLowClean + fuzzHighOut;
 
 // VCA with MIDI Velocity sensitivity & 303 Accent punch
 velAmpScale = (1.0 - velAmpAmt) + velAmpAmt * velocity;
