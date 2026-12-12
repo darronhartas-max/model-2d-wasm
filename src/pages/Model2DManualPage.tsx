@@ -8,22 +8,22 @@ interface Model2DManualPageProps {
 
 const SIGNAL_RAILS = [
   {
-    name: '01 // Oscillators & Hard Sync',
-    accent: '#D95338',
+    name: '01 // Oscillators, Hard Sync & Mixer',
+    accent: '#2889A8',
     summary:
-      'Dual anti-aliased PolyBLEP oscillators (Saw, Pulse/PWM, Triangle, Sub-Octave) plus Oscillator Hard Sync where Osc 1 resets Osc 2 phase at audio rate for searing harmonic sweeps.',
+      'Dual anti-aliased PolyBLEP oscillators (Saw, Pulse/PWM, Triangle, Sine, and Dirt), 32′–2′ octave ranges, Oscillator Hard Sync (Osc 1 resets Osc 2 phase at audio rate), plus the 4-channel Mixer with Sub (-1 Oct) and White/Pink Noise.',
     tips: [
-      'Use Fine Tune & Detune on Osc 2 for wide analog thickness without muddying the fundamental.',
+      'Use Fine Tune & Pulse Width on Osc 2 for wide analog thickness without muddying the fundamental.',
       'Enable Hard Sync and sweep Osc 2 pitch or envelope depth for classic aggressive EDM/electro leads.',
     ],
   },
   {
     name: '02 // Ladder & Diode Filters',
-    accent: '#4F9EE8',
+    accent: '#D84B78',
     summary:
-      'Switchable 24dB/oct 4-pole ladder filter and 18dB/oct 3-pole acid-style diode ladder filter with self-oscillating resonance, key tracking, Vel→Filt dynamics, and dedicated ADSR envelope.',
+      'Switchable 24dB/oct 4-pole ladder filter and 18dB/oct 3-pole acid-style diode ladder filter with self-oscillating resonance, key tracking (OFF/50%/100%), Vel→Filt dynamics, and dedicated Filter Contour.',
     tips: [
-      'Choose the Diode 18dB mode for squelchy acid lines and vocal-like midrange resonance.',
+      'Choose the 24dB 303 Diode mode for squelchy acid lines and vocal-like midrange resonance.',
       'Use Vel→Filt to scale filter envelope opening continuously from MIDI velocity, while velocity 100+ triggers Accent.',
     ],
   },
@@ -39,7 +39,7 @@ const SIGNAL_RAILS = [
   },
   {
     name: '04 // Drive, OTT, FX & Presets',
-    accent: '#B565D9',
+    accent: '#4F9EE8',
     summary:
       '110 Hz clean-sub Fuzz Drive crossover, 3-band Linkwitz-Riley OTT multiband compressor, stereo analog-style BBD chorus, BPM-synced tape delay (DLY Sync), modulated Valhalla-style FDN reverb, FET + Master Safety Limiter, plus the mustard Presets & Riff audition panel.',
     tips: [
@@ -50,7 +50,7 @@ const SIGNAL_RAILS = [
   },
   {
     name: '05 // 16-Step Sequencer & Groove Clock',
-    accent: '#38B2AC',
+    accent: '#9F5FD6',
     summary:
       'Sample-accurate 16-step sequencer with Tie/Hold, Glide, Accent, 10 curated house/disco/EDM patterns, 10 synced drum grooves, toggleable SWG Shuffle/Swing (50% straight to 72% UKG), and Beat-Synced Sidechain PUMP.',
     tips: [
