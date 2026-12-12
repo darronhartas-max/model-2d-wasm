@@ -26,7 +26,9 @@ interface VoiceSlot {
 export class FaustSynthEngine {
   private ctx: AudioContext | null = null;
   private analyser: AnalyserNode | null = null;
+  private synthBus: GainNode | null = null;
   private mixBus: GainNode | null = null;
+  private masterLimiter: DynamicsCompressorNode | null = null;
   private mediaDest: MediaStreamAudioDestinationNode | null = null;
   private status: EngineStatus = 'idle';
   private initPromise: Promise<void> | null = null;
@@ -62,12 +64,34 @@ export class FaustSynthEngine {
   }
 
   public getRecordingStream(): MediaStream | null {
-    if (!this.ctx || !this.mixBus) return null;
+    if (!this.ctx || !this.masterLimiter) return null;
     if (!this.mediaDest) {
       this.mediaDest = this.ctx.createMediaStreamDestination();
-      this.mixBus.connect(this.mediaDest);
+      this.masterLimiter.connect(this.mediaDest);
     }
     return this.mediaDest.stream;
+  }
+
+  public triggerSidechainPump(time: number, durationSec: number, depth: number) {
+    if (!this.synthBus || !this.ctx) return;
+    const clampedDepth = Math.max(0, Math.min(1, depth));
+    if (clampedDepth <= 0.001) return;
+
+    const duckFloor = Math.max(0.06, 1 - clampedDepth * 0.88);
+    const recoveryEnd = time + Math.max(0.08, durationSec * 0.78);
+    const g = this.synthBus.gain;
+
+    g.cancelScheduledValues(time);
+    g.setTargetAtTime(duckFloor, time, 0.002);
+    g.setValueAtTime(duckFloor, time + 0.008);
+    g.exponentialRampToValueAtTime(1.0, recoveryEnd);
+  }
+
+  public resetSidechainPump() {
+    if (!this.synthBus || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    this.synthBus.gain.cancelScheduledValues(now);
+    this.synthBus.gain.setTargetAtTime(1.0, now, 0.015);
   }
 
   public getAudioContext(): AudioContext | null {
@@ -143,16 +167,29 @@ export class FaustSynthEngine {
           throw new Error('Failed to create Faust AudioWorkletNodes.');
         }
 
+        this.synthBus = this.ctx.createGain();
+        this.synthBus.gain.value = 1.0;
+
         this.mixBus = this.ctx.createGain();
         this.mixBus.gain.value = 1.0;
+
+        // Master Safety Limiter (-1.0 dBFS brickwall ceiling across Synth 1 + Synth 2 + Drums)
+        this.masterLimiter = this.ctx.createDynamicsCompressor();
+        this.masterLimiter.threshold.value = -1.0;
+        this.masterLimiter.knee.value = 1.5;
+        this.masterLimiter.ratio.value = 20;
+        this.masterLimiter.attack.value = 0.001;
+        this.masterLimiter.release.value = 0.06;
 
         this.analyser = this.ctx.createAnalyser();
         this.analyser.fftSize = 2048;
         this.analyser.smoothingTimeConstant = 0.78;
 
-        node1.connect(this.mixBus);
-        node2.connect(this.mixBus);
-        this.mixBus.connect(this.analyser);
+        node1.connect(this.synthBus);
+        node2.connect(this.synthBus);
+        this.synthBus.connect(this.mixBus);
+        this.mixBus.connect(this.masterLimiter);
+        this.masterLimiter.connect(this.analyser);
         this.analyser.connect(this.ctx.destination);
 
         this.slots[1].node = node1;

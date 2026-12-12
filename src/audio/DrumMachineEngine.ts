@@ -137,6 +137,8 @@ class DrumMachineEngine {
   private bpm = 128;
   private swing = 62; // 50 = straight 16ths, 66 = triplet shuffle, 72 = full UKG swing
   private swingEnabled = false;
+  private sidechainEnabled = false;
+  private sidechainAmount = 0.65;
   private volume = 0.80;
   private pattern: DrumPattern = EDM_DRUM_PATTERNS[0];
   private seqSteps: SeqStep[] = DEFAULT_SEQ_STEPS.map((s) => ({ ...s }));
@@ -196,6 +198,25 @@ class DrumMachineEngine {
 
   public setSwingEnabled(enabled: boolean) {
     this.swingEnabled = enabled;
+  }
+
+  public getSidechainEnabled() {
+    return this.sidechainEnabled;
+  }
+
+  public setSidechainEnabled(enabled: boolean) {
+    this.sidechainEnabled = enabled;
+    if (!enabled) {
+      synthEngine.resetSidechainPump();
+    }
+  }
+
+  public getSidechainAmount() {
+    return this.sidechainAmount;
+  }
+
+  public setSidechainAmount(amount: number) {
+    this.sidechainAmount = Math.max(0, Math.min(1, amount));
   }
 
   public setVolume(vol: number) {
@@ -288,6 +309,7 @@ class DrumMachineEngine {
         synthEngine.noteOff(this.activeSeqNote, 1);
         this.activeSeqNote = null;
       }
+      synthEngine.resetSidechainPump();
       this.currentStep = 0;
       this.emitStep(0);
       return;
@@ -328,6 +350,14 @@ class DrumMachineEngine {
         }
         if (this.seqEnabled) {
           this.scheduleSeqAudioStep(stepIdx, stepTime, stepDuration);
+        }
+        if (this.sidechainEnabled && this.sidechainAmount > 0) {
+          const shouldPump = this.drumsEnabled
+            ? Boolean(this.pattern.kick[stepIdx])
+            : stepIdx % 4 === 0;
+          if (shouldPump) {
+            synthEngine.triggerSidechainPump(stepTime, 60 / this.bpm, this.sidechainAmount);
+          }
         }
 
         const delayMs = Math.max(0, (stepTime - audioCtx.currentTime) * 1000);

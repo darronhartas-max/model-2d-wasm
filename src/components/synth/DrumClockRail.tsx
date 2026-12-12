@@ -27,6 +27,8 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
   const [drumVol, setDrumVol] = useState(0.80);
   const [swing, setSwing] = useState(62);
   const [swingOn, setSwingOn] = useState(false);
+  const [pump, setPump] = useState(65);
+  const [pumpOn, setPumpOn] = useState(false);
 
   useEffect(() => {
     const unsub = drumMachine.onStep((step, dOn, sOn) => {
@@ -221,6 +223,56 @@ export const DrumClockRail: React.FC<DrumClockRailProps> = ({
             }`}
           >
             {!swingOn ? 'OFF' : swing >= 68 ? `${swing}% UKG` : `${swing}%`}
+          </span>
+        </div>
+
+        {/* Compact Beat-Synced Sidechain Pump Toggle + Slider */}
+        <div
+          title="Toggle Beat-Synced Sidechain Pump ON/OFF (ducks synths on kick/beat)"
+          onMouseEnter={() => learnMode && onLearnHover?.(LEARN_TOOLTIPS.groovePump)}
+          onMouseLeave={() => learnMode && onLearnHover?.(null)}
+          className="flex items-center gap-1.5 rounded-lg bg-[#15181D] px-2 py-1 ring-1 ring-white/15"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              const next = !pumpOn;
+              setPumpOn(next);
+              drumMachine.setSidechainEnabled(next);
+            }}
+            aria-pressed={pumpOn}
+            className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+              pumpOn
+                ? 'bg-rose-600 text-white shadow-[0_0_8px_rgba(225,29,72,0.55)]'
+                : 'bg-[#222730] text-[#8E96A3] hover:text-white'
+            }`}
+          >
+            PUMP
+          </button>
+          <input
+            type="range"
+            min={10}
+            max={100}
+            step={1}
+            value={pump}
+            onChange={(e) => {
+              const rounded = Math.round(Number(e.target.value));
+              setPump(rounded);
+              drumMachine.setSidechainAmount(rounded / 100);
+              if (!pumpOn) {
+                setPumpOn(true);
+                drumMachine.setSidechainEnabled(true);
+              }
+            }}
+            aria-label="Sidechain Pump Depth"
+            className={`w-14 cursor-pointer ${pumpOn ? 'accent-rose-400' : 'accent-[#64748B] opacity-70'}`}
+          />
+          <span
+            className={`w-8 text-right font-mono text-[10px] font-bold ${
+              pumpOn ? 'text-rose-300' : 'text-[#6E7785]'
+            }`}
+          >
+            {!pumpOn ? 'OFF' : `${pump}%`}
           </span>
         </div>
       </div>

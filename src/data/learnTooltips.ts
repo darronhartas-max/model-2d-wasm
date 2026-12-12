@@ -18,6 +18,7 @@ export type LearnTooltipKey =
   | 'grooveDrums'
   | 'grooveBpm'
   | 'grooveSwing'
+  | 'groovePump'
   | 'grooveSeq'
   | 'seqPatterns'
   | 'seqSteps'
@@ -261,6 +262,10 @@ export const LEARN_TOOLTIPS: Record<LearnTooltipKey, LearnTooltipInfo> = {
   grooveSwing: {
     title: 'Shuffle / Swing (50%–72% UKG)',
     description: 'Toggle SWG ON/OFF and dial off-beat 16th-note swing from straight 50% up to triplet shuffle (66%) and full UKG (72%).',
+  },
+  groovePump: {
+    title: 'Beat-Synced Sidechain Pump',
+    description: 'Toggle PUMP ON/OFF to duck Synth 1 & Synth 2 around the Drum kick (or quarter-note beat) for classic club pumping.',
   },
   grooveSeq: {
     title: '16-Step Sequencer & Steps',
