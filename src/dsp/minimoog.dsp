@@ -90,6 +90,7 @@ delayMix      = hslider("/v:Synth/v:FX/delayMix", 0.15, 0.0, 1.0, 0.005) : si.sm
 reverbDecay   = hslider("/v:Synth/v:FX/reverbDecay", 0.45, 0.1, 1.0, 0.005) : si.smoo;
 reverbMix     = hslider("/v:Synth/v:FX/reverbMix", 0.18, 0.0, 1.0, 0.005) : si.smoo;
 chorusOn      = checkbox("/v:Synth/v:FX/chorusOn");
+ottAmount     = hslider("/v:Synth/v:FX/ottAmount", 0.0, 0.0, 1.0, 0.005) : si.smoo;
 
 masterVol     = hslider("/v:Synth/v:Master/masterVol", 0.78, 0.0, 1.0, 0.005) : si.smoo;
 
@@ -222,6 +223,42 @@ with {
     outR = sig * (1.0 - chorusMixSmooth) + cR * chorusMixSmooth;
 };
 
+// 3-Band Linkwitz-Riley OTT Multiband Compressor (Upward + Downward per band)
+ottBandGain(att, rel, downThresh, upThresh, makeupDb, l, r) = ba.db2linear(totalDb)
+with {
+    peak = max(abs(l), abs(r));
+    env = peak : an.amp_follower_ar(att, rel);
+    envDb = ba.linear2db(max(0.00001, env));
+    downDb = min(0.0, (downThresh - envDb) * 0.75);
+    upGate = max(0.0, min(1.0, (envDb + 65.0) / 10.0));
+    upDb = max(0.0, min(14.0, (upThresh - envDb) * 0.66)) * upGate;
+    totalDb = downDb + upDb + makeupDb;
+};
+
+ottStage(l, r) = (outL, outR)
+with {
+    // Split L and R into phase-coherent Low (<160Hz), Mid (160-2500Hz), High (>2500Hz)
+    lowL  = l : fi.lowpass(2, 160.0) : fi.lowpass(2, 160.0);
+    mhL   = l : fi.highpass(2, 160.0) : fi.highpass(2, 160.0);
+    midL  = mhL : fi.lowpass(2, 2500.0) : fi.lowpass(2, 2500.0);
+    highL = mhL : fi.highpass(2, 2500.0) : fi.highpass(2, 2500.0);
+
+    lowR  = r : fi.lowpass(2, 160.0) : fi.lowpass(2, 160.0);
+    mhR   = r : fi.highpass(2, 160.0) : fi.highpass(2, 160.0);
+    midR  = mhR : fi.lowpass(2, 2500.0) : fi.lowpass(2, 2500.0);
+    highR = mhR : fi.highpass(2, 2500.0) : fi.highpass(2, 2500.0);
+
+    gLow  = ottBandGain(0.006, 0.11, -18.0, -38.0, 1.5, lowL, lowR);
+    gMid  = ottBandGain(0.003, 0.08, -20.0, -40.0, 2.0, midL, midR);
+    gHigh = ottBandGain(0.0015, 0.06, -22.0, -42.0, 3.0, highL, highR);
+
+    wetL = (lowL * gLow + midL * gMid + highL * gHigh) * 0.72 : ma.tanh;
+    wetR = (lowR * gLow + midR * gMid + highR * gHigh) * 0.72 : ma.tanh;
+
+    outL = l * (1.0 - ottAmount) + wetL * ottAmount;
+    outR = r * (1.0 - ottAmount) + wetR * ottAmount;
+};
+
 // Stereo Analog Tape Delay
 tapeDelay(l, r) = (leftOut, rightOut)
 with {
@@ -253,4 +290,4 @@ masterStage(l, r) = (
     (((r * 1.2) : co.limiter_1176_R4_mono) * (masterVol * 2.1) : ma.tanh : max(-0.92) : min(0.92))
 );
 
-process = vcaOut : stereoChorus : tapeDelay : reverbStage : masterStage;
+process = vcaOut : stereoChorus : ottStage : tapeDelay : reverbStage : masterStage;

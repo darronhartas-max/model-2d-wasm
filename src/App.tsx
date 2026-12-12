@@ -1661,6 +1661,40 @@ export function App() {
                 </select>
               </div>
 
+              {/* 3-Band OTT Multiband Compressor */}
+              <div
+                onMouseEnter={() => learnMode && setLearnHover(LEARN_TOOLTIPS.ottAmount)}
+                onMouseLeave={() => learnMode && setLearnHover(null)}
+                className="flex items-center justify-between gap-2 rounded-lg bg-[#0F1216] px-2 py-1 ring-1 ring-white/10"
+              >
+                <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-[#93C5FD]">
+                  OTT
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={params.ottAmount ?? 0}
+                  onChange={(e) => updateParam('ottAmount', Number(e.target.value))}
+                  aria-label="OTT Multiband Compression"
+                  className={`flex-1 min-w-0 cursor-pointer ${
+                    (params.ottAmount ?? 0) > 0.01
+                      ? 'accent-[#38BDF8]'
+                      : 'accent-[#64748B] opacity-75'
+                  }`}
+                />
+                <span
+                  className={`w-7 text-right font-mono text-[10px] font-bold ${
+                    (params.ottAmount ?? 0) > 0.01 ? 'text-[#93C5FD]' : 'text-[#6E7785]'
+                  }`}
+                >
+                  {(params.ottAmount ?? 0) <= 0.01
+                    ? 'OFF'
+                    : `${Math.round((params.ottAmount ?? 0) * 100)}%`}
+                </span>
+              </div>
+
               <div className="rounded-lg bg-black/20 p-2 ring-1 ring-white/15 space-y-2 mt-auto">
                 <div className="grid grid-cols-2 gap-y-2 place-items-center">
                   <RotaryKnob

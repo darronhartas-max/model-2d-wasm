@@ -215,6 +215,10 @@ export const LEARN_TOOLTIPS: Record<LearnTooltipKey, LearnTooltipInfo> = {
     title: 'Stereo Analog Chorus',
     description: 'Juno-style dual-LFO stereo BBD chorus that adds instant wide analog sheen to leads, brass, and pads.',
   },
+  ottAmount: {
+    title: '3-Band OTT Multiband',
+    description: 'Linkwitz-Riley 3-band upward + downward compressor (Low/Mid/High) for hyper-present, glued club leads and basses.',
+  },
   masterVol: {
     title: 'Master Output Volume',
     description: 'Final output gain feeding the built-in 1176-style peak limiter to prevent digital clipping.',

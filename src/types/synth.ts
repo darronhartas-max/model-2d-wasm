@@ -63,6 +63,7 @@ export interface SynthParams {
   reverbDecay: number; // 0.1..1.0
   reverbMix: number; // 0..1
   chorusOn: number; // 0 | 1 (Stereo BBD Chorus)
+  ottAmount: number; // 0..1 (3-Band OTT Multiband Compression)
   masterVol: number; // 0..1
 }
 
@@ -122,6 +123,7 @@ export const FAUST_PARAM_PATHS: Record<SynthParamKey, string> = {
   reverbDecay: '/Synth/FX/reverbDecay',
   reverbMix: '/Synth/FX/reverbMix',
   chorusOn: '/Synth/FX/chorusOn',
+  ottAmount: '/Synth/FX/ottAmount',
   masterVol: '/Synth/Master/masterVol',
 };
 
@@ -190,6 +192,7 @@ export const DEFAULT_SYNTH_PARAMS: SynthParams = {
   reverbDecay: 0.45,
   reverbMix: 0.18,
   chorusOn: 0,
+  ottAmount: 0.0,
   masterVol: 0.78,
 };
 
